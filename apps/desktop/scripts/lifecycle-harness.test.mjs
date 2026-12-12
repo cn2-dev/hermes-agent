@@ -8,6 +8,7 @@ import {
   gatewayOriginFromDescriptor,
   gatewayProcessIds,
   gatewayRunningState,
+  isDaemonOwnedPath,
   isTransientEntry,
   probeGatewayHealth,
   readGatewayState,
@@ -140,8 +141,14 @@ it('knows the scratch a healthy later session cleans up', () => {
     'default-plugins.pass',
     '.install-7d_hpacl',
     '.install_id-3f2a',
+    // The provider-plugin snapshot roots Python's tempfile.mkdtemp names.
+    // The suffix alphabet is [a-z0-9_], so the id can carry an underscore -
+    // the CI runner produced exactly this shape.
+    'owned-qhbfm_u4',
     'owned-t6ia6u7w',
-    '.reaping-owned-t6ia6u7w'
+    'unswept-3f8a_2kc',
+    '.reaping-owned-qhbfm_u4',
+    '.copy-a1b2c3d4'
   ]) {
     expect(isTransientEntry(name), name).toBe(true)
   }
@@ -204,6 +211,41 @@ it('leaves the daemon-owned plugin tree out of the comparison', () => {
     expect(entries.some(entry => entry.includes('qqbot'))).toBe(false)
   } finally {
     fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+it('leaves the daemon-owned trees out of the comparison', () => {
+  const home = tempHome()
+  try {
+    // The provider-plugin snapshot root holds one directory per process,
+    // removed when that process exits. The CI runner produced exactly this
+    // shape, so the whole tree has to be out of the comparison - not just the
+    // one name the pattern happened to match.
+    fs.mkdirSync(path.join(home, 'runtime', 'provider-plugins', 'owned-qhbfm_u4'), { recursive: true })
+    fs.mkdirSync(path.join(home, 'cache'), { recursive: true })
+    fs.mkdirSync(path.join(home, 'installs', 'abc'), { recursive: true })
+    fs.mkdirSync(path.join(home, 'tools', 'python'), { recursive: true })
+    fs.writeFileSync(path.join(home, 'config.yaml'), 'x')
+
+    const entries = snapshotHome(home)
+
+    expect(entries).toEqual(['file config.yaml'])
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+it('knows which home-relative paths the daemon owns', () => {
+  for (const owned of ['plugins', 'cache', 'installs', 'tools', 'runtime/provider-plugins']) {
+    expect(isDaemonOwnedPath(owned), owned).toBe(true)
+    expect(isDaemonOwnedPath(`${owned}/inside`), owned).toBe(true)
+  }
+
+  // An ancestor of a daemon-owned tree holds nothing else worth listing.
+  expect(isDaemonOwnedPath('runtime')).toBe(true)
+
+  for (const user of ['config.yaml', 'sessions.db', 'profiles/work', 'runtime/other', 'plugin-cache']) {
+    expect(isDaemonOwnedPath(user), user).toBe(false)
   }
 })
 
@@ -275,19 +317,48 @@ it('ends the gateway processes before the tree is removed', async () => {
   try {
     fs.writeFileSync(path.join(home, 'gateway_state.json'), JSON.stringify({ pid: 777, gateway_state: 'running' }))
 
-    const stopped = await stopSandboxGateway(home, {
+    const result = await stopSandboxGateway(home, {
       platform: 'linux',
       pids: [777],
       kill: (pid, signal) => {
         killed.push(`${pid}:${signal}`)
+        if (signal === 0) {
+          // A liveness probe on a process that is gone throws.
+          const error = new Error('ESRCH')
+          error.code = 'ESRCH'
+          throw error
+        }
         return true
       },
       spawnSync: vi.fn(() => ({ status: 0, stdout: '' })),
       timeoutMs: 10
     })
 
-    expect(stopped).toEqual([777])
+    expect(result.stopped).toEqual([777])
+    expect(result.alive).toEqual([])
     expect(killed[0]).toBe('777:SIGTERM')
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+it('says which gateway processes survived the kill', async () => {
+  const home = tempHome()
+  try {
+    fs.writeFileSync(path.join(home, 'gateway_state.json'), JSON.stringify({ pid: 777, gateway_state: 'running' }))
+
+    // A kill that does not take: the process stays alive, so the tree it
+    // holds cannot be removed and the teardown has to say so.
+    const result = await stopSandboxGateway(home, {
+      platform: 'linux',
+      pids: [777],
+      kill: () => true,
+      spawnSync: vi.fn(() => ({ status: 0, stdout: '' })),
+      timeoutMs: 10
+    })
+
+    expect(result.stopped).toEqual([])
+    expect(result.alive).toEqual([777])
   } finally {
     fs.rmSync(home, { recursive: true, force: true })
   }
@@ -303,9 +374,11 @@ it('kills the whole tree on Windows, where a plain kill leaves the children', as
   try {
     fs.writeFileSync(path.join(home, 'gateway_state.json'), JSON.stringify({ pid: 777, gateway_state: 'running' }))
 
-    await stopSandboxGateway(home, { platform: 'win32', pids: [777], spawnSync: run, timeoutMs: 10 })
+    const result = await stopSandboxGateway(home, { platform: 'win32', pids: [777], spawnSync: run, timeoutMs: 10 })
 
     expect(run).toHaveBeenCalledWith('taskkill', ['/PID', '777', '/T', '/F'], { stdio: 'ignore' })
+    expect(result.stopped).toEqual([777])
+    expect(result.alive).toEqual([])
   } finally {
     fs.rmSync(home, { recursive: true, force: true })
   }

@@ -38,6 +38,10 @@ const GATEWAY_PID_FILES = [GATEWAY_STATE_FILE, 'gateway.pid', 'gateway.lock']
  * are installed, and it drops the per-process plugin snapshot root when the
  * process that made it exits. Those entries may exist in one snapshot and
  * not in the next without anything the user owns having been lost.
+ *
+ * The snapshot roots are named by Python's tempfile.mkdtemp, whose suffix
+ * alphabet is [a-z0-9_] - the id can carry an underscore, so a pattern that
+ * only allows letters and digits misses half of them.
  */
 const TRANSIENT_ENTRY_PATTERNS = [
   /\.(tmp|lock|part)$/i,
@@ -49,10 +53,13 @@ const TRANSIENT_ENTRY_PATTERNS = [
   /^\.install-/i,
   // The install-id stamp's temp file.
   /^\.install_id-/i,
-  // A per-process plugin snapshot root (removed on a normal exit).
-  /^owned-[0-9a-z]+$/i,
+  // A per-process provider-plugin snapshot root (removed on a normal exit),
+  // and its no-setup-lock variant.
+  /^(owned|unswept)-[a-z0-9_]+$/i,
   // A sweep's claim on a dead snapshot root.
-  /^\.reaping-/i
+  /^\.reaping-owned-[a-z0-9_]+$/i,
+  // A plugin snapshot's private staging copy (removed when the copy lands).
+  /^\.copy-[a-z0-9_]+$/i
 ]
 
 /** True when an entry is scratch a later session may legitimately clean up. */
@@ -61,14 +68,41 @@ export function isTransientEntry(name) {
 }
 
 /**
- * The tree the daemon owns outright.
+ * The trees the daemon owns outright.
  *
  * The detached gateway installs, upgrades and removes plugins on its own
- * schedule, so a plugin appearing or disappearing between two snapshots says
+ * schedule, and keeps per-process frozen copies of the provider plugins it
+ * imports. A plugin appearing or disappearing between two snapshots says
  * nothing about the app's quit - it says the daemon was working. Everything
  * else in the home is state the app must not lose.
+ *
+ * These are the home-relative paths the runtime itself classifies as
+ * machine-specific or daemon-owned (hermes_cli/home_data_layout.py):
+ * PM_RUNTIME_ROOT_DIRS for the package manager's trees, the plugin tree, and
+ * the provider-plugin snapshot root.
  */
-const DAEMON_OWNED_TREES = new Set(['plugins'])
+const DAEMON_OWNED_PATHS = [
+  'cache',
+  'installs',
+  'tools',
+  'plugins',
+  'runtime/provider-plugins'
+]
+
+/** True when a home-relative path belongs to a daemon-owned tree. */
+export function isDaemonOwnedPath(relative) {
+  const normalized = relative.split(path.sep).join('/')
+
+  return DAEMON_OWNED_PATHS.some(
+    (owned) =>
+      normalized === owned ||
+      // inside a daemon-owned tree
+      normalized.startsWith(`${owned}/`) ||
+      // an ancestor of one, so a directory that holds nothing else is not
+      // listed on its own
+      owned.startsWith(`${normalized}/`)
+  )
+}
 
 /**
  * The home's own tree, as names only (depth 2), without the scratch.
@@ -88,8 +122,8 @@ export function snapshotHome(root) {
     }
     for (const entry of entries) {
       if (isTransientEntry(entry.name)) continue
-      if (depth === 0 && DAEMON_OWNED_TREES.has(entry.name)) continue
       const rel = path.relative(root, path.join(dir, entry.name))
+      if (isDaemonOwnedPath(rel)) continue
       out.push(entry.isDirectory() ? `dir ${rel}` : `file ${rel}`)
       if (entry.isDirectory()) walk(path.join(dir, entry.name), depth + 1)
     }
@@ -317,15 +351,17 @@ export async function removeSandbox(sandbox, options = {}) {
 /**
  * End the processes the gateway wrote down for this home, then wait for them
  * to be gone. A gateway that ignores SIGTERM is killed outright.
+ *
+ * The result says which pids are gone and which survived: a kill that did not
+ * take is the difference between a tree that can be removed and one that
+ * cannot, and a teardown that cannot tell them apart cannot explain itself.
  */
 export async function stopSandboxGateway(hermesHome, options = {}) {
   const platform = options.platform ?? process.platform
   const pids = options.pids ?? gatewayProcessIds(hermesHome)
-  const stopped = []
 
   for (const pid of pids) {
     killProcessTree(pid, { platform, kill: options.kill, spawnSync: options.spawnSync })
-    stopped.push(pid)
   }
 
   // Give them a moment to release their handles, then make sure.
@@ -351,7 +387,9 @@ export async function stopSandboxGateway(hermesHome, options = {}) {
     }
   }
 
-  return stopped
+  const alive = pids.filter(pid => processAlive(pid, { platform, kill: options.kill, spawnSync: options.spawnSync }))
+
+  return { stopped: pids.filter(pid => !alive.includes(pid)), alive }
 }
 
 export { sleep }

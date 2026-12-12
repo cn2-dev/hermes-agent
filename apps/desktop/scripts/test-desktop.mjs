@@ -459,9 +459,15 @@ async function runLifecycle() {
       // so the process the harness started is still holding files under the
       // sandbox. End it first, then remove the tree — and never fail a
       // healthy run because the removal did not succeed.
-      const stopped = await stopSandboxGateway(hermesHome)
+      const { stopped, alive } = await stopSandboxGateway(hermesHome)
       if (stopped.length > 0) {
         console.log(`  gateway processes stopped: ${stopped.join(', ')}`)
+      }
+      if (alive.length > 0) {
+        // The tree is still held open by these, so the removal below may not
+        // succeed. Say which ones survived the kill instead of claiming the
+        // teardown ended them.
+        console.warn(`  gateway processes still running: ${alive.join(', ')}`)
       }
       const removal = await removeSandbox(sandbox)
       if (removal.removed) {
