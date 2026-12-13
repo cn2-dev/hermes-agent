@@ -4438,7 +4438,7 @@ export const deOverrides = {
     availableBodyNoChangelog:
       'Eine neuere Version ist bereit. Release-Notizen sind für diesen Installationstyp nicht verfügbar.',
     updateNow: 'Jetzt aktualisieren',
-    restartToUpdate: 'Zum Aktualisieren neu starten',
+    restartToUpdate: 'Neu starten & Update installieren',
     updateStagedReady: 'Update bereit — zum Anwenden neu starten',
     updatePreparingBackground: 'Update wird im Hintergrund vorbereitet…',
     maybeLater: 'Später',
@@ -4453,6 +4453,7 @@ export const deOverrides = {
       'Das OPEN-VERSE-Backend wird außerhalb dieser App verwaltet. Führen Sie dies auf dem Server aus, der es hostet:',
     manualPickedUpBackend: 'Das Backend lädt die neue Version, sobald das Update abgeschlossen ist.',
     guiSkewTitle: 'Desktop-App aktualisieren',
+    manualDownload: 'v{version} herunterladen',
     guiSkewBody:
       'Das Backend wurde aktualisiert, aber dieses Desktop-App-Paket nicht. Aktualisieren oder installieren Sie die OPEN-VERSE-Desktop-App neu (Ihr AppImage / .deb / .rpm), um beide abzugleichen.',
     copy: 'Kopieren',

@@ -54,6 +54,9 @@ const LAUNCH_ID = randomUUID()
 export interface LaunchFacts extends FeatureFlags {
   assumeFreshInstall: boolean
   launchId: string
+  /** Whether this artifact is a packaged install (not a dev run). The renderer runs its
+   *  automatic release-feed update checks only on packaged builds. */
+  packaged: boolean
 }
 
 /** What `hermes:feature-flags` answers each window's preload before its first paint. */
@@ -62,6 +65,7 @@ export function resolveLaunchFacts(input: FeatureFlagInput & { packaged: boolean
     ...resolveFeatureFlags(input),
     // Dev-only: `--fresh-install` makes onboarding treat this launch as a fresh install.
     assumeFreshInstall: !input.packaged && input.argv.includes('--fresh-install'),
-    launchId: LAUNCH_ID
+    launchId: LAUNCH_ID,
+    packaged: input.packaged
   }
 }

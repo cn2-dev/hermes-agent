@@ -4432,7 +4432,7 @@ export const esOverrides = {
     availableBodyNoChangelog:
       'Hay una versión más reciente lista. Las notas de la versión no están disponibles para este tipo de instalación.',
     updateNow: 'Actualizar ahora',
-    restartToUpdate: 'Reiniciar para actualizar',
+    restartToUpdate: 'Reiniciar e instalar actualización',
     updateStagedReady: 'Actualización lista — reinicia para aplicar',
     updatePreparingBackground: 'Preparando actualización en segundo plano…',
     maybeLater: 'Quizá más tarde',
@@ -4446,6 +4446,7 @@ export const esOverrides = {
     manualBodyBackend: 'El backend de OPEN-VERSE se gestiona fuera de esta app. Ejecuta esto en el servidor que lo aloja:',
     manualPickedUpBackend: 'El backend cargará la nueva versión cuando termine la actualización.',
     guiSkewTitle: 'Actualiza la aplicación de escritorio',
+    manualDownload: 'Descargar v{version}',
     guiSkewBody:
       'El backend se actualizó, pero el paquete de esta aplicación de escritorio no cambió. Actualiza o reinstala la aplicación de escritorio de OPEN-VERSE (tu AppImage / .deb / .rpm) para que coincidan.',
     copy: 'Copiar',

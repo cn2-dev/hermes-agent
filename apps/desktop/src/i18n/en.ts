@@ -3960,7 +3960,7 @@ export const en: Translations = {
     availableBodyAppInstaller:
       'A new version of OPEN-VERSE is ready. OPEN-VERSE will close, Windows will finish the update, and OPEN-VERSE will reopen on its own.',
     updateNow: 'Update now',
-    restartToUpdate: 'Restart to update',
+    restartToUpdate: 'Restart & Install Update',
     updateStagedReady: 'Update ready — restart to apply',
     updatePreparingBackground: 'Preparing update in the background…',
     maybeLater: 'Maybe later',
@@ -3975,6 +3975,7 @@ export const en: Translations = {
     guiSkewTitle: 'Update the desktop app',
     guiSkewBody:
       'The backend was updated, but this desktop app package wasn’t changed. Update or reinstall the OPEN-VERSE desktop app (your AppImage / .deb / .rpm) to match.',
+    manualDownload: 'Download v{version}',
     copy: 'Copy',
     copied: 'Copied',
     done: 'Done',

@@ -1,11 +1,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-import type { AppUpdater } from 'electron-updater'
+import type { AppUpdater, ProgressInfo, UpdateInfo } from 'electron-updater'
 
 import { applyPackagedHandoff } from './packaged-handoff'
 
-import type { UpdaterApplyResultWire, UpdaterStatusWire, UpdaterStrategy } from './index'
+import type { UpdaterApplyResultWire, UpdaterProgressPayload, UpdaterStatusWire, UpdaterStrategy } from './index'
 
 export interface MacStrategyDeps {
   updater: Pick<AppUpdater, 'checkForUpdates' | 'downloadUpdate' | 'quitAndInstall' | 'on' | 'removeListener'>
@@ -17,7 +17,7 @@ export interface MacStrategyDeps {
   prepareInstall: () => Promise<void>
   beforeInstall: () => Promise<void>
   onInstallFailure: () => Promise<void>
-  emitProgress: (payload: { stage: string; message: string; percent: number | null }) => void
+  emitProgress: (payload: UpdaterProgressPayload) => void
   /** The running OPEN-VERSE.app; Squirrel must be able to replace it in place. */
   bundlePath?: string
   /** fs.accessSync stand-in for tests. */
@@ -55,15 +55,35 @@ export function macReadOnlyBundleReason(
   return null
 }
 
+/**
+ * Probe the running bundle's code signature. Returns true when the bundle
+ * carries a valid Apple Developer signature (i.e., Authority= lines exist).
+ * Unsigned / ad-hoc bundles will fall back to the in-app "Download .dmg" path.
+ */
+export function isMacBundleSigned(
+  bundlePath: string,
+  spawn = require('node:child_process').spawnSync
+): boolean {
+  try {
+    const result = spawn('codesign', ['-dv', bundlePath], { encoding: 'utf8', timeout: 3000 })
+    const output = (result.stdout as string) + (result.stderr as string)
+    return /Authority=/.test(output)
+  } catch {
+    return false
+  }
+}
+
 export class MacStrategy implements UpdaterStrategy {
   readonly mechanism = 'electron-updater' as const
   readonly canPrestage: boolean
   private applying = false
   private prepared: { version: string } | null = null
   private preparing: Promise<{ version: string } | null> | null = null
+  private readonly bundleSigned: boolean
 
   constructor(private readonly deps: MacStrategyDeps) {
     this.canPrestage = !deps.expectedVersion
+    this.bundleSigned = deps.bundlePath ? isMacBundleSigned(deps.bundlePath) : true
   }
 
   preparedVersion(): string | undefined {
@@ -160,14 +180,20 @@ export class MacStrategy implements UpdaterStrategy {
       status: {
         supported: true,
         mechanism: this.mechanism,
-        prestageSupported: this.canPrestage,
+        prestageSupported: this.canPrestage && this.bundleSigned,
         preparedVersion,
         prestageStatus: preparedVersion ? 'ready' : undefined,
         currentVersion: this.deps.appVersion,
         channel: this.deps.channel,
         latestTag: `v${result.updateInfo.version}`,
         updateAvailable: result.isUpdateAvailable,
-        fetchedAt: Date.now()
+        fetchedAt: Date.now(),
+        manualDownload: !this.bundleSigned && result.isUpdateAvailable
+          ? {
+              version: result.updateInfo.version,
+              url: result.updateInfo.files?.find(f => f.url.endsWith('.dmg'))?.url ?? result.updateInfo.path
+            }
+          : undefined
       }
     }
   }
@@ -179,8 +205,15 @@ export class MacStrategy implements UpdaterStrategy {
 
     this.applying = true
 
-    const progress = ({ percent }: { percent: number }): void => {
-      this.deps.emitProgress({ stage: 'fetch', message: 'Downloading the OPEN-VERSE update.', percent })
+    const progress = ({ bytesPerSecond, percent, total, transferred }: ProgressInfo): void => {
+      this.deps.emitProgress({
+        stage: 'fetch',
+        message: 'Downloading the OPEN-VERSE update.',
+        percent,
+        transferred,
+        total,
+        bytesPerSecond
+      })
     }
 
     this.deps.updater.on('download-progress', progress)

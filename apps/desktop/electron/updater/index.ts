@@ -47,6 +47,22 @@ export function resolveUpdaterMechanism(facts: MechanismFacts): UpdaterMechanism
 
 export type PrestageState = 'idle' | 'staging' | 'ready' | 'failed'
 
+/**
+ * One line of updater progress on its way to the renderer.
+ *
+ * The byte fields ride only on download (`fetch`) events, where the transfer
+ * itself is what is happening; every other stage leaves them out so the
+ * renderer drops them instead of showing a stale size beside a finished step.
+ */
+export interface UpdaterProgressPayload {
+  stage: string
+  message: string
+  percent: number | null
+  transferred?: number
+  total?: number
+  bytesPerSecond?: number
+}
+
 /** The status shape main.ts already sends over `hermes:updates:check`. */
 export interface UpdaterStatusWire {
   supported: boolean
@@ -58,6 +74,9 @@ export interface UpdaterStatusWire {
   prestageStatus?: PrestageState
   /** True when the active strategy supports background pre-download/pre-stage. */
   prestageSupported?: boolean
+  /** An unsigned macOS build can't apply through Squirrel: hand the person the
+   *  release disk image instead. */
+  manualDownload?: { version: string; url: string }
   branch?: string
   currentBranch?: string
   reason?: string

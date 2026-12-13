@@ -26,9 +26,12 @@ describe('the auto-updater channel contract', () => {
   it('publishes every platform under the one channel the client asks for', () => {
     vi.stubEnv('HERMES_DESKTOP_VARIANT', 'bundled')
     const config = loadBuilderConfig()
+    // Version-INDEPENDENT base: an installed build bakes this into
+    // app-update.yml for life, so a versioned URL would freeze the check on
+    // the release that shipped it. The feed files carry absolute asset URLs.
     const expected = {
       provider: 'generic',
-      url: 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1',
+      url: 'https://github.com/cn2-dev/open-verse-releases/releases/latest/download',
       channel: feedContract.STABLE_CHANNEL
     }
 
@@ -82,7 +85,7 @@ describe('the auto-updater channel contract', () => {
     type Options = ConstructorParameters<typeof GenericProvider>
 
     const provider = new GenericProvider(
-      { provider: 'generic', url: 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1' },
+      { provider: 'generic', url: 'https://github.com/cn2-dev/open-verse-releases/releases/latest/download' },
       { channel: feedContract.STABLE_CHANNEL } as Options[1],
       {
         platform: platform as 'win32' | 'darwin' | 'linux',
@@ -94,8 +97,26 @@ describe('the auto-updater channel contract', () => {
     await provider.getLatestVersion()
 
     expect(requested).toEqual([
-      `https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1/${fileName}`
+      `https://github.com/cn2-dev/open-verse-releases/releases/latest/download/${fileName}`
     ])
     expect(suffix).toBe(fileName.replace('stable', '').replace('.yml', ''))
+  })
+
+  it('keeps absolute asset URLs in the feed pointing at the release that owns them', () => {
+    // The published feeds carry absolute URLs so the download never depends
+    // on which release directory served the feed (the version-independent
+    // check base vs. the versioned asset release). electron-updater resolves
+    // file URLs through newUrlFromBase, which must pass those through.
+    const { newUrlFromBase } = require('electron-updater/out/util') as {
+      newUrlFromBase: (pathname: string, baseUrl: URL) => URL
+    }
+    const base = new URL('https://github.com/cn2-dev/open-verse-releases/releases/latest/download/')
+    const asset =
+      'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1/OPEN-VERSE-2.0.1-win64-setup.exe'
+
+    expect(newUrlFromBase(asset, base).href).toBe(asset)
+    expect(newUrlFromBase('OPEN-VERSE-2.0.1-win64-setup.exe', base).href).toBe(
+      'https://github.com/cn2-dev/open-verse-releases/releases/latest/download/OPEN-VERSE-2.0.1-win64-setup.exe'
+    )
   })
 })

@@ -484,6 +484,10 @@ declare global {
       assumeFreshInstall?: boolean
       /** Main-process fact: this app launch's id, the same in every window until the app quits. */
       launchId?: string
+      /** Main-process fact: this artifact is a packaged install. Automatic release-feed
+       *  update checks (startup, focus, daily) run only when this is true; a manual
+       *  "Check now" from Settings always passes through. */
+      launchPackaged?: boolean
       /** Sanitized local `display.skin`, available before any gateway connects. */
       localSkin?: { profile: string; skin: HermesSkin } | null
       /** This machine's shared UI preferences store (#145213): preload IPC natively,
@@ -1094,6 +1098,8 @@ export interface DesktopUpdateStatus {
   prestageStatus?: DesktopUpdatePrestageState
   /** True when this install supports background pre-download/pre-stage. */
   prestageSupported?: boolean
+  /** Unsigned macOS build: direct download URL for the .dmg. */
+  manualDownload?: { version: string; url: string }
   branch?: string
   currentBranch?: string
   reason?: string
@@ -1193,6 +1199,12 @@ export interface DesktopUpdateProgress {
   percent: number | null
   error: string | null
   at: number
+  /** Bytes transferred so far (download stages only). */
+  transferred?: number
+  /** Total bytes to transfer (download stages only). */
+  total?: number
+  /** Current transfer rate in bytes/sec (download stages only). */
+  bytesPerSecond?: number
 }
 
 export interface DesktopPluginProfileRoute {

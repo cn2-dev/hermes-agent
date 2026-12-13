@@ -3830,7 +3830,7 @@ export const zhOverrides = {
     availableBodyNoChangelog: '已有新版本可用。此安装方式无法显示更新日志。',
     availableBodyAppInstaller: 'OPEN-VERSE 新版本已就绪。OPEN-VERSE 会关闭，Windows 完成更新后自动重新打开。',
     updateNow: '立即更新',
-    restartToUpdate: '重启以更新',
+    restartToUpdate: '重启并安装更新',
     updateStagedReady: '更新已就绪 — 重启即可应用',
     updatePreparingBackground: '正在后台准备更新…',
     maybeLater: '稍后再说',

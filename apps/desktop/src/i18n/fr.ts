@@ -4447,7 +4447,7 @@ export const frOverrides = {
     availableBodyNoChangelog:
       "Une version plus récente est prête. Les notes de version ne sont pas disponibles pour ce type d'installation.",
     updateNow: 'Mettre à jour maintenant',
-    restartToUpdate: 'Redémarrer pour mettre à jour',
+    restartToUpdate: 'Redémarrer et installer la mise à jour',
     updateStagedReady: 'Mise à jour prête — redémarrer pour appliquer',
     updatePreparingBackground: 'Préparation de la mise à jour en arrière-plan…',
     maybeLater: 'Peut-être plus tard',
@@ -4463,6 +4463,7 @@ export const frOverrides = {
       'Le backend OPEN-VERSE est géré en dehors de cette app. Exécutez ceci sur le serveur qui l’héberge :',
     manualPickedUpBackend: 'Le backend chargera la nouvelle version une fois la mise à jour terminée.',
     guiSkewTitle: "Mettre à jour l'application de bureau",
+    manualDownload: 'Télécharger v{version}',
     guiSkewBody:
       "Le backend a été mis à jour, mais ce package d'application de bureau ne l'a pas été. Mettez à jour ou réinstallez l'application de bureau OPEN-VERSE (votre AppImage / .deb / .rpm) pour qu'elle corresponde.",
     copy: 'Copier',

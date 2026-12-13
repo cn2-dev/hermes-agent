@@ -119,7 +119,8 @@ const {
   ingestUpdateStatusPatch,
   refreshPrestagePreference,
   setPrestagePreference,
-  BACKGROUND_UPDATE_CHECK_MS
+  BACKGROUND_UPDATE_CHECK_MS,
+  STARTUP_UPDATE_CHECK_MS
 } = await import('./updates')
 
 const { CANONICAL_GATEWAY_PROTOCOL } = await import('@/api/canonical-protocol')
@@ -1651,7 +1652,7 @@ describe('startUpdatePoller', () => {
     $updateStatus.set(null)
     Object.defineProperty(window, 'hermesDesktop', {
       configurable: true,
-      value: { updates: { check: checkMock, onProgress: onProgressMock } },
+      value: { launchPackaged: true, updates: { check: checkMock, onProgress: onProgressMock } },
       writable: true
     })
     vi.spyOn(window, 'addEventListener').mockImplementation((event: string, handler: EventListenerOrEventListenerObject) => {
@@ -1668,23 +1669,44 @@ describe('startUpdatePoller', () => {
     vi.useRealTimers()
   })
 
-  it('calls checkUpdates() on startup so the version pill populates immediately', async () => {
+  it('runs the startup check 5 seconds after launch so it never competes with boot', async () => {
     startUpdatePoller()
 
-    // checkUpdates() is async — flush microtasks without advancing the daily interval.
-    await vi.advanceTimersByTimeAsync(0)
+    // The startup check is deferred: it must not fight first paint and the
+    // gateway dial for bandwidth. Flush microtasks without reaching it.
+    await vi.advanceTimersByTimeAsync(STARTUP_UPDATE_CHECK_MS - 1)
+    expect(checkMock).not.toHaveBeenCalled()
 
-    expect(checkMock).toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(checkMock).toHaveBeenCalledWith({ force: false })
     expect($updateStatus.get()?.behind).toBe(5)
+  })
+
+  it('skips every automatic release check on an unpackaged build', async () => {
+    Object.defineProperty(window, 'hermesDesktop', {
+      configurable: true,
+      value: { updates: { check: checkMock, onProgress: onProgressMock } },
+      writable: true
+    })
+
+    startUpdatePoller()
+    await vi.advanceTimersByTimeAsync(STARTUP_UPDATE_CHECK_MS)
+    await vi.advanceTimersByTimeAsync(BACKGROUND_UPDATE_CHECK_MS)
+    expect(checkMock).not.toHaveBeenCalled()
+
+    // The manual "Check now" in Settings still passes through untouched.
+    await checkUpdates({ force: true })
+    expect(checkMock).toHaveBeenCalledWith({ force: true })
   })
 
   it('polls once per day and never forces past the caches', async () => {
     startUpdatePoller()
-    await vi.advanceTimersByTimeAsync(0)
+    await vi.advanceTimersByTimeAsync(STARTUP_UPDATE_CHECK_MS)
     expect(checkMock).toHaveBeenCalledWith({ force: false })
     checkMock.mockClear()
 
-    await vi.advanceTimersByTimeAsync(BACKGROUND_UPDATE_CHECK_MS - 1)
+    // The daily interval was registered at mount, not at the startup check.
+    await vi.advanceTimersByTimeAsync(BACKGROUND_UPDATE_CHECK_MS - STARTUP_UPDATE_CHECK_MS - 1)
     expect(checkMock).not.toHaveBeenCalled()
 
     await vi.advanceTimersByTimeAsync(1)
@@ -1698,7 +1720,7 @@ describe('startUpdatePoller', () => {
 
   it('window focus only re-checks once the daily cadence has elapsed', async () => {
     startUpdatePoller()
-    await vi.advanceTimersByTimeAsync(0)
+    await vi.advanceTimersByTimeAsync(STARTUP_UPDATE_CHECK_MS)
     checkMock.mockClear()
 
     // Invoke the registered focus handler directly (the mock window doesn't

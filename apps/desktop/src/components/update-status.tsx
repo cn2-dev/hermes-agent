@@ -42,6 +42,8 @@ export interface UpdateStatusView {
   prestaging: boolean
   applying: boolean
   supported: boolean
+  /** Unsigned macOS build: direct download URL for the .dmg. */
+  manualDownload?: { version: string; url: string }
 }
 
 function retirementStatus(
@@ -177,7 +179,8 @@ function ordinaryUpdateStatus({
       readyToRestart,
       supported,
       tone: 'available',
-      updateAvailable
+      updateAvailable,
+      manualDownload: status?.manualDownload
     }
   }
 
@@ -401,11 +404,19 @@ function UpdateActions({ target, u, view }: UpdateActionsProps): ReactElement | 
     return null
   }
 
+  const hasManualDownload = Boolean(view.manualDownload?.url)
+
   return (
     <>
-      <Button onClick={() => startActiveUpdate(target)} size="sm">
-        {view.readyToRestart ? u.restartToUpdate : u.updateNow}
-      </Button>
+      {hasManualDownload ? (
+        <Button asChild size="sm" onClick={() => void window.hermesDesktop?.openExternal?.(view.manualDownload!.url)}>
+          {u.manualDownload.replace('{version}', view.manualDownload!.version)}
+        </Button>
+      ) : (
+        <Button onClick={() => startActiveUpdate(target)} size="sm">
+          {view.readyToRestart ? u.restartToUpdate : u.updateNow}
+        </Button>
+      )}
       <Button onClick={() => openUpdateOverlayFor(target)} size="sm" variant="textStrong">
         {u.seeWhatsNew}
       </Button>

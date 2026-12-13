@@ -185,7 +185,7 @@ export const arBoot = {
     availableBodyNoChangelog: 'إصدار أحدث جاهز. ملاحظات الإصدار غير متاحة لنوع التثبيت هذا.',
     availableBodyRelease: (tag: string) => `OPEN-VERSE ${tag} جاهز للتثبيت.`,
     updateNow: 'التحديث الآن',
-    restartToUpdate: 'أعد التشغيل للتحديث',
+    restartToUpdate: 'أعد التشغيل وقم بتثبيت التحديث',
     updateStagedReady: 'التحديث جاهز — أعد التشغيل للتطبيق',
     updatePreparingBackground: 'جارٍ تحضير التحديث في الخلفية…',
     maybeLater: 'ربما لاحقا',

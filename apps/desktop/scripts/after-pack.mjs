@@ -130,11 +130,17 @@ async function packPlatform(context, payload) {
   // one bad payload DLL fails the whole package. Unlike the stamp below this
   // is NOT best-effort: shipping past it means shipping an unsignable bundle.
   // this is a hack until https://github.com/astral-sh/python-build-standalone/pull/1217 is merged.
-  console.log(`[after-pack] scanning PE certificate headers in ${context.appOutDir}`)
-  const { scanned, repaired } = sanitizeTree(context.appOutDir)
-  console.log(`[after-pack] ${scanned} PEs scanned, ${repaired.length} dangling certificate tables cleared`)
-  for (const file of repaired) {
-    console.log(`  ${file}`)
+  // Skip with OPEN_VERSE_SKIP_SANITIZE_PE=1 for faster NSIS builds (NSIS doesn't
+  // validate PE cert tables like AppxSIP does).
+  if (process.env.OPEN_VERSE_SKIP_SANITIZE_PE !== '1') {
+    console.log(`[after-pack] scanning PE certificate headers in ${context.appOutDir}`)
+    const { scanned, repaired } = await sanitizeTree(context.appOutDir)
+    console.log(`[after-pack] ${scanned} PEs scanned, ${repaired.length} dangling certificate tables cleared`)
+    for (const file of repaired) {
+      console.log(`  ${file}`)
+    }
+  } else {
+    console.log(`[after-pack] skipping PE certificate sanitize (OPEN_VERSE_SKIP_SANITIZE_PE=1)`)
   }
 
   // The identity stamp already ran from afterExtract on the pristine exe

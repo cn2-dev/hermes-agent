@@ -1,8 +1,8 @@
-import type { AppUpdater, UpdateInfo } from 'electron-updater'
+import type { AppUpdater, ProgressInfo, UpdateInfo } from 'electron-updater'
 
 import { applyPackagedHandoff } from './packaged-handoff'
 
-import type { UpdaterApplyResultWire, UpdaterStatusWire, UpdaterStrategy } from './index'
+import type { UpdaterApplyResultWire, UpdaterProgressPayload, UpdaterStatusWire, UpdaterStrategy } from './index'
 
 export interface NsisStrategyDeps {
   updater: Pick<AppUpdater, 'checkForUpdates' | 'downloadUpdate' | 'quitAndInstall' | 'on' | 'removeListener'>
@@ -10,7 +10,7 @@ export interface NsisStrategyDeps {
   appVersion: string
   beforeInstall: () => Promise<void>
   onInstallFailure: () => Promise<void>
-  emitProgress: (payload: { stage: string; message: string; percent: number | null }) => void
+  emitProgress: (payload: UpdaterProgressPayload) => void
   log: (message: string) => void
 }
 
@@ -131,8 +131,15 @@ export class NsisStrategy implements UpdaterStrategy {
 
     this.applying = true
 
-    const progress = ({ percent }: { percent: number }): void => {
-      this.deps.emitProgress({ stage: 'fetch', message: 'Downloading the OPEN-VERSE update.', percent })
+    const progress = ({ bytesPerSecond, percent, total, transferred }: ProgressInfo): void => {
+      this.deps.emitProgress({
+        stage: 'fetch',
+        message: 'Downloading the OPEN-VERSE update.',
+        percent,
+        transferred,
+        total,
+        bytesPerSecond
+      })
     }
 
     this.deps.updater.on('download-progress', progress)

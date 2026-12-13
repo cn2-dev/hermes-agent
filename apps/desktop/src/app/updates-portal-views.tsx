@@ -9,6 +9,7 @@ import { Progress } from '@/components/ui/progress'
 import type { DesktopUpdateStage, DesktopUpdateStatus } from '@/global'
 import { useI18n } from '@/i18n'
 import type { UpdateApplyState } from '@/store/updates'
+import { formatBytes, formatBytesPerSecond } from '@/lib/utils'
 
 /** The rows a card shows before it says how many more there are. */
 const PITCH_ROWS = 5
@@ -45,6 +46,8 @@ interface PortalUpdatePitchProps {
   installLabelOverride?: string
   /** Disable the primary install button while pre-flight active-work is still loading. */
   installDisabled?: boolean
+  /** Unsigned macOS build: direct download URL for the .dmg. */
+  manualDownload?: { version: string; url: string }
   onInstall: () => void
   onLater: () => void
 }
@@ -65,11 +68,13 @@ function pitchItems({ changelog, notes, rollbackTag }: PortalUpdatePitchProps): 
  * notes link. The rows are the real notes (or changelog), never a fixed list.
  */
 export function PortalUpdatePitch(props: PortalUpdatePitchProps) {
-  const { body, installDisabled, installLabelOverride, notes, onInstall, onLater, preflight, readyToRestart, rollbackTag, title } = props
+  const { body, installDisabled, installLabelOverride, manualDownload, notes, onInstall, onLater, preflight, readyToRestart, rollbackTag, title } = props
   const { t } = useI18n()
   const items = pitchItems(props)
   const notesUrl = rollbackTag ? null : notes.url
   const notesLabel = notes.kind === 'release' ? t.updates.releaseNotes : t.settings.about.channel.allChanges
+
+  const hasManualDownload = Boolean(manualDownload?.url)
 
   const installLabel = rollbackTag
     ? t.settings.about.channel.rollbackAction(rollbackTag)
@@ -105,9 +110,15 @@ export function PortalUpdatePitch(props: PortalUpdatePitchProps) {
       {more > 0 && <p className="discovery-welcome-footnote">{t.updates.moreChanges(more)}</p>}
       {preflight}
       <div className="discovery-welcome-actions">
-        <Button className="discovery-welcome-action" disabled={installDisabled} onClick={onInstall}>
-          {installLabel}
-        </Button>
+        {hasManualDownload ? (
+          <Button asChild className="discovery-welcome-action" onClick={() => void window.hermesDesktop?.openExternal?.(manualDownload!.url)}>
+            {t.updates.manualDownload.replace("{version}", manualDownload!.version)}
+          </Button>
+        ) : (
+          <Button className="discovery-welcome-action" disabled={installDisabled} onClick={onInstall}>
+            {installLabel}
+          </Button>
+        )}
         <Button className="discovery-welcome-action" onClick={onLater} variant="secondary">
           {t.updates.maybeLater}
         </Button>
@@ -168,6 +179,16 @@ export function PortalUpdateApplying({ apply, body, closeNote, label }: PortalUp
       ? Math.max(2, Math.min(100, Math.round(apply.percent)))
       : null
 
+  const showBytes =
+    apply.stage === 'fetch' &&
+    typeof apply.transferred === 'number' &&
+    typeof apply.total === 'number' &&
+    apply.total > 0
+
+  const progressLine = showBytes
+    ? `${formatBytes(apply.transferred!)} / ${formatBytes(apply.total!)} · ${formatBytesPerSecond(apply.bytesPerSecond ?? 0)}`
+    : null
+
   return (
     <div className="discovery-welcome updates-portal">
       <div className="discovery-welcome-heading">
@@ -193,6 +214,7 @@ export function PortalUpdateApplying({ apply, body, closeNote, label }: PortalUp
       </ul>
       <div className="updates-portal-progress">
         <Progress aria-label={label} indeterminate={percent === null} value={percent === null ? 0 : percent / 100} />
+        {progressLine && <p className="text-center text-xs font-mono text-muted-foreground mt-2">{progressLine}</p>}
       </div>
       <p className="discovery-welcome-footnote">{closeNote}</p>
     </div>

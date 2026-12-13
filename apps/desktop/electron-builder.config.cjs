@@ -81,13 +81,18 @@ const artifactVersionPattern =
 // OPEN-VERSE ships its installers and its electron-updater feed from the
 // cn2-dev/open-verse-releases GitHub release. electron-updater's generic
 // provider resolves the feed file against this base — `stable.yml` (Windows),
-// `stable-mac.yml` (macOS) and `stable-linux.yml` (Linux) — and the release
-// workflow uploads the installers next to them, so the yml's relative artifact
-// paths resolve against the same directory. The channel is the ONE name both
+// `stable-mac.yml` (macOS) and `stable-linux.yml` (Linux). The base is
+// deliberately VERSION-INDEPENDENT (`releases/latest/download`): an installed
+// build bakes this URL into app-update.yml for life, so a versioned base
+// would pin every install to its own release directory forever and it could
+// never see a newer one. The feed files themselves carry ABSOLUTE asset URLs
+// (see .github/scripts/generate-update-feeds.mjs), so the actual download
+// always lands in the release that owns the bytes no matter which release
+// directory the feed was served from. The channel is the ONE name both
 // sides use: electron-builder writes the feed files under it, and the runtime
 // asks for the same name (electron/updater/*-client.ts).
 const OPEN_VERSE_RELEASE_BASE = (process.env.OPEN_VERSE_RELEASE_BASE_URL
-  || 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1').replace(/\/+$/, '')
+  || 'https://github.com/cn2-dev/open-verse-releases/releases/latest/download').replace(/\/+$/, '')
 
 /**
  * The generic publish configuration for every platform: one flat release
@@ -296,9 +301,13 @@ module.exports = {
     // The updaters' relaunch waiter is PowerShell run outside the package. The
     // sealed payload's snapshot omits scripts/, so it ships as a resource
     // (RELAUNCH_WAITER_SCRIPT in electron/updater/relaunch-waiter.ts).
+    // The asar.unpacked directory contains dist/electron-main.mjs which is
+    // load-bearing: the main process cannot start without it. Include it so
+    // the NSIS installer extracts it alongside app.asar.
     extraResources: [
       { from: 'scripts/update-relaunch-waiter.ps1', to: 'update-relaunch-waiter.ps1' },
-      ...(autoUpdateFeed ? [{ from: 'build/Update.appinstaller', to: 'Update.appinstaller' }] : [])
+      ...(autoUpdateFeed ? [{ from: 'build/Update.appinstaller', to: 'Update.appinstaller' }] : []),
+      { from: 'release/win-unpacked/resources/app.asar.unpacked', to: 'app.asar.unpacked' }
     ],
     ...windowsSigning()
   },

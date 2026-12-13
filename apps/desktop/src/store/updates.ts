@@ -69,6 +69,11 @@ export interface UpdateApplyState {
    *  (CLI install with no staged updater). */
   command: string | null
 
+  /** Download progress (stage === 'fetch'). */
+  transferred?: number
+  total?: number
+  bytesPerSecond?: number
+
   log: readonly { stage: DesktopUpdateStage; message: string; at: number }[]
 }
 
@@ -1866,6 +1871,10 @@ function ingestProgress(payload: DesktopUpdateProgress): void {
     // (10/60/…) instead of resetting the bar to indeterminate on every line.
     percent: payload.percent ?? current.percent,
     error: payload.error,
+    // Carry byte fields through on fetch stages; clear otherwise.
+    transferred: payload.stage === 'fetch' ? payload.transferred : undefined,
+    total: payload.stage === 'fetch' ? payload.total : undefined,
+    bytesPerSecond: payload.stage === 'fetch' ? payload.bytesPerSecond : undefined,
     // 'manual' carries the command to run in its message field.
     command: payload.stage === 'manual' ? payload.message : current.command,
     log
@@ -1874,6 +1883,7 @@ function ingestProgress(payload: DesktopUpdateProgress): void {
 
 let pollerStarted = false
 let backgroundTimer: ReturnType<typeof setInterval> | null = null
+let startupTimer: ReturnType<typeof setTimeout> | null = null
 let statusPatchUnsub: (() => void) | null = null
 let connectionUnsub: (() => void) | null = null
 let lastConnectionKey: string | undefined
@@ -1895,6 +1905,9 @@ function connectionKey(conn: HermesConnection | null): string {
 }
 
 export const BACKGROUND_UPDATE_CHECK_MS = 24 * 60 * 60 * 1000
+/** The one automatic release-feed query at launch waits this long: it must not compete
+ *  with boot (first paint, gateway dial, payload warm-up). Packaged builds only. */
+export const STARTUP_UPDATE_CHECK_MS = 5000
 const FOCUS_RECHECK_KEY = 'hermes.updates.last-passive-check'
 
 function passiveCheckDue(now: number): boolean {
@@ -1905,7 +1918,12 @@ function passiveCheckDue(now: number): boolean {
 
 function runPassiveChecks(): void {
   persistString(FOCUS_RECHECK_KEY, String(Date.now()))
-  void checkUpdates()
+  // The release-feed check is a packaged-install concern: a dev run has no
+  // app-update.yml, so an automatic check would only ever fail. The manual
+  // "Check now" in Settings calls checkUpdates() directly and stays open.
+  if (window.hermesDesktop?.launchPackaged === true) {
+    void checkUpdates()
+  }
   void checkBackendUpdates()
 }
 
@@ -1922,7 +1940,12 @@ export function startUpdatePoller(): void {
   }
 
   pollerStarted = true
-  runPassiveChecks()
+  // The startup check is deferred: an immediate network check at mount fights
+  // the window's first paint and the gateway dial for the same bandwidth.
+  startupTimer = setTimeout(() => {
+    startupTimer = null
+    runPassiveChecks()
+  }, STARTUP_UPDATE_CHECK_MS)
   lastVersionScopeKey = versionScopeKey()
   void refreshDesktopVersion()
   bridge.onProgress(ingestProgress)
@@ -1976,6 +1999,11 @@ export function stopUpdatePoller(): void {
   if (backgroundTimer !== null) {
     clearInterval(backgroundTimer)
     backgroundTimer = null
+  }
+
+  if (startupTimer !== null) {
+    clearTimeout(startupTimer)
+    startupTimer = null
   }
 
   statusPatchUnsub?.()

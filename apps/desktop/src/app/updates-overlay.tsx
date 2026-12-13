@@ -22,7 +22,7 @@ import { useI18n } from '@/i18n'
 import { writeClipboardText } from '@/lib/clipboard'
 import { AlertCircle, Check, Copy, Terminal } from '@/lib/icons'
 import type { UpdateTarget } from '@/lib/update-copy'
-import { cn } from '@/lib/utils'
+import { cn, formatBytes, formatBytesPerSecond } from '@/lib/utils'
 import { $backendUpdateWait, refreshBackendUpdatePreflight } from '@/store/backend-update-wait'
 import { usePortalShell } from '@/store/shell-variant'
 import {
@@ -463,6 +463,16 @@ function ApplyingView({
       ? Math.max(2, Math.min(100, Math.round(apply.percent)))
       : null
 
+  const showBytes =
+    apply.stage === 'fetch' &&
+    typeof apply.transferred === 'number' &&
+    typeof apply.total === 'number' &&
+    apply.total > 0
+
+  const progressLine = showBytes
+    ? `${formatBytes(apply.transferred!)} / ${formatBytes(apply.total!)} · ${formatBytesPerSecond(apply.bytesPerSecond ?? 0)}`
+    : null
+
   if (portal) {
     return <PortalUpdateApplying apply={apply} body={body} closeNote={u.applyingClose} label={u.stages.update} />
   }
@@ -486,6 +496,10 @@ function ApplyingView({
         size="lg"
         value={percent === null ? 0 : percent / 100}
       />
+
+      {progressLine ? (
+        <p className="text-center text-xs font-mono text-muted-foreground">{progressLine}</p>
+      ) : null}
 
       {recentLog.length > 1 ? (
         <div className="max-h-24 overflow-hidden rounded-md border border-border/70 bg-muted/35 px-3 py-2 text-left font-mono text-[11px] leading-4 text-muted-foreground">

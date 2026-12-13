@@ -1,11 +1,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-import type { AppUpdater, UpdateInfo } from 'electron-updater'
+import type { AppUpdater, ProgressInfo, UpdateInfo } from 'electron-updater'
 
 import { applyPackagedHandoff } from './packaged-handoff'
 
-import type { UpdaterApplyResultWire, UpdaterStatusWire, UpdaterStrategy } from './index'
+import type { UpdaterApplyResultWire, UpdaterProgressPayload, UpdaterStatusWire, UpdaterStrategy } from './index'
 
 export interface AppImageStrategyDeps {
   updater: Pick<AppUpdater, 'checkForUpdates' | 'downloadUpdate' | 'quitAndInstall' | 'on' | 'removeListener'>
@@ -18,7 +18,7 @@ export interface AppImageStrategyDeps {
   canReplace?: (appImage: string) => boolean
   beforeInstall: () => Promise<void>
   onInstallFailure: () => Promise<void>
-  emitProgress: (payload: { stage: string; message: string; percent: number | null }) => void
+  emitProgress: (payload: UpdaterProgressPayload) => void
 }
 
 /** The install renames the new AppImage into this one's folder, so the folder must be writable. */
@@ -157,8 +157,15 @@ export class AppImageStrategy implements UpdaterStrategy {
 
     this.applying = true
 
-    const progress = ({ percent }: { percent: number }): void => {
-      this.deps.emitProgress({ stage: 'fetch', message: 'Downloading the OPEN-VERSE update.', percent })
+    const progress = ({ bytesPerSecond, percent, total, transferred }: ProgressInfo): void => {
+      this.deps.emitProgress({
+        stage: 'fetch',
+        message: 'Downloading the OPEN-VERSE update.',
+        percent,
+        transferred,
+        total,
+        bytesPerSecond
+      })
     }
 
     this.deps.updater.on('download-progress', progress)
@@ -214,7 +221,9 @@ export class AppImageStrategy implements UpdaterStrategy {
     this.deps.updater.on('error', failed)
 
     try {
-      this.deps.updater.quitAndInstall()
+      // Non-silent so the replacement failure is visible, force-run so the new
+      // AppImage is what opens once it is in place.
+      this.deps.updater.quitAndInstall(false, true)
     } finally {
       this.deps.updater.removeListener('error', failed)
     }

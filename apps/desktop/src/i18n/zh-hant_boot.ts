@@ -144,7 +144,7 @@ export const zhHantBoot = {
     availableBodyBackend: '已連接的 OPEN-VERSE 後端有新版本可安裝。',
     availableBodyNoChangelog: '已有新版本可用。此安裝方式無法顯示更新日誌。',
     updateNow: '立即更新',
-    restartToUpdate: '重新啟動以更新',
+    restartToUpdate: '重新啟動並安裝更新',
     updateStagedReady: '更新已就緒 — 重新啟動即可套用',
     updatePreparingBackground: '正在背景準備更新…',
     maybeLater: '稍後再說',

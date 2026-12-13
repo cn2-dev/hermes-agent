@@ -423,6 +423,7 @@ export function UpdatesOverlayIdleView({
 
   const handleCopyFullLog = () => formatFullChangelogText(commits, behind, status.branch)
   const readyToRestart = target === 'client' && Boolean(status.preparedVersion)
+  const hasManualDownload = Boolean(status.manualDownload?.url)
 
   const preflight = buildPreflightPitch(target, backendWait, onForceInstall, u.wait.updateWhenIdle)
 
@@ -433,6 +434,7 @@ export function UpdatesOverlayIdleView({
         changelog={groups.flatMap(group => group.items)}
         installDisabled={preflight.installDisabled}
         installLabelOverride={preflight.installLabelOverride}
+        manualDownload={status.manualDownload}
         notes={notes}
         onInstall={onInstall}
         onLater={onLater}
@@ -463,15 +465,21 @@ export function UpdatesOverlayIdleView({
       {preflight.notice}
 
       <div className="grid gap-2">
-        <Button className="font-semibold" disabled={preflight.installDisabled} onClick={onInstall} size="lg">
-          {idleInstallLabel(
-            rollbackTag,
-            readyToRestart,
-            channelCopy.rollbackAction,
-            u.restartToUpdate,
-            preflight.installLabelOverride ?? u.updateNow
-          )}
-        </Button>
+        {hasManualDownload ? (
+          <Button asChild className="font-semibold" size="lg" onClick={() => void window.hermesDesktop?.openExternal?.(status.manualDownload!.url)}>
+            {u.manualDownload.replace('{version}', status.manualDownload!.version)}
+          </Button>
+        ) : (
+          <Button className="font-semibold" disabled={preflight.installDisabled} onClick={onInstall} size="lg">
+            {idleInstallLabel(
+              rollbackTag,
+              readyToRestart,
+              channelCopy.rollbackAction,
+              u.restartToUpdate,
+              preflight.installLabelOverride ?? u.updateNow
+            )}
+          </Button>
+        )}
         <Button className="font-medium" onClick={onLater} type="button" variant="text">
           {u.maybeLater}
         </Button>

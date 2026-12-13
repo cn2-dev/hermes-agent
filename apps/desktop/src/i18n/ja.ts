@@ -2939,7 +2939,7 @@ export const jaOverrides = {
     availableBodyNoChangelog:
       '新しいバージョンを利用できます。このインストール形式ではリリースノートは表示できません。',
     updateNow: '今すぐ更新',
-    restartToUpdate: '再起動して更新',
+    restartToUpdate: '再起動して更新をインストール',
     updateStagedReady: '更新の準備が完了しました — 再起動して適用',
     updatePreparingBackground: 'バックグラウンドで更新を準備中…',
     maybeLater: '後で',

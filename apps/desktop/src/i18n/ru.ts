@@ -3163,7 +3163,7 @@ export const ruOverrides = {
     availableBodyBackend: 'Новая версия подключённого бэкенда OPEN-VERSE готова к установке.',
     availableBodyNoChangelog: 'Новая версия готова. Заметки о выпуске недоступны для этого типа установки.',
     updateNow: 'Обновить сейчас',
-    restartToUpdate: 'Перезапустить для обновления',
+    restartToUpdate: 'Перезапустить и установить обновление',
     updateStagedReady: 'Обновление готово — перезапустите для применения',
     updatePreparingBackground: 'Подготовка обновления в фоне…',
     maybeLater: 'Возможно позже',
