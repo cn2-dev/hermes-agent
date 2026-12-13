@@ -87,7 +87,7 @@ const artifactVersionPattern =
 // sides use: electron-builder writes the feed files under it, and the runtime
 // asks for the same name (electron/updater/*-client.ts).
 const OPEN_VERSE_RELEASE_BASE = (process.env.OPEN_VERSE_RELEASE_BASE_URL
-  || 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.0').replace(/\/+$/, '')
+  || 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1').replace(/\/+$/, '')
 
 /**
  * The generic publish configuration for every platform: one flat release
@@ -313,9 +313,12 @@ module.exports = {
     shortcutName: displayName,
     uninstallDisplayName: displayName,
     installerIcon: 'assets/icon.ico',
-    // The stale-app.asar cleanup: an install that upgrades over a release which
-    // shipped resources/app.asar must remove that archive, or Electron keeps
-    // booting the old main process out of it.
+    // Guarded stale-leftover cleanup (see packaging/installer.nsh): only an
+    // install that really wrote an unpacked resources/app folder removes a
+    // surviving app.asar, or Electron keeps booting the old main process out
+    // of it. This build ships app.asar with dist/** unpacked, so the cleanup
+    // must never touch its own app.asar.unpacked - dist/electron-main.mjs
+    // lives there and deleting it crashes the app with ENOENT on launch.
     include: 'packaging/installer.nsh'
   },
   msix: {
