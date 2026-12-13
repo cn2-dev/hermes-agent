@@ -28,7 +28,7 @@ describe('the auto-updater channel contract', () => {
     const config = loadBuilderConfig()
     const expected = {
       provider: 'generic',
-      url: 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.0',
+      url: 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1',
       channel: feedContract.STABLE_CHANNEL
     }
 
@@ -82,7 +82,7 @@ describe('the auto-updater channel contract', () => {
     type Options = ConstructorParameters<typeof GenericProvider>
 
     const provider = new GenericProvider(
-      { provider: 'generic', url: 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.0' },
+      { provider: 'generic', url: 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1' },
       { channel: feedContract.STABLE_CHANNEL } as Options[1],
       {
         platform: platform as 'win32' | 'darwin' | 'linux',
@@ -94,7 +94,7 @@ describe('the auto-updater channel contract', () => {
     await provider.getLatestVersion()
 
     expect(requested).toEqual([
-      `https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.0/${fileName}`
+      `https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1/${fileName}`
     ])
     expect(suffix).toBe(fileName.replace('stable', '').replace('.yml', ''))
   })
