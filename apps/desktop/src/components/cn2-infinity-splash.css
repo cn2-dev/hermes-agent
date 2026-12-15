@@ -1,0 +1,397 @@
+/* CN2 INTELLIGENCE SYSTEM — Infinity Splash Screen
+ * Deep midnight-blue cyber architect HUD with live animated infinity emblem
+ */
+
+.cn2-infinity-splash {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-connecting, 9999);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #0a1428 0%, #050a14 70%, #030610 100%);
+  color: #e8f4fd;
+  font-family: var(--dt-font-sans, system-ui, sans-serif);
+  overflow: hidden;
+}
+
+/* Live Animation Canvas */
+.cn2-infinity-canvas {
+  pointer-events: none;
+}
+
+/* HUD Frame with Angled Corner Cuts */
+.cn2-hud-frame {
+  position: fixed;
+  inset: 16px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.cn2-hud-corner {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  background: transparent;
+}
+
+.cn2-hud-corner--tl {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.cn2-hud-corner--tr {
+  top: 0;
+  right: 0;
+  border-left: none;
+  border-bottom: none;
+  clip-path: polygon(100% 0, 0 0, 100% 100%);
+}
+
+.cn2-hud-corner--bl {
+  bottom: 0;
+  left: 0;
+  border-right: none;
+  border-top: none;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.cn2-hud-corner--br {
+  bottom: 0;
+  right: 0;
+  border-left: none;
+  border-top: none;
+  clip-path: polygon(100% 0, 0 0, 100% 100%);
+}
+
+.cn2-hud-border {
+  position: absolute;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 229, 255, 0.25) 20%,
+    rgba(0, 229, 255, 0.25) 80%,
+    transparent 100%
+  );
+}
+
+.cn2-hud-border--top {
+  top: 0;
+  left: 48px;
+  right: 48px;
+  height: 1px;
+}
+
+.cn2-hud-border--bottom {
+  bottom: 0;
+  left: 48px;
+  right: 48px;
+  height: 1px;
+}
+
+.cn2-hud-border--left {
+  top: 48px;
+  bottom: 48px;
+  left: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 229, 255, 0.25) 20%,
+    rgba(0, 229, 255, 0.25) 80%,
+    transparent 100%
+  );
+}
+
+.cn2-hud-border--right {
+  top: 48px;
+  bottom: 48px;
+  right: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 229, 255, 0.25) 20%,
+    rgba(0, 229, 255, 0.25) 80%,
+    transparent 100%
+  );
+}
+
+/* Corner Telemetry Labels */
+.cn2-telemetry {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(0, 229, 255, 0.5);
+}
+
+.cn2-telemetry--tl {
+  top: 20px;
+  left: 20px;
+}
+
+.cn2-telemetry--br {
+  bottom: 20px;
+  right: 20px;
+  text-align: right;
+}
+
+.cn2-telemetry-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cn2-telemetry-sep {
+  opacity: 0.4;
+}
+
+/* Main Splash Content */
+.cn2-splash-content {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  max-width: 48rem;
+  text-align: center;
+}
+
+/* Infinity Emblem Wrapper */
+.cn2-infinity-wrapper {
+  width: min(480px, 70vw);
+  height: auto;
+  aspect-ratio: 2 / 1;
+  filter: drop-shadow(0 0 24px rgba(0, 229, 255, 0.3)) drop-shadow(0 0 48px rgba(168, 85, 247, 0.15));
+}
+
+.cn2-infinity-svg {
+  width: 100%;
+  height: 100%;
+  animation: cn2-infinity-breathe 4s ease-in-out infinite;
+}
+
+@keyframes cn2-infinity-breathe {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 24px rgba(0, 229, 255, 0.4)) drop-shadow(0 0 32px rgba(168, 85, 247, 0.2));
+  }
+  50% {
+    transform: scale(1.02);
+    filter: drop-shadow(0 0 32px rgba(0, 229, 255, 0.6)) drop-shadow(0 0 48px rgba(168, 85, 247, 0.3));
+  }
+}
+
+/* Title */
+.cn2-title {
+  margin: 0;
+  font-family: 'Oswald', 'Mona Sans', var(--dt-font-sans, system-ui);
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+  line-height: 1.1;
+  background: linear-gradient(135deg, #ffffff 0%, #00f0ff 50%, #a855f7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 32px rgba(0, 229, 255, 0.3);
+}
+
+/* Subtitle */
+.cn2-subtitle {
+  margin: 0;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: clamp(11px, 1.2vw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  opacity: 0.9;
+}
+
+/* Progress Wave */
+.cn2-progress-wave {
+  position: relative;
+  width: 100%;
+  max-width: 32rem;
+  height: 4px;
+  background: rgba(0, 229, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.cn2-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00f0ff 0%, #00e5ff 25%, #a855f7 75%, #c084fc 100%);
+  border-radius: 2px;
+  transition: width 0.3s ease-out;
+  box-shadow:
+    0 0 8px rgba(0, 229, 255, 0.6),
+    0 0 16px rgba(168, 85, 247, 0.4);
+}
+
+.cn2-progress-glow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
+  animation: cn2-progress-sweep 2s ease-in-out infinite;
+  transform: translateX(-100%);
+}
+
+@keyframes cn2-progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+/* Status Stack */
+.cn2-status-stack {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 36rem;
+  padding-inline: 1rem;
+}
+
+.cn2-status-main {
+  margin: 0;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: clamp(12px, 1.3vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffffff;
+  opacity: 0.9;
+}
+
+.cn2-status-detail {
+  margin: 0;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: clamp(10px, 1.1vw, 11px);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(0, 229, 255, 0.7);
+  line-height: 1.5;
+}
+
+/* Step Indicators */
+.cn2-step-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(0, 229, 255, 0.1);
+}
+
+.cn2-step {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(0, 229, 255, 0.15);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.cn2-step.active {
+  background: linear-gradient(135deg, #00f0ff, #a855f7);
+  border-color: transparent;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.6), 0 0 24px rgba(168, 85, 247, 0.4);
+  animation: cn2-step-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes cn2-step-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.6), 0 0 24px rgba(168, 85, 247, 0.4);
+  }
+  50% {
+    transform: scale(1.2);
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.8), 0 0 32px rgba(168, 85, 247, 0.6);
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .cn2-infinity-svg {
+    animation: none;
+  }
+
+  .cn2-progress-glow {
+    animation: none;
+  }
+
+  .cn2-step.active {
+    animation: none;
+  }
+}
+
+/* Mobile Adjustments */
+@media (max-width: 640px) {
+  .cn2-hud-frame {
+    inset: 12px;
+  }
+
+  .cn2-hud-corner {
+    width: 32px;
+    height: 32px;
+  }
+
+  .cn2-hud-border--top,
+  .cn2-hud-border--bottom {
+    left: 32px;
+    right: 32px;
+  }
+
+  .cn2-hud-border--left,
+  .cn2-hud-border--right {
+    top: 32px;
+    bottom: 32px;
+  }
+
+  .cn2-telemetry {
+    font-size: 9px;
+  }
+
+  .cn2-telemetry--tl {
+    top: 16px;
+    left: 16px;
+  }
+
+  .cn2-telemetry--br {
+    bottom: 16px;
+    right: 16px;
+  }
+
+  .cn2-splash-content {
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .cn2-infinity-wrapper {
+    width: min(320px, 85vw);
+  }
+
+  .cn2-status-stack {
+    gap: 0.375rem;
+  }
+}

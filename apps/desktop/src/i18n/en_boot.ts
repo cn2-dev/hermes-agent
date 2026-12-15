@@ -4,8 +4,13 @@ import type { Translations } from './types'
 export const enBoot = {
   boot: {
     ready: 'OPEN-VERSE Desktop is ready',
-    loadingDesktopHeadline: 'Loading the desktop app...',
-    loadingSubtitle: 'It opens here as soon as your agent is ready. This can take a moment.',
+    loadingDesktopHeadline: 'OPEN-VERSE',
+    loadingSubtitle: 'BY CN2',
+    statusLine: 'INITIALIZING YOUR AI OS...',
+    statusDetail: 'INITIALIZING YOUR AI OS...',
+    statusDetailConnecting: 'CONNECTING TO LOCAL GATEWAY • LOADING MEMORIES & MCP TOOLS • v{version}',
+    statusDetailConnected: 'GATEWAY CONNECTED • INITIALIZING AI OS... • v{version}',
+    statusDetailError: 'GATEWAY ERROR • RETRYING CONNECTION • v{version}',
     desktopBootFailedWithMessage: message => `Desktop boot failed: ${message}`,
     steps: {
       connectingGateway: 'Connecting live desktop gateway',

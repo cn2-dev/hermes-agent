@@ -38,3 +38,12 @@ export function bootLoadingHeadline(t?: Translations): string {
     ? (t?.boot.webapp.loadingHeadline ?? translateNow('boot.webapp.loadingHeadline'))
     : (t?.boot.loadingDesktopHeadline ?? translateNow('boot.loadingDesktopHeadline'))
 }
+
+/**
+ * The dynamic status detail line shown under the main status.
+ * Contains version and gateway connection status.
+ */
+export function bootStatusDetail(t?: Translations, version?: string): string {
+  const detail = t?.boot.statusDetail ?? translateNow('boot.statusDetail')
+  return version ? detail.replace('{version}', version) : detail
+}

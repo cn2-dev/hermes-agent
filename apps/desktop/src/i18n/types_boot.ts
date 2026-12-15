@@ -5,6 +5,16 @@ export interface BootTranslations {
   loadingDesktopHeadline: string
   /** The quiet line under the loading screen's headline, native Desktop and Webapp alike. */
   loadingSubtitle: string
+  /** CN2 Infinity splash: main status line (e.g., "INITIALIZING YOUR AI OS..."). */
+  statusLine: string
+  /** CN2 Infinity splash: dynamic detail line with version (fallback). */
+  statusDetail: string
+  /** CN2 Infinity splash: connecting state detail with version placeholder. */
+  statusDetailConnecting: string
+  /** CN2 Infinity splash: connected state detail with version placeholder. */
+  statusDetailConnected: string
+  /** CN2 Infinity splash: error state detail with version placeholder. */
+  statusDetailError: string
   desktopBootFailedWithMessage: (message: string) => string
   steps: {
     connectingGateway: string

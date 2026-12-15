@@ -6,8 +6,13 @@ import { zhHantUpdateWait } from './zh-hant_update_wait'
 export const zhHantBoot = {
   boot: {
     ready: 'OPEN-VERSE Desktop 已就緒',
-    loadingDesktopHeadline: '正在載入桌面應用程式…',
-    loadingSubtitle: '代理程式就緒後即可在此開啟。這可能需要一點時間。',
+    loadingDesktopHeadline: 'OPEN-VERSE',
+    loadingSubtitle: 'BY CN2',
+    statusLine: '正在初始化您的 AI 作業系統...',
+    statusDetail: '正在初始化您的 AI 作業系統...',
+    statusDetailConnecting: '正在連線本地閘道 • 載入記憶體與 MCP 工具 • v{version}',
+    statusDetailConnected: '閘道已連線 • 正在初始化 AI 作業系統... • v{version}',
+    statusDetailError: '閘道錯誤 • 正在重試連線 • v{version}',
     desktopBootFailedWithMessage: message => `桌面啟動失敗：${message}`,
     steps: {
       connectingGateway: '正在連線桌面閘道',

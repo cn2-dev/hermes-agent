@@ -216,7 +216,7 @@ export const enRedesign: RedesignOverlay = {
     },
     nav: {
       gateway: 'Machines',
-      sessions: 'Chats'
+      sessions: 'TASKS'
     },
     plugins: {
       installModal: {
@@ -510,7 +510,7 @@ export const enRedesign: RedesignOverlay = {
     goToSession: 'Go to chat',
     newSessionInProject: project => `New chat in ${project}`,
     sections: {
-      sessions: 'Chats'
+      sessions: 'TASKS'
     },
     nav: {
       newChat: {
@@ -727,7 +727,7 @@ export const enRedesign: RedesignOverlay = {
     searchAria: 'Search chats',
     searchPlaceholder: 'Search chats…',
     noMatch: query => `No chats match “${query}”.`,
-    sessions: 'Chats',
+    sessions: 'TASKS',
     groupAriaGrouped: 'Show chats as a single list',
     groupAriaUngrouped: 'Group chats by workspace',
     showSessions: 'Show chats',

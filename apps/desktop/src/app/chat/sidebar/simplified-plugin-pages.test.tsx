@@ -24,7 +24,7 @@ afterEach(() => {
 
 // Each destination is picked from another one: the open destination's button folds its panel instead.
 it.each([
-  [en.simplifiedAgents.chats, '/', '/artifacts'],
+  [en.simplifiedAgents.tasks, '/', '/artifacts'],
   [en.profiles.title, '/profiles', '/'],
   ['OPEN-VERSE Market', '/capabilities', '/'],
   [en.simplifiedAgents.library, '/artifacts', '/'],
@@ -130,7 +130,7 @@ it('right-clicking a rail destination opens no menu, not even the app-wide one',
       </MemoryRouter>
     )
 
-    for (const name of ['Plain', en.simplifiedAgents.library, en.simplifiedAgents.chats]) {
+    for (const name of ['Plain', en.simplifiedAgents.library, en.simplifiedAgents.tasks]) {
       const event = createEvent.contextMenu(screen.getByRole('button', { name }))
 
       fireEvent(screen.getByRole('button', { name }), event)
@@ -172,7 +172,7 @@ it('applies nav preferences to the rail’s core destinations as classic does to
     )
 
     expect(railLabels()).toEqual([
-      en.simplifiedAgents.chats,
+      en.simplifiedAgents.tasks,
       en.profiles.title,
       'Board',
       en.simplifiedAgents.library,
@@ -183,7 +183,7 @@ it('applies nav preferences to the rail’s core destinations as classic does to
     ])
     act(dispose)
     expect(railLabels()).toEqual([
-      en.simplifiedAgents.chats,
+      en.simplifiedAgents.tasks,
       en.profiles.title,
       'Connections',
       'OPEN-VERSE Market',

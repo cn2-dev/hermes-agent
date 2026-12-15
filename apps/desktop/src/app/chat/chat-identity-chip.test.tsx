@@ -81,6 +81,7 @@ function chatProps() {
     onCancel: vi.fn(),
     onDeleteSelectedSession: vi.fn(),
     onEdit: vi.fn(),
+    onNewSession: vi.fn(),
     onPasteClipboardImage: vi.fn(),
     onPickFiles: vi.fn(),
     onPickFolders: vi.fn(),

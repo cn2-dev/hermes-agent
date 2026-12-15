@@ -195,7 +195,7 @@ function SessionFoldBar({
           className="portal-session-more"
           onClick={cap.onShowMore ?? cap.onToggle}
         >
-          {t.simplifiedAgents.showMoreChats}
+          {t.simplifiedAgents.showMoreTasks}
         </RowButton>
       ) : (
         cap.loadMore && (
@@ -221,7 +221,7 @@ function SessionFoldBar({
             requestAnimationFrame(() => group?.scrollIntoView?.({ block: 'nearest' }))
           }}
         >
-          {t.simplifiedAgents.showFewerChats}
+          {t.simplifiedAgents.showFewerTasks}
         </RowButton>
       )}
     </div>

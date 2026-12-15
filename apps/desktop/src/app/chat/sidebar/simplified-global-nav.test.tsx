@@ -128,7 +128,7 @@ it('keeps the default destinations in order when Inbox is unavailable', () => {
   const core = screen.getByRole('navigation').querySelector('[data-slot="rail-core"]') as HTMLElement
   const buttons = within(core).getAllByRole('button')
   expect(buttons.map(button => button.getAttribute('aria-label'))).toEqual([
-    en.simplifiedAgents.chats,
+    en.simplifiedAgents.tasks,
     en.profiles.title,
     CONNECTIONS,
     'OPEN-VERSE Market',
@@ -314,33 +314,33 @@ describe('the open destination folds its own panel (Figma 1054:20985 / 1054:2166
     return (await screen.findByRole('tooltip')).textContent
   }
 
-  it('hides and shows the chat sidebar from the open Chats button, which stays the open destination', async () => {
+  it('hides and shows the task sidebar from the open Tasks button, which stays the open destination', async () => {
     $widthClass.set('wide')
     $globalNavCollapsed.set(true)
     const navigate = mount('/')
-    const chats = screen.getByRole('button', { name: 'Chats' })
+    const tasks = screen.getByRole('button', { name: 'TASKS' })
 
-    expect(chats.getAttribute('aria-expanded')).toBe('true')
-    expect(await tooltipOf(chats)).toContain(en.simplifiedAgents.hideChats)
+    expect(tasks.getAttribute('aria-expanded')).toBe('true')
+    expect(await tooltipOf(tasks)).toContain(en.simplifiedAgents.hideTasks)
 
-    fireEvent.click(chats)
+    fireEvent.click(tasks)
     expect($sidebarOpen.get()).toBe(false)
-    expect(chats.getAttribute('aria-expanded')).toBe('false')
-    expect(chats.getAttribute('aria-current')).toBe('page')
+    expect(tasks.getAttribute('aria-expanded')).toBe('false')
+    expect(tasks.getAttribute('aria-current')).toBe('page')
     expect(navigate).not.toHaveBeenCalled()
 
-    fireEvent.click(chats)
+    fireEvent.click(tasks)
     expect($sidebarOpen.get()).toBe(true)
     expect(navigate).not.toHaveBeenCalled()
   })
 
-  it('names the hidden sidebar "Show chats" in collapsed icon mode', async () => {
+  it('names the hidden sidebar "Show tasks" in collapsed icon mode', async () => {
     $widthClass.set('wide')
     $globalNavCollapsed.set(true)
     act(() => setSidebarOpen(false))
     mount('/')
 
-    expect(await tooltipOf(screen.getByRole('button', { name: 'Chats' }))).toContain(en.simplifiedAgents.showChats)
+    expect(await tooltipOf(screen.getByRole('button', { name: 'TASKS' }))).toContain(en.simplifiedAgents.showTasks)
   })
 
   /** The rail with real routing: a pick lands on its route, as in the app. */
@@ -366,49 +366,49 @@ describe('the open destination folds its own panel (Figma 1054:20985 / 1054:2166
     CONNECTIONS,
     'OPEN-VERSE Market',
     en.cron.title
-  ])('keeps a hidden chat list hidden after a trip to %s and back', label => {
+  ])('keeps a hidden task list hidden after a trip to %s and back', label => {
     $widthClass.set('wide')
     mountRouted('/')
-    const chats = screen.getByRole('button', { name: 'Chats' })
+    const tasks = screen.getByRole('button', { name: 'TASKS' })
 
-    fireEvent.click(chats)
+    fireEvent.click(tasks)
     expect($sidebarOpen.get()).toBe(false)
 
     fireEvent.click(screen.getByRole('button', { name: label }))
     expect(screen.getByRole('button', { name: label }).getAttribute('aria-current')).toBe('page')
-    fireEvent.click(chats)
+    fireEvent.click(tasks)
 
-    expect(chats.getAttribute('aria-current')).toBe('page')
+    expect(tasks.getAttribute('aria-current')).toBe('page')
     expect($sidebarOpen.get()).toBe(false)
-    expect(chats.getAttribute('aria-expanded')).toBe('false')
+    expect(tasks.getAttribute('aria-expanded')).toBe('false')
   })
 
   it.each([
     ['hidden', false],
     ['shown', true]
-  ])('returns from Settings to the chats with the list still %s', (_state, open) => {
+  ])('returns from Settings to the tasks with the list still %s', (_state, open) => {
     $widthClass.set('wide')
     act(() => setSidebarOpen(open))
     mountRouted('/settings?tab=config:appearance')
-    const chats = screen.getByRole('button', { name: 'Chats' })
+    const tasks = screen.getByRole('button', { name: 'TASKS' })
 
-    fireEvent.click(chats)
+    fireEvent.click(tasks)
 
-    expect(chats.getAttribute('aria-current')).toBe('page')
+    expect(tasks.getAttribute('aria-current')).toBe('page')
     expect($sidebarOpen.get()).toBe(open)
-    expect(chats.getAttribute('aria-expanded')).toBe(String(open))
+    expect(tasks.getAttribute('aria-expanded')).toBe(String(open))
   })
 
-  it('keeps a shown chat list shown after a trip to Library and back', () => {
+  it('keeps a shown task list shown after a trip to Library and back', () => {
     $widthClass.set('wide')
     mountRouted('/')
-    const chats = screen.getByRole('button', { name: 'Chats' })
+    const tasks = screen.getByRole('button', { name: 'TASKS' })
 
     fireEvent.click(screen.getByRole('button', { name: en.simplifiedAgents.library }))
-    fireEvent.click(chats)
+    fireEvent.click(tasks)
 
     expect($sidebarOpen.get()).toBe(true)
-    expect(chats.getAttribute('aria-expanded')).toBe('true')
+    expect(tasks.getAttribute('aria-expanded')).toBe('true')
   })
 
   it('leaves a folded sidebar alone when the pick has no panel', () => {
@@ -466,16 +466,16 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
   it('keeps one row tree and one progress value at 80, 120, 160, 200, and 240px', () => {
     mount('/')
     const nav = screen.getByRole('navigation')
-    const chats = screen.getByRole('button', { name: en.simplifiedAgents.chats })
+    const tasks = screen.getByRole('button', { name: en.simplifiedAgents.tasks })
 
     for (const width of [80, 120, 160, 200, 240]) {
       act(() => $globalNavDragWidth.set(width))
       expect(nav.style.width).toBe(`${width}px`)
       expect(nav.style.getPropertyValue('--nav-p')).not.toBe('')
       // The same button node survives every width: no collapsed/expanded swap at a threshold.
-      expect(screen.getByRole('button', { name: en.simplifiedAgents.chats })).toBe(chats)
-      expect(chats.classList.contains('portal-nav-row')).toBe(true)
-      expect(chats.querySelector('.portal-nav-row-label')?.textContent).toBe(en.simplifiedAgents.chats)
+      expect(screen.getByRole('button', { name: en.simplifiedAgents.tasks })).toBe(tasks)
+      expect(tasks.classList.contains('portal-nav-row')).toBe(true)
+      expect(tasks.querySelector('.portal-nav-row-label')?.textContent).toBe(en.simplifiedAgents.tasks)
       expect(screen.getByRole('navigation').querySelector('.portal-chrome-button')).toBeNull()
     }
 
@@ -744,12 +744,12 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
   it('suppresses the collapsed tooltip as soon as the row stops being icon-only', async () => {
     $globalNavCollapsed.set(true)
     mount('/')
-    const chats = screen.getByRole('button', { name: en.simplifiedAgents.chats })
-    fireEvent.pointerMove(chats, { pointerType: 'mouse' })
+    const tasks = screen.getByRole('button', { name: en.simplifiedAgents.tasks })
+    fireEvent.pointerMove(tasks, { pointerType: 'mouse' })
     expect((await screen.findByRole('tooltip')).textContent).toBeTruthy()
 
     act(() => $globalNavDragWidth.set(120))
-    fireEvent.pointerMove(screen.getByRole('button', { name: en.simplifiedAgents.chats }), { pointerType: 'mouse' })
+    fireEvent.pointerMove(screen.getByRole('button', { name: en.simplifiedAgents.tasks }), { pointerType: 'mouse' })
     await new Promise(resolve => setTimeout(resolve, 120))
     expect(screen.queryByRole('tooltip')).toBeNull()
   })

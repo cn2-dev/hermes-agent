@@ -61,9 +61,9 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const DESKTOP_HEADLINE = 'Loading the desktop app...'
+const DESKTOP_HEADLINE = 'OPEN-VERSE'
 const WEBAPP_HEADLINE = 'Loading the web app...'
-const SUBTITLE = 'It opens here as soon as your agent is ready. This can take a moment.'
+const SUBTITLE = 'BY CN2'
 
 // The loading screen's display line marks it as up; match it by its own text so the recovery
 // overlay's copy never reads as a false positive.

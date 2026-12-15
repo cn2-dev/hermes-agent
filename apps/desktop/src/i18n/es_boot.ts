@@ -4,8 +4,13 @@ import type { TranslationOverrides } from './define-locale'
 export const esBoot = {
   boot: {
     ready: 'OPEN-VERSE Desktop está listo',
-    loadingDesktopHeadline: 'Cargando la app de escritorio…',
-    loadingSubtitle: 'Se abrirá aquí en cuanto tu agente esté listo. Esto puede tardar un momento.',
+    loadingDesktopHeadline: 'OPEN-VERSE',
+    loadingSubtitle: 'BY CN2',
+    statusLine: 'INICIALIZANDO TU SISTEMA OPERATIVO DE IA...',
+    statusDetail: 'INICIALIZANDO TU SISTEMA OPERATIVO DE IA...',
+    statusDetailConnecting: 'CONECTANDO AL GATEWAY LOCAL • CARGANDO MEMORIAS Y HERRAMIENTAS MCP • v{version}',
+    statusDetailConnected: 'GATEWAY CONECTADO • INICIALIZANDO TU SISTEMA OPERATIVO DE IA... • v{version}',
+    statusDetailError: 'ERROR DE GATEWAY • REINTENTANDO CONEXIÓN • v{version}',
     desktopBootFailedWithMessage: message => `Falló el arranque del escritorio: ${message}`,
     steps: {
       connectingGateway: 'Conectando el gateway de escritorio en vivo',

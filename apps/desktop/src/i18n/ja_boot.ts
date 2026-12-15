@@ -4,8 +4,13 @@ import type { TranslationOverrides } from './define-locale'
 export const jaBoot = {
   boot: {
     ready: 'OPEN-VERSE Desktop の準備ができました',
-    loadingDesktopHeadline: 'デスクトップアプリを読み込み中…',
-    loadingSubtitle: 'エージェントの準備ができ次第、ここに表示されます。少し時間がかかることがあります。',
+    loadingDesktopHeadline: 'OPEN-VERSE',
+    loadingSubtitle: 'BY CN2',
+    statusLine: 'あなたのAI OSを初期化中...',
+    statusDetail: 'あなたのAI OSを初期化中...',
+    statusDetailConnecting: 'ローカルゲートウェイに接続中 • メモリとMCPツールを読み込み中 • v{version}',
+    statusDetailConnected: 'ゲートウェイ接続完了 • AI OSを初期化中... • v{version}',
+    statusDetailError: 'ゲートウェイエラー • 再接続を試行中 • v{version}',
     desktopBootFailedWithMessage: message => `デスクトップの起動に失敗しました: ${message}`,
     steps: {
       connectingGateway: 'ライブデスクトップゲートウェイに接続中',

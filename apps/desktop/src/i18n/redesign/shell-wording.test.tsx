@@ -24,7 +24,7 @@ describe('per-shell wording', () => {
     const redesign = resolveTranslations('en', 'redesign')
 
     expect(classic).toBe(TRANSLATIONS.en)
-    expect([classic.sidebar.sessions, redesign.sidebar.sessions]).toEqual(['Sessions', 'Chats'])
+    expect([classic.sidebar.sessions, redesign.sidebar.sessions]).toEqual(['Sessions', 'TASKS'])
     expect([classic.sidebar.nav.artifacts, redesign.sidebar.nav.artifacts]).toEqual(['Artifacts', 'Library'])
     expect([classic.profiles.title, redesign.profiles.title]).toEqual(['Profiles', 'Agents'])
     expect([classic.cron.title, redesign.cron.title]).toEqual(['Scheduled jobs', 'Routines'])
@@ -55,7 +55,7 @@ describe('per-shell wording', () => {
 
     // A pack-only language starts from English, so it reads the English redesign.
     registerAppLocale('pl', { translations: { 'common.save': 'Zapisz' } })
-    expect(resolveTranslations('pl', 'redesign').sidebar.sessions).toBe('Chats')
+    expect(resolveTranslations('pl', 'redesign').sidebar.sessions).toBe('TASKS')
     expect(resolveTranslations('pl', 'classic').sidebar.sessions).toBe('Sessions')
   })
 
@@ -72,7 +72,7 @@ describe('per-shell wording', () => {
 
     expect(translateNow('sidebar.sessions')).toBe('Sessions')
     portal.set(true)
-    expect(translateNow('sidebar.sessions')).toBe('Chats')
+    expect(translateNow('sidebar.sessions')).toBe('TASKS')
     expect(translateNow('profiles.count', 3)).toBe('3 agents')
     portal.set(false)
     expect(translateNow('sidebar.sessions')).toBe('Sessions')

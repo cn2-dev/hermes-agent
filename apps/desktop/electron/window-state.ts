@@ -118,16 +118,17 @@ interface WorkArea {
 // first window and a layout pick in the setup chat. Onboarding is the setup
 // chat alone, before a layout exists; its floor keeps the chat readable at the
 // 110% default zoom.
+// Wide default: 1440x900 or maximized on screens <= 1440px wide.
 const WINDOW_SIZES: Record<WindowSizeMode, { share: WorkArea; min: WorkArea; max: WorkArea }> = {
   normal: {
-    share: { width: 0.88, height: 0.88 },
-    min: { width: 1280, height: 820 },
-    max: { width: 1760, height: 1100 }
+    share: { width: 0.9, height: 0.9 },
+    min: { width: 1440, height: 900 },
+    max: { width: 1920, height: 1200 }
   },
   onboarding: {
-    share: { width: 0.5, height: 0.85 },
-    min: { width: 760, height: 760 },
-    max: { width: 960, height: 1000 }
+    share: { width: 0.6, height: 0.9 },
+    min: { width: 900, height: 800 },
+    max: { width: 1200, height: 1100 }
   }
 }
 

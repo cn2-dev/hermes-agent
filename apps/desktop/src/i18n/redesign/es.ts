@@ -174,7 +174,7 @@ export const esRedesign: RedesignOverlay = {
     },
     nav: {
       gateway: 'Máquinas',
-      sessions: 'Chats'
+      sessions: 'TAREAS'
     },
     plugins: {
       installModal: {
@@ -461,7 +461,7 @@ export const esRedesign: RedesignOverlay = {
     searchPlaceholder: 'Buscar chats, vistas y acciones',
     goToSession: 'Ir al chat',
     sections: {
-      sessions: 'Chats'
+      sessions: 'TAREAS'
     },
     nav: {
       newChat: {
@@ -683,7 +683,7 @@ export const esRedesign: RedesignOverlay = {
     },
     searchAria: 'Buscar chats',
     searchPlaceholder: 'Buscar chats…',
-    sessions: 'Chats',
+    sessions: 'TAREAS',
     groupAriaGrouped: 'Mostrar los chats como una sola lista',
     groupAriaUngrouped: 'Agrupar chats por espacio de trabajo',
     showSessions: 'Mostrar chats',

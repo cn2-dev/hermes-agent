@@ -12,12 +12,18 @@ import { $profiles } from '@/store/profile'
 import { $renameSplash, considerRenameSplash, dismissRenameSplash } from '@/store/rename-splash'
 import { $sessions, $sessionsLoadError, $sessionsLoading } from '@/store/session'
 import { $signInFailed, dismissSignInRecovery } from '@/store/visitor-access'
+import { $showWelcomeScreen } from '@/store/welcome-screen'
+import { $desktopOnboarding } from '@/store/onboarding'
 
 import { KeptChatRoutes } from '../contrib/route-cover'
 
 import { FirstTimeSplash } from './first-time-splash'
 import { RenameSplash } from './rename-splash'
 import { SignInRecovery } from './sign-in-recovery'
+import { WelcomeScreen } from '../onboarding/welcome-screen'
+
+// Convert boolean welcome screen atom to the splash format
+const $welcomeSplashOpen = computed($showWelcomeScreen, shown => shown ? 'shown' : null)
 
 interface SplashDefinition {
   /** Why it is on screen (`reopened` from the tray, else `shown`), or null while closed. */
@@ -31,7 +37,8 @@ interface SplashDefinition {
 
 /** The splashes that cover the chat area, first come first. A sign up that came back without signing
  *  the visitor in says so before anything else. The verdict decides which of the other two a person
- *  gets: the rename splash for someone who used OPEN-VERSE before, the first-time splash for someone new. */
+ *  gets: the rename splash for someone who used OPEN-VERSE before, the first-time splash for someone new.
+ *  The welcome screen comes first for first-time installs (welcomeSeen === false). */
 const SPLASHES: readonly SplashDefinition[] = [
   {
     $open: computed($signInFailed, failed => (failed ? 'shown' : null)),
@@ -53,6 +60,13 @@ const SPLASHES: readonly SplashDefinition[] = [
     closeByNav: () => closeFirstTimeSplash('nav'),
     shownAction: 'ia.splash.first_time_shown',
     Splash: FirstTimeSplash
+  },
+  {
+    $open: $welcomeSplashOpen,
+    consider: () => undefined,
+    closeByNav: () => {}, // Welcome screen handles its own dismissal
+    shownAction: 'ia.splash.first_time_shown',
+    Splash: ({ reopened }) => <WelcomeScreen onLaunch={() => {}} appVersion="2.0.2" reopened={reopened} />
   }
 ]
 

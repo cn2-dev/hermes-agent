@@ -4,8 +4,13 @@ import type { TranslationOverrides } from './define-locale'
 export const ruBoot = {
   boot: {
     ready: 'OPEN-VERSE Desktop готов',
-    loadingDesktopHeadline: 'Загрузка десктопного приложения…',
-    loadingSubtitle: 'Оно откроется здесь, как только ваш агент будет готов. Это может занять некоторое время.',
+    loadingDesktopHeadline: 'OPEN-VERSE',
+    loadingSubtitle: 'BY CN2',
+    statusLine: 'ИНИЦИАЛИЗАЦИЯ ВАШЕЙ AI ОС...',
+    statusDetail: 'ИНИЦИАЛИЗАЦИЯ ВАШЕЙ AI ОС...',
+    statusDetailConnecting: 'ПОДКЛЮЧЕНИЕ К ЛОКАЛЬНОМУ ШЛЮЗУ • ЗАГРУЗКА ПАМЯТИ И MCP ИНСТРУМЕНТОВ • v{version}',
+    statusDetailConnected: 'ШЛЮЗ ПОДКЛЮЧЕН • ИНИЦИАЛИЗАЦИЯ AI ОС... • v{version}',
+    statusDetailError: 'ОШИБКА ШЛЮЗА • ПОВТОРНАЯ ПОПЫТКА ПОДКЛЮЧЕНИЯ • v{version}',
     desktopBootFailedWithMessage: message => `Не удалось запустить приложение: ${message}`,
     steps: {
       connectingGateway: 'Подключение к шлюзу',

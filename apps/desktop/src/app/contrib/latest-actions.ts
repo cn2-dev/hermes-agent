@@ -40,6 +40,7 @@ export function latestChatActions(actions: ChatActions): ChatActions {
     onDeleteSelectedSession: (...args) => actions.onDeleteSelectedSession(...args),
     onDismissError: latestOptional(() => actions.onDismissError),
     onEdit: (...args) => actions.onEdit(...args),
+    onNewSession: (...args) => actions.onNewSession(...args),
     onPasteClipboardImage: (...args) => actions.onPasteClipboardImage(...args),
     onPickFiles: (...args) => actions.onPickFiles(...args),
     onPickFilesOrPhotos: latestOptional(() => actions.onPickFilesOrPhotos),

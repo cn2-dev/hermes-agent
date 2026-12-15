@@ -12,7 +12,7 @@ export function useRenamedNames(): Record<RenamedDestination, string> {
 
   return useMemo(
     () => ({
-      chats: t.simplifiedAgents.chats,
+      chats: t.simplifiedAgents.tasks,
       agents: t.profiles.title,
       library: t.simplifiedAgents.library,
       routines: t.cron.title,

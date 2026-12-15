@@ -6,8 +6,13 @@ import type { TranslationOverrides } from './define-locale'
 export const arBoot = {
   boot: {
     ready: 'OPEN-VERSE Desktop جاهز',
-    loadingDesktopHeadline: 'جارٍ تحميل تطبيق سطح المكتب...',
-    loadingSubtitle: 'سيُفتح هنا بمجرد أن يصبح وكيلك جاهزًا. قد يستغرق هذا لحظة.',
+    loadingDesktopHeadline: 'OPEN-VERSE',
+    loadingSubtitle: 'BY CN2',
+    statusLine: 'جاري تهيئة نظام التشغيل الذكي الخاص بك...',
+    statusDetail: 'جاري تهيئة نظام التشغيل الذكي الخاص بك...',
+    statusDetailConnecting: 'جاري الاتصال بالبوابة المحلية • تحميل الذكريات وأدوات MCP • v{version}',
+    statusDetailConnected: 'البوابة متصلة • جاري تهيئة نظام التشغيل الذكي... • v{version}',
+    statusDetailError: 'خطأ في البوابة • جاري إعادة محاولة الاتصال • v{version}',
     desktopBootFailedWithMessage: message => `فشل تشغيل سطح المكتب: ${message}`,
     steps: {
       connectingGateway: 'جار الاتصال ببوابة سطح المكتب',

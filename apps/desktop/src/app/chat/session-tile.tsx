@@ -445,6 +445,7 @@ function TileChat({
           onDeleteSelectedSession={noop}
           onDismissError={actions.dismissError}
           onEdit={actions.editMessage}
+          onNewSession={noop}
           onPasteClipboardImage={onPasteClipboardImage}
           onPickFiles={onPickFiles}
           onPickFilesOrPhotos={onPickFilesOrPhotos}

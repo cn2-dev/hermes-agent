@@ -310,7 +310,7 @@ function PortalCompactNavToggle({ paneId }: { paneId: string }) {
     return null
   }
 
-  const label = left.open ? t.simplifiedAgents.hideChats : t.simplifiedAgents.showChats
+  const label = left.open ? t.simplifiedAgents.hideTasks : t.simplifiedAgents.showTasks
 
   return (
     <div className="portal-chat-bar-leading" data-slot="portal-chat-bar-leading">
@@ -374,7 +374,7 @@ export function PortalChatsToggle({ variant = 'chrome' }: { variant?: 'chrome' |
   const compact = useStore($widthClass) === 'compact'
   const { left } = useSidebarEdges()
   const open = narrow ? overlayPanes.has(CHAT_SIDEBAR_PANE_ID) : sidebarOpen
-  const label = open ? t.simplifiedAgents.hideChats : t.simplifiedAgents.showChats
+  const label = open ? t.simplifiedAgents.hideTasks : t.simplifiedAgents.showTasks
 
   if (variant === 'chrome' && compact) {
     return null

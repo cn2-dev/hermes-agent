@@ -140,9 +140,9 @@ it('Simple mode at wide widths keeps its own Hide chats toggle beside the right-
     const { container } = renderZone()
 
     expect(container.querySelector('[data-slot="portal-simple-panel-toggle"]')).not.toBeNull()
-    const chats = screen.getByRole('button', { name: en.simplifiedAgents.hideChats })
-    expect(chats.getAttribute('data-slot')).toBe('portal-simple-chats-toggle')
-    expect(chats.getAttribute('aria-expanded')).toBe('true')
+    const tasks = screen.getByRole('button', { name: en.simplifiedAgents.hideTasks })
+    expect(tasks.getAttribute('data-slot')).toBe('portal-simple-tasks-toggle')
+    expect(tasks.getAttribute('aria-expanded')).toBe('true')
   } finally {
     dispose()
   }
@@ -163,7 +163,7 @@ it('Simple mode below wide: the chats toggle opens the left sheet (HADESK-318, H
 
     expect(nav).not.toBeNull()
     expect(nav?.className).toContain('portal-simple-panel-toggle-left')
-    expect(nav?.getAttribute('aria-label')).toBe(en.simplifiedAgents.showChats)
+    expect(nav?.getAttribute('aria-label')).toBe(en.simplifiedAgents.showTasks)
     expect(container.querySelector('[data-slot="portal-simple-panel-toggle"]')).not.toBeNull()
 
     fireEvent.click(nav!)
@@ -184,12 +184,12 @@ it('Simple mode at compact keeps the menu glyph for the combined nav + chats dra
 
   try {
     const { container } = renderZone()
-    const chats = container.querySelector<HTMLButtonElement>('[data-slot="portal-simple-chats-toggle"]')!
+    const tasks = container.querySelector<HTMLButtonElement>('[data-slot="portal-simple-tasks-toggle"]')!
 
-    expect(chats).not.toBeNull()
-    expect(chats.querySelector('.codicon-menu')).not.toBeNull()
-    expect(chats.getAttribute('aria-label')).toBe(en.simplifiedAgents.showChats)
-    expect(chats.getAttribute('aria-expanded')).toBe('false')
+    expect(tasks).not.toBeNull()
+    expect(tasks.querySelector('.codicon-menu')).not.toBeNull()
+    expect(tasks.getAttribute('aria-label')).toBe(en.simplifiedAgents.showTasks)
+    expect(tasks.getAttribute('aria-expanded')).toBe('false')
   } finally {
     act(() => $narrowOverlayPaneIds.set(new Set()))
     dispose()
@@ -207,19 +207,19 @@ it('Advanced mode keeps the chats toggle in the conversation header and restores
 
   try {
     renderZone()
-    const hide = screen.getByRole('button', { name: en.simplifiedAgents.hideChats })
+    const hide = screen.getByRole('button', { name: en.simplifiedAgents.hideTasks })
     expect(hide.getAttribute('aria-expanded')).toBe('true')
-    expect(hide.getAttribute('data-slot')).toBe('portal-chats-toggle')
+    expect(hide.getAttribute('data-slot')).toBe('portal-tasks-toggle')
 
     fireEvent.click(hide)
     expect($sidebarOpen.get()).toBe(false)
-    const show = screen.getByRole('button', { name: en.simplifiedAgents.showChats })
+    const show = screen.getByRole('button', { name: en.simplifiedAgents.showTasks })
     expect(show.getAttribute('aria-expanded')).toBe('false')
 
     fireEvent.click(show)
     expect($sidebarOpen.get()).toBe(true)
     expect($sidebarWidth.get()).toBe(300)
-    expect(screen.queryAllByRole('button', { name: en.simplifiedAgents.hideChats })).toHaveLength(1)
+    expect(screen.queryAllByRole('button', { name: en.simplifiedAgents.hideTasks })).toHaveLength(1)
   } finally {
     act(() => {
       setSidebarOpen(true)
@@ -238,14 +238,14 @@ it('below wide the chat bar reuses its one chats sheet control, never two', () =
 
   try {
     const { container } = renderZone()
-    expect(container.querySelectorAll('[data-slot="portal-chats-toggle"]')).toHaveLength(1)
-    const show = screen.getByRole('button', { name: en.simplifiedAgents.showChats })
+    expect(container.querySelectorAll('[data-slot="portal-tasks-toggle"]')).toHaveLength(1)
+    const show = screen.getByRole('button', { name: en.simplifiedAgents.showTasks })
     expect(show.getAttribute('aria-expanded')).toBe('false')
 
     act(() => $narrowOverlayPaneIds.set(new Set([CHAT_SIDEBAR_PANE_ID])))
-    const hide = screen.getByRole('button', { name: en.simplifiedAgents.hideChats })
+    const hide = screen.getByRole('button', { name: en.simplifiedAgents.hideTasks })
     expect(hide.getAttribute('aria-expanded')).toBe('true')
-    expect(container.querySelectorAll('[data-slot="portal-chats-toggle"]')).toHaveLength(1)
+    expect(container.querySelectorAll('[data-slot="portal-tasks-toggle"]')).toHaveLength(1)
   } finally {
     act(() => $narrowOverlayPaneIds.set(new Set()))
     dispose()
@@ -337,21 +337,21 @@ it('Engineer mode at compact: leading left Menu button replaces trailing sidebar
 
     expect(leading).not.toBeNull()
     expect(leading?.querySelector('.codicon-menu')).not.toBeNull()
-    expect(leading?.getAttribute('aria-label')).toBe(en.simplifiedAgents.showChats)
+    expect(leading?.getAttribute('aria-label')).toBe(en.simplifiedAgents.showTasks)
     expect(leading?.getAttribute('aria-expanded')).toBe('false')
     expect(strip).not.toBeNull()
     expect(tools).not.toBeNull()
-    // Leading Menu takes the sheet footer: compact keeps no trailing chats toggle.
+    // Leading Menu takes the sheet footer: compact keeps no trailing tasks toggle.
     expect(leading!.compareDocumentPosition(strip!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(tools?.querySelector('[data-slot="portal-chats-toggle"]')).toBeNull()
+    expect(tools?.querySelector('[data-slot="portal-tasks-toggle"]')).toBeNull()
 
     fireEvent.click(leading!)
     expect(reveals).toEqual([{ id: CHAT_SIDEBAR_PANE_ID, mode: 'open' }])
 
-    // The open chats sheet names the same control Hide chats, with a real expanded state on the
+    // The open tasks sheet names the same control Hide tasks, with a real expanded state on the
     // native window too (no browser-host-only `expanded` to fall back to).
     act(() => $narrowOverlayPaneIds.set(new Set([CHAT_SIDEBAR_PANE_ID])))
-    expect(leading?.getAttribute('aria-label')).toBe(en.simplifiedAgents.hideChats)
+    expect(leading?.getAttribute('aria-label')).toBe(en.simplifiedAgents.hideTasks)
     expect(leading?.getAttribute('aria-expanded')).toBe('true')
     act(() => $narrowOverlayPaneIds.set(new Set()))
 

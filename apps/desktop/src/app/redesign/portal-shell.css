@@ -382,6 +382,59 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
   transform-origin: center;
 }
 
+/* CN2 Infinity emblem badge styles */
+:root[data-shell='portal'] .portal-nav-infinity-badge {
+  position: relative;
+  display: inline-block;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--portal-radius-chip);
+  background: linear-gradient(135deg, var(--portal-surface-brand), var(--portal-surface-brand-hover));
+  color: var(--portal-text-on-brand);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.3), 0 0 24px rgba(168, 85, 247, 0.2);
+}
+
+:root[data-shell='portal'] button.portal-nav-infinity-badge {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--portal-motion-fast) var(--portal-ease), box-shadow var(--portal-motion-fast) var(--portal-ease);
+  -webkit-app-region: no-drag;
+}
+
+:root[data-shell='portal'] button.portal-nav-infinity-badge:hover {
+  background: linear-gradient(135deg, var(--portal-surface-brand-hover), var(--portal-surface-brand));
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.4), 0 0 32px rgba(168, 85, 247, 0.3);
+}
+
+:root[data-shell='portal'] button.portal-nav-infinity-badge:active {
+  background: linear-gradient(135deg, var(--portal-surface-brand-pressed), var(--portal-surface-brand-hover));
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.2), 0 0 16px rgba(168, 85, 247, 0.15);
+}
+
+:root[data-shell='portal'] button.portal-nav-infinity-badge:focus-visible {
+  outline: var(--portal-focus-ring-width) solid var(--portal-focus-ring-color);
+  outline-offset: var(--portal-focus-ring-offset);
+}
+
+:root[data-shell='portal'] .portal-nav-infinity-glyph {
+  position: absolute;
+  /* Infinity symbol centered in the badge */
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  mask-mode: luminance;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+}
+
 :root[data-shell='portal'] .portal-nav-brand {
   min-width: 0;
   flex: 1 1 0;

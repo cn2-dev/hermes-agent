@@ -1,0 +1,458 @@
+/* CN2 Infinity Landing Dashboard Styles */
+
+.cn2-landing-dashboard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 600px;
+  background: #050a14;
+  color: #e8ecf1;
+  font-family: var(--portal-font-display), var(--font-sans);
+  overflow: hidden;
+}
+
+.cn2-dashboard-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* HUD Frame */
+.cn2-dashboard-hud-frame {
+  position: absolute;
+  inset: 24px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.cn2-hud-corner {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  opacity: 0.6;
+}
+
+.cn2-hud-corner--tl { top: 0; left: 0; border-right: none; border-bottom: none; border-radius: 8px 0 0 0; }
+.cn2-hud-corner--tr { top: 0; right: 0; border-left: none; border-bottom: none; border-radius: 0 8px 0 0; }
+.cn2-hud-corner--bl { bottom: 0; left: 0; border-right: none; border-top: none; border-radius: 0 0 0 8px; }
+.cn2-hud-corner--br { bottom: 0; right: 0; border-left: none; border-top: none; border-radius: 0 0 8px 0; }
+
+.cn2-hud-border {
+  position: absolute;
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.2), transparent);
+  opacity: 0.4;
+}
+
+.cn2-hud-border--top { top: 0; left: 48px; right: 48px; height: 1px; }
+.cn2-hud-border--bottom { bottom: 0; left: 48px; right: 48px; height: 1px; }
+.cn2-hud-border--left { left: 0; top: 48px; bottom: 48px; width: 1px; background: linear-gradient(180deg, transparent, rgba(0, 229, 255, 0.2), transparent); }
+.cn2-hud-border--right { right: 0; top: 48px; bottom: 48px; width: 1px; background: linear-gradient(180deg, transparent, rgba(0, 229, 255, 0.2), transparent); }
+
+/* Corner Telemetry */
+.cn2-telemetry {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-family: var(--font-mono), monospace;
+}
+
+.cn2-telemetry--tl { top: 32px; left: 32px; }
+.cn2-telemetry--tr { top: 32px; right: 32px; text-align: right; }
+.cn2-telemetry--bl { bottom: 32px; left: 32px; }
+.cn2-telemetry--br { bottom: 32px; right: 32px; text-align: right; }
+
+.cn2-telemetry-label {
+  color: rgba(0, 229, 255, 0.7);
+}
+
+.cn2-telemetry-detail {
+  color: rgba(168, 85, 247, 0.7);
+  font-size: 10px;
+}
+
+.cn2-telemetry-value {
+  color: #e8ecf1;
+  font-weight: 600;
+}
+
+.cn2-telemetry-value.cn2-status-online {
+  color: #22c55e;
+}
+
+.cn2-telemetry-value.cn2-status-connected {
+  color: #00e5ff;
+}
+
+/* Main Content */
+.cn2-dashboard-content {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 48px 64px;
+  gap: 48px;
+}
+
+/* Hero Section */
+.cn2-hero-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 24px;
+  padding: 48px 0;
+}
+
+.cn2-infinity-hero {
+  width: 200px;
+  height: 100px;
+  filter: drop-shadow(0 0 32px rgba(0, 229, 255, 0.3)) drop-shadow(0 0 64px rgba(168, 85, 247, 0.2));
+  animation: cn2-hero-float 6s ease-in-out infinite;
+}
+
+@keyframes cn2-hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.cn2-hero-infinity-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cn2-hero-text {
+  max-width: 640px;
+}
+
+.cn2-hero-title {
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #ffffff 0%, #00e5ff 50%, #c084fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0 0 12px;
+}
+
+.cn2-hero-subtitle {
+  font-size: clamp(16px, 2vw, 20px);
+  color: rgba(232, 236, 241, 0.7);
+  line-height: 1.5;
+  margin: 0;
+  font-weight: 400;
+}
+
+.cn2-hero-actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.cn2-primary-btn {
+  background: linear-gradient(135deg, #00e5ff, #a855f7) !important;
+  border: none !important;
+  color: #050a14 !important;
+  font-weight: 600 !important;
+  padding: 14px 32px !important;
+  font-size: 15px !important;
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.4), 0 0 48px rgba(168, 85, 247, 0.2) !important;
+  transition: all 0.2s ease !important;
+}
+
+.cn2-primary-btn:hover {
+  box-shadow: 0 0 32px rgba(0, 229, 255, 0.6), 0 0 64px rgba(168, 85, 247, 0.3) !important;
+  transform: translateY(-2px);
+}
+
+.cn2-primary-btn:active {
+  transform: translateY(0);
+}
+
+.cn2-primary-btn .btn-icon {
+  margin-right: 8px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.cn2-secondary-btn {
+  border-color: rgba(0, 229, 255, 0.3) !important;
+  color: #00e5ff !important;
+  padding: 14px 32px !important;
+  font-size: 15px !important;
+  transition: all 0.2s ease !important;
+}
+
+.cn2-secondary-btn:hover {
+  background: rgba(0, 229, 255, 0.1) !important;
+  border-color: #00e5ff !important;
+}
+
+/* Capabilities Section */
+.cn2-capabilities-section {
+  flex-shrink: 0;
+}
+
+.cn2-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(0, 229, 255, 0.8);
+  margin: 0 0 24px;
+  font-family: var(--font-mono), monospace;
+}
+
+.cn2-capabilities-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.cn2-capability-card {
+  position: relative;
+  background: rgba(10, 16, 30, 0.6);
+  border: 1px solid rgba(0, 229, 255, 0.1);
+  border-radius: 16px;
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.cn2-capability-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--card-gradient);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.cn2-capability-card:hover {
+  border-color: rgba(0, 229, 255, 0.4);
+  box-shadow: 0 8px 32px rgba(0, 229, 255, 0.1);
+  transform: translateY(-4px);
+}
+
+.cn2-capability-card:hover::before {
+  opacity: 1;
+}
+
+.cn2-capability-card:focus-visible {
+  outline: 2px solid #00e5ff;
+  outline-offset: 2px;
+}
+
+.cn2-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(168, 85, 247, 0.15));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #00e5ff;
+  transition: all 0.3s ease;
+  z-index: 1;
+}
+
+.cn2-capability-card:hover .cn2-card-icon {
+  background: linear-gradient(135deg, #00e5ff, #a855f7);
+  color: #050a14;
+  transform: scale(1.1);
+}
+
+.cn2-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #e8ecf1;
+  margin: 0;
+  z-index: 1;
+}
+
+.cn2-card-description {
+  font-size: 13px;
+  color: rgba(232, 236, 241, 0.55);
+  line-height: 1.5;
+  margin: 0;
+  z-index: 1;
+  flex: 1;
+}
+
+.cn2-card-accent {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--card-gradient);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+  z-index: 1;
+}
+
+.cn2-capability-card:hover .cn2-card-accent {
+  transform: scaleX(1);
+}
+
+/* Telemetry Strip */
+.cn2-telemetry-strip {
+  flex-shrink: 0;
+  background: linear-gradient(180deg, transparent, rgba(0, 229, 255, 0.03));
+  border-top: 1px solid rgba(0, 229, 255, 0.08);
+  border-bottom: 1px solid rgba(0, 229, 255, 0.08);
+  padding: 24px 0;
+  margin-top: 8px;
+}
+
+.cn2-telemetry-grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.cn2-telemetry-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 24px;
+  flex: 1;
+}
+
+.cn2-telemetry-metric {
+  font-size: 28px;
+  font-weight: 700;
+  font-family: var(--font-mono), monospace;
+  color: #00e5ff;
+  text-shadow: 0 0 16px rgba(0, 229, 255, 0.5);
+  line-height: 1;
+}
+
+.cn2-telemetry-label-text {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(232, 236, 241, 0.5);
+  font-family: var(--font-mono), monospace;
+}
+
+.cn2-telemetry-divider {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(180deg, transparent, rgba(0, 229, 255, 0.2), transparent);
+}
+
+/* Active Tasks Section */
+.cn2-active-tasks-section {
+  flex-shrink: 0;
+  padding-top: 16px;
+}
+
+.cn2-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.cn2-section-action {
+  color: rgba(0, 229, 255, 0.8) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  padding: 8px 16px !important;
+  border-color: rgba(0, 229, 255, 0.2) !important;
+  transition: all 0.2s ease !important;
+}
+
+.cn2-section-action:hover {
+  background: rgba(0, 229, 255, 0.1) !important;
+  border-color: #00e5ff !important;
+  color: #00e5ff !important;
+}
+
+.cn2-empty-tasks {
+  text-align: center;
+  padding: 32px;
+  background: rgba(10, 16, 30, 0.4);
+  border: 1px solid rgba(0, 229, 255, 0.1);
+  border-radius: 16px;
+}
+
+.cn2-empty-tasks-text {
+  font-size: 15px;
+  color: rgba(232, 236, 241, 0.6);
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.cn2-empty-tasks-btn {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(168, 85, 247, 0.1)) !important;
+  border: 1px solid rgba(0, 229, 255, 0.3) !important;
+  color: #00e5ff !important;
+  font-weight: 500 !important;
+  padding: 10px 24px !important;
+  transition: all 0.2s ease !important;
+}
+
+.cn2-empty-tasks-btn:hover {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.25), rgba(168, 85, 247, 0.15)) !important;
+  border-color: #00e5ff !important;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .cn2-capabilities-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .cn2-dashboard-content {
+    padding: 32px 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  .cn2-capabilities-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .cn2-telemetry-grid {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  
+  .cn2-telemetry-divider {
+    display: none;
+  }
+  
+  .cn2-dashboard-content {
+    padding: 24px;
+    gap: 32px;
+  }
+  
+  .cn2-hero-section {
+    padding: 24px 0;
+  }
+}

@@ -1198,6 +1198,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
       navigate(CRON_ROUTE)
     },
     onNavigate: selectSidebarItem,
+    onNewSession: () => startSessionInWorkspace(null, { openTab: true }),
     onNewSessionInWorkspace: (path, owner) => startSessionInWorkspace(path, { openTab: true, owner }),
     onNewSessionSplit: (dir, opts) =>
       void openNewSessionTile(dir, {

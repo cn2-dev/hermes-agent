@@ -4,8 +4,13 @@ import type { TranslationOverrides } from './define-locale'
 export const frBoot = {
   boot: {
     ready: 'OPEN-VERSE Desktop est prêt',
-    loadingDesktopHeadline: 'Chargement de l’app de bureau…',
-    loadingSubtitle: 'Elle s’ouvre ici dès que votre agent est prêt. Cela peut prendre un moment.',
+    loadingDesktopHeadline: 'OPEN-VERSE',
+    loadingSubtitle: 'BY CN2',
+    statusLine: 'INITIALISATION DE VOTRE OS IA...',
+    statusDetail: 'INITIALISATION DE VOTRE OS IA...',
+    statusDetailConnecting: 'CONNEXION AU GATEWAY LOCAL • CHARGEMENT MÉMOIRES & OUTILS MCP • v{version}',
+    statusDetailConnected: 'GATEWAY CONNECTÉ • INITIALISATION DE VOTRE OS IA... • v{version}',
+    statusDetailError: 'ERREUR GATEWAY • RECONNEXION EN COURS • v{version}',
     desktopBootFailedWithMessage: message => `Échec du démarrage : ${message}`,
     steps: {
       connectingGateway: 'Connexion au gateway desktop',

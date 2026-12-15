@@ -228,12 +228,12 @@ function AgentCard({
   ) : undefined
 
   const chatSummary = chats.more
-    ? t.simplifiedAgents.chatCountAtLeast(chats.value)
+    ? t.simplifiedAgents.taskCountAtLeast(chats.value)
     : chats.value
-      ? t.simplifiedAgents.chatCount(chats.value)
+      ? t.simplifiedAgents.taskCount(chats.value)
       : hydrating
         ? t.common.loading
-        : t.simplifiedAgents.noChats
+        : t.simplifiedAgents.noTasks
   const summary =
     projectCount > 0 ? `${projectCount === 1 ? '1 project' : `${projectCount} projects`} · ${chatSummary}` : chatSummary
   const bareCount = useCondensedChatCount(chats)

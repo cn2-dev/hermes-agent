@@ -48,6 +48,7 @@ import { $transcriptTailBySessionId, transcriptTailState } from '@/store/transcr
 import { isAuxiliaryWindow } from '@/store/windows'
 
 import { ChatDiscovery } from '../discovery/chat-discovery'
+import { LandingDashboard } from './landing-dashboard'
 import { useIntroUnlessHeld } from '../discovery/held-exchange'
 import { primaryRouteSelectedSessionId, routeSessionId } from '../routes'
 
@@ -70,6 +71,7 @@ import { type DroppedFile } from './hooks/use-composer-actions'
 import { useComposerScopeMigration } from './hooks/use-composer-scope-migration'
 import { useConversationFileDrop } from './hooks/use-conversation-file-drop'
 import { shouldShowIntro } from './intro-visibility'
+import { recordIaAction } from '@/store/ia-metrics'
 import { useChatLanding, useClassicIntro, useComposerLanding } from './landing'
 import { ResumeExhaustedOverlay } from './resume-exhausted-overlay'
 import { isRouteSessionMismatch, routeOwnerForPrimarySession } from './route-session-state'
@@ -98,6 +100,7 @@ interface ChatViewProps extends Omit<React.ComponentProps<'div'>, 'onSubmit'> {
   onToggleSelectedPin: () => void
   onDeleteSelectedSession: () => void
   onCancel: () => Promise<void> | void
+  onNewSession: () => void
   onChangeCwd?: (cwd: string, sessionId?: string) => Promise<void>
   onAddContextRef: (refText: string, label?: string, detail?: string) => void
   onAddUrl: (url: string) => void
@@ -477,6 +480,7 @@ const ChatViewContent = memo(function ChatViewContent({
   onAttachPastedText,
   onBranchInNewChat,
   maxVoiceRecordingSeconds,
+  onNewSession,
   onPasteClipboardImage,
   onPickFiles, onPickFilesOrPhotos, onPickFolders, onPickImages,
   onRemoveAttachment,
@@ -745,6 +749,25 @@ const ChatViewContent = memo(function ChatViewContent({
           data-slot="composer-bounds"
           {...dropHandlers}
         >
+          {/* CN2 Infinity Landing Dashboard - shows when no active session */}
+          {!activeSessionId && !routedSessionId && !introHoldsThread && (
+            <LandingDashboard
+              hasTasks={false}
+              onNewTask={() => {
+                // Trigger new session creation
+                recordIaAction('ia.new_session.default')
+                onNewSession()
+              }}
+              onCapabilityClick={(capability) => {
+                recordIaAction('ia.rail.capabilities')
+                // Navigate to capability page
+                if (capability === 'connections') {
+                  // Navigate to connections
+                }
+              }}
+            />
+          )}
+          
           <Thread
             clampToComposer={showChatBar}
             cwd={currentCwd}
