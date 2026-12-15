@@ -70,6 +70,9 @@ foreach ($key in $global:_hermesKeys) {
 foreach ($property in $composed.PSObject.Properties) {
     Set-Item -Path "env:$($property.Name)" -Value ([string]$property.Value)
 }
+# Expose the Python interpreter used for this activation as HERMES_PYTHON
+# so build scripts (e.g. payload staging) can locate the correct interpreter.
+$env:HERMES_PYTHON = $py
 # This checkout, not whichever `hermes` PATH finds. A function beats PATH,
 # an alias, and the MSIX execution alias. It runs only while the shell is
 # inside this worktree.

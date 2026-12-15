@@ -186,7 +186,47 @@ module.exports = {
       to: 'install-stamp.json'
     },
     ...(['bundled', 'store'].includes(process.env.HERMES_DESKTOP_VARIANT || '')
-      ? [{ from: 'build/agent-payload', to: 'agent-payload' }]
+      ? [{
+        from: 'build/agent-payload',
+        to: 'agent-payload',
+        filter: [
+          'bin/**',
+          'hermes-agent/**',
+          'pm-runtime/**',
+          '.hermes-baked-pycache',
+          'manifest.json',
+          'enabled-features.json',
+          'tools/.install.lock',
+          'tools/facts.json',
+          'tools/uv-*/**',
+          'tools/ripgrep-*/**',
+          'tools/python-*/**',
+          'tools/node-*/**',
+          'tools/git-*/**',
+          'tools/gh-*/**',
+          'tools/ffmpeg-*/**',
+          'tools/cua-driver-*/**',
+          'tools/bws-*/**',
+          'tools/llamacpp-cpu-*/**',
+          'tools/llamacpp-cuda-*/**',
+          'tools/llamacpp-hip-*/**',
+          'tools/llamacpp-vulkan-*/**',
+          'tools/chromium-*/**',
+          'tools/npm-*/**',
+          'tools/pnpm-*/**',
+          'venv/**',
+          '!.git/**',
+          '!**/uv-cache.hpkg',
+          '!**/uv-cache/**',
+          '!**/pip-cache/**',
+          '!*.whl',
+          '!.github/**',
+          '!.cache/**',
+          '!.pytest_cache/**',
+          '!.mypy_cache/**',
+          '!.ruff_cache/**',
+        ]
+      }]
       : []),
     {
       from: 'assets/icon.ico',

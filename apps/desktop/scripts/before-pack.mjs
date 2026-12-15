@@ -133,6 +133,16 @@ export default async function beforePack(context) {
     console.warn(`[before-pack] could not clean ${appOutDir} (${err.message}); continuing`)
   }
 
+  // Remove large cache files from agent-payload to keep installer size under 2GB
+  const projectDir = context && context.packager?.projectDir
+  if (projectDir) {
+    const cacheFile = path.join(projectDir, 'build/agent-payload/uv-cache.hpkg')
+    if (existsSync(cacheFile)) {
+      rmSync(cacheFile, { force: true })
+      console.log(`[before-pack] removed large cache file: ${cacheFile}`)
+    }
+  }
+
   const platform = context && context.electronPlatformName
   const arch = context && typeof context.arch === 'number' ? Arch[context.arch] : undefined
   if (!platform || !arch) return
