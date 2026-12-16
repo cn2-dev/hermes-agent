@@ -85,14 +85,16 @@ const artifactVersionPattern =
 // deliberately VERSION-INDEPENDENT (`releases/latest/download`): an installed
 // build bakes this URL into app-update.yml for life, so a versioned base
 // would pin every install to its own release directory forever and it could
-// never see a newer one. The feed files themselves carry ABSOLUTE asset URLs
-// (see .github/scripts/generate-update-feeds.mjs), so the actual download
-// always lands in the release that owns the bytes no matter which release
-// directory the feed was served from. The channel is the ONE name both
-// sides use: electron-builder writes the feed files under it, and the runtime
-// asks for the same name (electron/updater/*-client.ts).
-const OPEN_VERSE_RELEASE_BASE = (process.env.OPEN_VERSE_RELEASE_BASE_URL
-  || 'https://github.com/cn2-dev/open-verse-releases/releases/latest/download').replace(/\/+$/, '')
+// never see a newer one (that is what froze v2.0.1 on "You're running the
+// latest version" after v2.0.2 shipped). The feed files themselves carry
+// ABSOLUTE asset URLs (see .github/scripts/generate-update-feeds.mjs), so the
+// actual download always lands in the release that owns the bytes no matter
+// which release directory the feed was served from. The channel is the ONE
+// name both sides use: electron-builder writes the feed files under it, and
+// the runtime asks for the same name (electron/updater/*-client.ts).
+const OPEN_VERSE_RELEASE_BASE = feedContract.stableReleaseBase(
+  process.env.OPEN_VERSE_RELEASE_BASE_URL || feedContract.STABLE_GITHUB_RELEASE_BASE
+)
 
 /**
  * The generic publish configuration for every platform: one flat release

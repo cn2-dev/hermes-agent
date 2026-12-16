@@ -8,6 +8,50 @@
 // channel, or the updater asks for a file the release never published.
 const STABLE_CHANNEL = 'stable'
 
+// The one base every installed OPEN-VERSE client resolves its feed against:
+// the MOVING `releases/latest/download` directory, never a versioned one.
+// The base is baked into app-update.yml for the life of the build, so a
+// versioned base pins that install to the release directory it shipped with
+// and it can never see a newer feed — that is exactly what froze v2.0.1 on
+// "You're running the latest version" after v2.0.2 shipped. The feed files
+// carry ABSOLUTE asset URLs, so the download still lands in the release that
+// owns the bytes whichever release directory served the feed.
+const STABLE_GITHUB_RELEASE_BASE = 'https://github.com/cn2-dev/open-verse-releases/releases/latest/download'
+
+/**
+ * The MOVING base that replaces a version-pinned base, or null when the base
+ * does not pin a release.
+ *
+ * A base that names a specific release (`.../releases/download/v2.0.1`) can
+ * only ever read that release's feed file, so the install is frozen on that
+ * release forever. The moving `.../releases/latest/download` base always
+ * serves the newest feed, and the feed files carry absolute asset URLs, so
+ * the download still lands in the release that owns the bytes. Every other
+ * base (R2, a mirror, a custom host) is left exactly as the build intended.
+ * An ASSET url (`.../releases/download/v2.0.1/<file>`) is not a base and
+ * must survive untouched — only a trailing version segment is rewritten.
+ * @param {string} raw
+ * @returns {string | null}
+ */
+function movingReleaseBase(raw) {
+  const trimmed = raw.trim().replace(/\/+$/, '')
+  const pinned = /\/releases\/download\/v[^/]+$/i
+
+  return pinned.test(trimmed) ? trimmed.replace(pinned, '/releases/latest/download') : null
+}
+
+/**
+ * The canonical form of a feed base: no trailing slash, and never a base
+ * that pins one release directory.
+ * @param {string} raw
+ * @returns {string}
+ */
+function stableReleaseBase(raw) {
+  const moving = movingReleaseBase(raw)
+
+  return moving ?? raw.trim().replace(/\/+$/, '')
+}
+
 /** @param {string} channel */
 function channelName(channel) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(channel) || channel.length > 32 ||
@@ -64,4 +108,4 @@ function feedBaseUrl(raw) {
   return canonical
 }
 
-module.exports = { STABLE_CHANNEL, darwinFeed, linuxFeed, feedBaseUrl }
+module.exports = { STABLE_CHANNEL, STABLE_GITHUB_RELEASE_BASE, stableReleaseBase, movingReleaseBase, darwinFeed, linuxFeed, feedBaseUrl }

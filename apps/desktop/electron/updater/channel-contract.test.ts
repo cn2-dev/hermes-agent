@@ -43,6 +43,31 @@ describe('the auto-updater channel contract', () => {
     expect(config.linux.publish).toEqual([expected])
   })
 
+  it('never bakes a feed base that pins one release', () => {
+    // A base that names a specific release can only ever read that release's
+    // feed file, so the install is frozen on it forever — that is what left
+    // v2.0.1 reporting "You're running the latest version" after v2.0.2
+    // shipped. The packaging base is corrected whatever the build asked for.
+    vi.stubEnv('HERMES_DESKTOP_VARIANT', 'bundled')
+    vi.stubEnv('OPEN_VERSE_RELEASE_BASE_URL', 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1')
+
+    const config = loadBuilderConfig()
+
+    expect(config.publish[0].url).toBe(feedContract.STABLE_GITHUB_RELEASE_BASE)
+  })
+
+  it('normalizes only a version-pinned base', () => {
+    // The moving base and every other host are left exactly as they are.
+    expect(feedContract.stableReleaseBase(feedContract.STABLE_GITHUB_RELEASE_BASE)).toBe(
+      feedContract.STABLE_GITHUB_RELEASE_BASE
+    )
+    expect(feedContract.stableReleaseBase('https://cdn.example.com/feeds')).toBe('https://cdn.example.com/feeds')
+    // An ASSET url is not a base and must survive untouched.
+    expect(
+      feedContract.stableReleaseBase('https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1/app.exe')
+    ).toBe('https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1/app.exe')
+  })
+
   it('resolves the stable runtime channel to the published channel', () => {
     // The install stamp names the release; the channel the client asks for
     // must be the one the release published its feed files under.

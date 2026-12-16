@@ -6,7 +6,6 @@ import electronUpdater, { type UpdateCheckResult } from 'electron-updater'
 import type { AppAdapter } from 'electron-updater/out/AppAdapter'
 import type { UpdateInfoAndProvider } from 'electron-updater/out/AppUpdater'
 import type { InstallOptions } from 'electron-updater/out/BaseUpdater'
-import { load } from 'js-yaml'
 import type { SemVer } from 'semver'
 
 import feedContract from '../../update-feed.cjs'
@@ -16,6 +15,7 @@ import { canRelaunch, mountFreeEnv, spawnRelaunch } from '../relaunch-target'
 import { collectRelaunchArgs } from '../updater-process'
 
 import { AppImageStrategy, type AppImageStrategyDeps } from './appimage'
+import { bakedFeedUrl, movingFeedUrl } from './baked-feed'
 import { sameBaseCanaryFloorVersion } from './canary-version'
 import { channelPublicBase } from './channel-protocol'
 import { ExternalStrategy } from './external'
@@ -177,18 +177,6 @@ export class RelaunchingAppImageUpdater extends electronUpdater.AppImageUpdater 
   }
 }
 
-/** The feed electron-builder baked into app-update.yml, which the updater uses without an override. */
-function bakedFeedUrl(resourcesPath: string): string | null {
-  try {
-    const config: unknown = load(fs.readFileSync(path.join(resourcesPath, 'app-update.yml'), 'utf8'))
-    const url: unknown = config && typeof config === 'object' && 'url' in config ? config.url : null
-
-    return typeof url === 'string' ? url : null
-  } catch {
-    return null
-  }
-}
-
 export function createAppImageStrategy(
   deps: AppImageClientDeps,
   appImage: string,
@@ -200,6 +188,9 @@ export function createAppImageStrategy(
   const feed = feedContract.linuxFeed(deps.channel, arch)
   const override: string | null = deps.feedBaseUrl ? `${channelPublicBase(deps.feedBaseUrl)}/${feed.directory}/` : null
   const baked: string | null = bakedFeedUrl(process.resourcesPath)
+  // A baked base that pinned ONE release can only ever read that release's
+  // feed, so the install is frozen on it; the moving base is used instead.
+  const moving: string | null = movingFeedUrl(process.resourcesPath)
 
   // A build made without the feed URL (local, or a fork without the R2 vars) has no app-update.yml. A feed override
   // doesn't make up for it: electron-updater still reads that file to place its download cache.
@@ -220,7 +211,12 @@ export function createAppImageStrategy(
     // Cloudflare R2 rejects multipart Range headers with HTTP 400; disable multi-range so
     // electron-updater fetches individual blockmap ranges instead of falling back to full downloads.
     updater.setFeedURL({ provider: 'generic', url: override, channel: feed.channel, useMultipleRangeRequest: false })
+  } else if (moving) {
+    // The baked base pinned one release directory, so it could only ever read
+    // that release's feed. Ask the moving base instead; the channel and the
+    // feed filename are unchanged.
+    updater.setFeedURL({ provider: 'generic', url: moving, channel: feed.channel })
   }
 
-  return new AppImageStrategy({ ...deps, updater, appImage, feedUrl: override ?? baked })
+  return new AppImageStrategy({ ...deps, updater, appImage, feedUrl: override ?? moving ?? baked })
 }
