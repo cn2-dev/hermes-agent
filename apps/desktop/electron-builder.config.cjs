@@ -321,6 +321,12 @@ module.exports = {
   win: {
     executableName: windowsExecutableName,
     legalTrademarks: displayName,
+    // The Windows icon, named explicitly rather than left to electron-builder's
+    // extension guessing. `assets/icon.ico` is the artwork the app ships (the
+    // same file is copied to resources/icon.ico by extraResources below), and
+    // assertWindowsIcon below refuses to package without a valid multi-size
+    // one: a blank Start menu entry is a support call, not a cosmetic detail.
+    icon: 'assets/icon.ico',
     // NSIS, not MSIX: the shipped installer is a classic per-user setup
     // executable that installs to a writable directory and can upgrade over an
     // existing install in place.
@@ -438,6 +444,96 @@ if (channelRequest) {
     bundleVersion: channelRequest.version,
     bundleShortVersion: channelRequest.version
   })
+}
+
+// The Windows package must carry the OPEN-VERSE identity in every name the
+// user sees — the installer, the executable, the Start menu entry — and the
+// artwork that goes with it. A package that names itself "Electron" produces
+// a Start menu entry under E with the stock Electron icon; that is a support
+// call, and it is cheap to refuse at build time instead.
+assertShippedWindowsIdentity(module.exports)
+assertWindowsIcon(path.join(__dirname, 'assets/icon.ico'))
+
+/**
+ * The stable bundled build's Windows identity, checked against the values the
+ * release contract names. Canary/commit/channel builds rename themselves on
+ * purpose (see product-identity.cjs), so the check applies to the stable
+ * release only.
+ *
+ * @param {{ productName?: string | null, appId?: string | null, win?: { executableName?: string | null } | null, nsis?: { shortcutName?: string | null, createStartMenuShortcut?: boolean, createDesktopShortcut?: boolean } | null }} config
+ * @returns {void}
+ */
+function assertShippedWindowsIdentity(config) {
+  const tag = process.env.HERMES_PAYLOAD_TAG || ''
+  const stableRelease = !tag || /^v\d+\.\d+\.\d+$/.test(tag)
+  if (process.env.HERMES_DESKTOP_VARIANT !== 'bundled' || !stableRelease) {
+    return
+  }
+  /** @type {Record<string, unknown>} */
+  const actual = {
+    productName: config.productName,
+    appId: config.appId,
+    executableName: config.win?.executableName,
+    shortcutName: config.nsis?.shortcutName,
+    createStartMenuShortcut: config.nsis?.createStartMenuShortcut,
+    createDesktopShortcut: config.nsis?.createDesktopShortcut
+  }
+  /** @type {Record<string, unknown>} */
+  const expected = {
+    productName: 'OPEN-VERSE',
+    appId: 'dev.cn2.openverse',
+    executableName: 'OPEN-VERSE',
+    shortcutName: 'OPEN-VERSE',
+    createStartMenuShortcut: true,
+    createDesktopShortcut: true
+  }
+  const wrong = Object.keys(expected).filter(key => actual[key] !== expected[key])
+  if (wrong.length > 0) {
+    const detail = wrong.map(key => `${key}: expected ${expected[key]}, got ${actual[key]}`).join('; ')
+    throw new Error(`the Windows package identity is wrong — ${detail}`)
+  }
+}
+
+/**
+ * A Windows icon is an ICO container: a header plus one image per size. A
+ * single-size or truncated icon renders as a blank square in the Start menu
+ * and the taskbar, so the package refuses to build without a real one.
+ *
+ * @param {string} file
+ * @returns {void}
+ */
+function assertWindowsIcon(file) {
+  let buffer
+  try {
+    buffer = fs.readFileSync(file)
+  } catch {
+    throw new Error(`the Windows icon is missing: ${file}`)
+  }
+  if (buffer.length < 6 || buffer.readUInt16LE(0) !== 0 || buffer.readUInt16LE(2) !== 1) {
+    throw new Error(`${file} is not an ICO container`)
+  }
+  const count = buffer.readUInt16LE(4)
+  if (count < 3) {
+    throw new Error(`${file} carries ${count} icon frame(s); a Windows icon needs several sizes`)
+  }
+  const sizes = []
+  for (let index = 0; index < count; index++) {
+    const entry = 6 + index * 16
+    if (entry + 16 > buffer.length) {
+      throw new Error(`${file} is truncated: frame ${index} has no directory entry`)
+    }
+    const width = buffer.readUInt8(entry) || 256
+    const height = buffer.readUInt8(entry + 1) || 256
+    const size = buffer.readUInt32LE(entry + 8)
+    const offset = buffer.readUInt32LE(entry + 12)
+    if (offset + size > buffer.length) {
+      throw new Error(`${file} is truncated: the ${width}x${height} frame points past the end of the file`)
+    }
+    sizes.push(`${width}x${height}`)
+  }
+  if (!sizes.includes('32x32') || !sizes.includes('256x256')) {
+    throw new Error(`${file} must carry 32x32 and 256x256 frames; it has ${sizes.join(', ')}`)
+  }
 }
 
 // MSIX build-time staging (build/appx icons + build/msix-extensions.xml)
