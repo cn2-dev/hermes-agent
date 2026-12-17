@@ -24,7 +24,7 @@ export const arBoot = {
     gatewayPendingMessage: 'مساحة العمل مفتوحة بينما يكمل OPEN-VERSE الاتصال. أعد المحاولة إن لم يبدأ.',
     desktopBootFailedWithMessage: message => `فشل تشغيل سطح المكتب: ${message}`,
     // شاشة التحميل للمستخدم الذي سجّل الدخول بالفعل.
-    loadingInitializing: 'جارٍ تهيئة CN2...',
+    loadingInitializing: 'جارٍ تهيئة HERMES AGENT...',
     loadingMemories: 'جارٍ تحميل الذاكرة ومساحة العمل',
     loadingGatewayReady: 'البوابة جاهزة',
     loadingGatewayConnecting: 'جارٍ الاتصال بالبوابة',

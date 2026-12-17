@@ -23,7 +23,7 @@ export const esBoot = {
       'El espacio de trabajo está abierto mientras OPEN-VERSE termina de conectarse. Reinténtalo si no arranca.',
     desktopBootFailedWithMessage: message => `Falló el arranque del escritorio: ${message}`,
     // La pantalla de carga del usuario que ya ha iniciado sesión.
-    loadingInitializing: 'INICIALIZANDO CN2...',
+    loadingInitializing: 'INICIALIZANDO HERMES AGENT...',
     loadingMemories: 'CARGANDO MEMORIAS Y ESPACIO DE TRABAJO',
     loadingGatewayReady: 'GATEWAY LISTO',
     loadingGatewayConnecting: 'CONECTANDO GATEWAY',

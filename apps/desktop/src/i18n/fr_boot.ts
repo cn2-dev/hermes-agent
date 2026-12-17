@@ -23,7 +23,7 @@ export const frBoot = {
       "L'espace de travail est ouvert pendant qu'OPEN-VERSE finit de se connecter. Réessayez si rien ne se passe.",
     desktopBootFailedWithMessage: message => `Échec du démarrage : ${message}`,
     // L'écran de chargement de l'utilisateur déjà connecté.
-    loadingInitializing: 'INITIALISATION DE CN2...',
+    loadingInitializing: 'INITIALISATION DE HERMES AGENT...',
     loadingMemories: 'CHARGEMENT DE LA MÉMOIRE ET DE L’ESPACE DE TRAVAIL',
     loadingGatewayReady: 'GATEWAY PRÊT',
     loadingGatewayConnecting: 'CONNEXION AU GATEWAY',

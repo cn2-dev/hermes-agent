@@ -23,7 +23,7 @@ export const deBoot = {
       'Der Arbeitsbereich ist geöffnet, während OPEN-VERSE die Verbindung herstellt. Erneut versuchen, falls nichts passiert.',
     desktopBootFailedWithMessage: message => `Desktop-Start fehlgeschlagen: ${message}`,
     // Der Ladebildschirm für returning user.
-    loadingInitializing: 'CN2 WIRD INITIALISIERT...',
+    loadingInitializing: 'HERMES AGENT WIRD INITIALISIERT...',
     loadingMemories: 'MEMORY & ARBEITSBEREICH WERDEN GELADEN',
     loadingGatewayReady: 'GATEWAY BEREIT',
     loadingGatewayConnecting: 'GATEWAY VERBINDET',

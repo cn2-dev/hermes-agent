@@ -320,7 +320,7 @@ describe('the returning-user loading screen', () => {
     expect(screen.getByText('THINK')).toBeTruthy()
     expect(screen.getByText('SEARCH')).toBeTruthy()
     expect(screen.getByText('EXECUTE')).toBeTruthy()
-    expect(screen.getByText('INITIALIZING CN2...')).toBeTruthy()
+    expect(screen.getByText('INITIALIZING HERMES AGENT...')).toBeTruthy()
     expect(screen.getByText('LOADING MEMORIES & WORKSPACE')).toBeTruthy()
   })
 
@@ -352,9 +352,9 @@ describe('the returning-user loading screen', () => {
   })
 })
 
-// The v2.0.2 report: the boot splash froze on "INITIALIZING CN2..." and
-// never let the user in. The splash now carries a hard deadline: whatever the
-// gateway is doing, the workspace opens and says what is still missing.
+// The v2.0.2 report: the boot splash froze on "INITIALIZING HERMES AGENT..."
+// and never let the user in. The splash now carries a hard deadline: whatever
+// the gateway is doing, the workspace opens and says what is still missing.
 describe('the boot splash never locks the app', () => {
   afterEach(() => {
     vi.useRealTimers()

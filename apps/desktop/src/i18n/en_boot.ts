@@ -23,7 +23,7 @@ export const enBoot = {
       'The workspace is open while OPEN-VERSE finishes connecting. Retry if it does not come up.',
     desktopBootFailedWithMessage: message => `Desktop boot failed: ${message}`,
     // The returning-user loading screen.
-    loadingInitializing: 'INITIALIZING CN2...',
+    loadingInitializing: 'INITIALIZING HERMES AGENT...',
     loadingMemories: 'LOADING MEMORIES & WORKSPACE',
     loadingGatewayReady: 'GATEWAY READY',
     loadingGatewayConnecting: 'GATEWAY CONNECTING',

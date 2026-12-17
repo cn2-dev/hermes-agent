@@ -191,7 +191,7 @@ export const zhOverrides = {
     gatewayPendingMessage: 'OPEN-VERSE 完成连接前工作区仍可使用。若未能连接，请重试。',
     desktopBootFailedWithMessage: message => `桌面启动失败：${message}`,
     // 已登录用户的加载画面。
-    loadingInitializing: '正在初始化 CN2...',
+    loadingInitializing: '正在初始化 HERMES AGENT...',
     loadingMemories: '正在加载记忆与工作区',
     loadingGatewayReady: '网关就绪',
     loadingGatewayConnecting: '正在连接网关',
