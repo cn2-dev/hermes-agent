@@ -24,7 +24,7 @@ export const zhHantBoot = {
     gatewayPendingMessage: 'OPEN-VERSE 完成連線前，工作區仍可使用。若未能連線，請重試。',
     desktopBootFailedWithMessage: message => `桌面啟動失敗：${message}`,
     // 已登入使用者的載入畫面。
-    loadingInitializing: '正在初始化 HERMES AGENT...',
+    loadingInitializing: '正在初始化 CN2...',
     loadingMemories: '正在載入記憶與工作區',
     loadingGatewayReady: '閘道就緒',
     loadingGatewayConnecting: '正在連線閘道',

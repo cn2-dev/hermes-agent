@@ -23,7 +23,7 @@ export const jaBoot = {
       'OPEN-VERSE が接続を完了する間もワークスペースは開いています。始まらない場合は再試行してください。',
     desktopBootFailedWithMessage: message => `デスクトップの起動に失敗しました: ${message}`,
     // サインイン済みユーザー向けの読み込み画面。
-    loadingInitializing: 'HERMES AGENT を初期化しています...',
+    loadingInitializing: 'CN2 を初期化しています...',
     loadingMemories: 'メモリとワークスペースを読み込み中',
     loadingGatewayReady: 'ゲートウェイ準備完了',
     loadingGatewayConnecting: 'ゲートウェイに接続中',

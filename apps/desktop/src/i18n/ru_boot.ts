@@ -23,7 +23,7 @@ export const ruBoot = {
       'Рабочая область открыта, пока OPEN-VERSE завершает подключение. Повторите попытку, если подключение не началось.',
     desktopBootFailedWithMessage: message => `Не удалось запустить приложение: ${message}`,
     // Экран загрузки для пользователя, который уже вошёл в систему.
-    loadingInitializing: 'ИНИЦИАЛИЗАЦИЯ HERMES AGENT...',
+    loadingInitializing: 'ИНИЦИАЛИЗАЦИЯ CN2...',
     loadingMemories: 'ЗАГРУЗКА ПАМЯТИ И РАБОЧЕЙ ОБЛАСТИ',
     loadingGatewayReady: 'ШЛЮЗ ГОТОВ',
     loadingGatewayConnecting: 'ПОДКЛЮЧЕНИЕ К ШЛЮЗУ',
