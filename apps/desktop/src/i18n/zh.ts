@@ -180,6 +180,8 @@ export const zhOverrides = {
     ready: 'OPEN-VERSE 桌面版已就绪',
     loadingDesktopHeadline: '正在加载桌面应用…',
     loadingSubtitle: '代理就绪后即可在此打开。这可能需要一点时间。',
+    statusLine: '正在初始化 CN2...',
+    statusDetail: '正在初始化 CN2...',
     // The brand splash's gateway status line and the Get Started control.
     gatewayStatusConnecting: '正在连接本地网关...',
     gatewayStatusConnected: '网关已连接。',
