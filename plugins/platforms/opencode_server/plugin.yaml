@@ -1,0 +1,32 @@
+name: opencode_server
+label: OpenCode Server
+kind: platform
+version: 1.0.0
+description: >
+  Exposes a desktop instance over the OpenCode-compatible HTTP surface the OPEN-VERSE
+  Mobile Companion speaks.
+
+  GET /health answers a liveness probe; GET /pair mints a short-lived pairing token
+  and returns the scannable QR payload (base64-encoded JSON naming the protocol
+  version, the server URL, the token and its expiry). That is the pairing handshake
+  the companion performs from the desktop's in-app QR scanner.
+
+  The server is stdlib-only (http.server) and binds 127.0.0.1 by default. With
+  OPENCODE_SERVER_PASSWORD set every request must carry the matching HTTP Basic
+  credentials (user "opencode"); with no password the server stays loopback-only
+  and serves local requests unauthenticated.
+author: CN2
+requires_env: []
+optional_env:
+  - name: OPENCODE_SERVER_PASSWORD
+    description: "Password the Mobile Companion presents as HTTP Basic auth (user 'opencode'). Unset => the server stays loopback-only and serves unauthenticated local requests."
+    prompt: "OpenCode server password (blank = loopback-only)"
+    password: true
+  - name: OPENCODE_SERVER_HOST
+    description: "Bind host for the OpenCode server. Defaults to 127.0.0.1; it is ignored (and the server falls back to 127.0.0.1) when no password is configured."
+    prompt: "OpenCode server bind host (default 127.0.0.1)"
+    password: false
+  - name: OPENCODE_SERVER_PORT
+    description: "Port for the OpenCode server (default 8643)."
+    prompt: "OpenCode server port (default 8643)"
+    password: false
