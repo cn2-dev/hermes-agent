@@ -342,6 +342,14 @@ describe('the returning-user loading screen', () => {
     expect(screen.getByText('GATEWAY CONNECTING')).toBeTruthy()
     expect(screen.queryByText('GATEWAY READY')).toBeNull()
   })
+
+  it('names the build in the bottom-right readout', async () => {
+    await showLoadingScreen()
+
+    const footer = screen.getByTestId('openverse-loading-screen').querySelector('.ovl-footer-right')
+
+    expect(footer?.textContent).toBe('V2.0.3 • SECURE LOCAL INSTANCE')
+  })
 })
 
 // The v2.0.2 report: the boot splash froze on "INITIALIZING CN2..." and

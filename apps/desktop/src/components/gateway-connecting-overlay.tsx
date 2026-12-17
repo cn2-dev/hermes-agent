@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useIsCloudPrimary } from '@/app/gateway/hooks/cloud-primary'
 import { prefersReducedMotion } from '@/hooks/use-media-query'
 import { useI18n } from '@/i18n'
+import { APP_VERSION } from '@/lib/app-version'
 import { wakingMessage } from '@/lib/cloud-waking'
 import { OpenVerseLoadingScreen } from '@/components/openverse-loading-screen'
 import { $desktopBoot, markBootGatewayPending, type DesktopBootState } from '@/store/boot'
@@ -22,7 +23,7 @@ import { $decideExit as $guideDecideExit } from '@/store/setup-guide'
 import { $setupGuideOnboarding } from '@/store/shell-policy'
 import { isMainWindow } from '@/store/windows'
 
-// The returning-user loading screen's release deadline.
+// The boot screen's hard deadline.
 //
 // The v2.0.2 freeze happened AFTER the gateway answered: the splash's own
 // exit timer was cancelled by the re-render that started it, so the screen
@@ -37,11 +38,13 @@ import { isMainWindow } from '@/store/windows'
 //
 // So the release is whichever comes first: the gateway connecting, or this
 // deadline. Nothing else.
-const LOADING_SCREEN_RELEASE_MS = 8_000
-
-// The absolute backstop for ANY boot screen, whatever state it is in. After
-// this the app is in the workspace with a status/retry banner — never parked
-// on a splash with no way forward.
+//
+// ONE number for that guarantee: 12 seconds. An earlier draft carried a
+// faster release for the returning-user loading screen (8s) alongside this
+// backstop (12s), which described the same promise twice with two different
+// deadlines. The guarantee is now stated once, and the screen waits out the
+// full budget before the workspace takes over — after which the workspace
+// itself owns the wait (the status/retry banner), not a splash.
 const BOOT_SPLASH_TIMEOUT_MS = 12_000
 
 // The fade before the splash is removed.
@@ -201,13 +204,12 @@ export function GatewayConnectingOverlay() {
     }
   }, [gatewayState, wanted])
 
-  // RULE 2 — the deadlines. The loading screen releases at its own budget;
-  // the absolute backstop covers every other boot screen. When either fires
-  // and the gateway is still not up, the workspace says so (the status/retry
-  // banner) instead of the app looking frozen.
+  // RULE 2 — the deadline. When it fires and the gateway is still not up, the
+  // workspace says so (the status/retry banner) instead of the app looking
+  // frozen.
   //
-  // The timers are armed ONCE per screen cycle: they are NOT re-armed when
-  // the gateway state changes, because a gateway that flaps (connecting →
+  // The timer is armed ONCE per screen cycle: it is NOT re-armed when the
+  // gateway state changes, because a gateway that flaps (connecting →
   // error → connecting) must not push the deadline out forever.
   const gatewayStateRef = useRef(gatewayState)
 
@@ -226,12 +228,10 @@ export function GatewayConnectingOverlay() {
       }
     }
 
-    const loadingTimer = window.setTimeout(release, LOADING_SCREEN_RELEASE_MS)
-    const backstopTimer = window.setTimeout(release, BOOT_SPLASH_TIMEOUT_MS)
+    const timer = window.setTimeout(release, BOOT_SPLASH_TIMEOUT_MS)
 
     return () => {
-      window.clearTimeout(loadingTimer)
-      window.clearTimeout(backstopTimer)
+      window.clearTimeout(timer)
     }
   }, [wanted])
 
@@ -282,6 +282,7 @@ export function GatewayConnectingOverlay() {
       progress={boot.progress}
       reduceMotion={reduce}
       statusMessage={statusMessage}
+      version={`V${APP_VERSION}`}
     />
   )
 }

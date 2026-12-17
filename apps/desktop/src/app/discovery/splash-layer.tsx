@@ -3,6 +3,7 @@ import { computed, type ReadableAtom } from 'nanostores'
 import { type ComponentType, type ReactNode, useEffect } from 'react'
 
 import { existingUserVerdict, type ExistingUserVerdict } from '@/lib/existing-user'
+import { APP_VERSION } from '@/lib/app-version'
 import { $cronJobs } from '@/store/cron'
 import { $firstTimeSplash, closeFirstTimeSplash, considerFirstTimeSplash } from '@/store/first-time-splash'
 import { observeIaState } from '@/store/ia-metrics'
@@ -66,7 +67,7 @@ const SPLASHES: readonly SplashDefinition[] = [
     consider: () => undefined,
     closeByNav: () => {}, // Welcome screen handles its own dismissal
     shownAction: 'ia.splash.first_time_shown',
-    Splash: ({ reopened }) => <WelcomeScreen onLaunch={() => {}} appVersion="2.0.3" reopened={reopened} />
+    Splash: ({ reopened }) => <WelcomeScreen onLaunch={() => {}} appVersion={APP_VERSION} reopened={reopened} />
   }
 ]
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLandingDashboardCopy } from '@/i18n/landing-dashboard'
+import { APP_VERSION } from '@/lib/app-version'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 
@@ -155,7 +156,7 @@ export function LandingDashboard({ hasTasks, onNewTask, onCapabilityClick }: Lan
       {/* Corner Telemetry */}
       <div className="cn2-telemetry cn2-telemetry--tl">
         <span className="cn2-telemetry-label">CN2 INTELLIGENCE SYSTEM</span>
-        <span className="cn2-telemetry-detail">WORKSPACE v2.0.3</span>
+        <span className="cn2-telemetry-detail">WORKSPACE v{APP_VERSION}</span>
       </div>
       <div className="cn2-telemetry cn2-telemetry--tr">
         <span className="cn2-telemetry-label">ACTIVE TASKS</span>
