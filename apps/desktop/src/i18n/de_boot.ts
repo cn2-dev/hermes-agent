@@ -6,12 +6,43 @@ export const deBoot = {
     ready: 'OPEN-VERSE Desktop ist bereit',
     loadingDesktopHeadline: 'OPEN-VERSE',
     loadingSubtitle: 'BY CN2',
-    statusLine: 'IHR KI-BETRIEBSSYSTEM WIRD INITIALISIERT...',
-    statusDetail: 'IHR KI-BETRIEBSSYSTEM WIRD INITIALISIERT...',
+    statusLine: 'CN2 WIRD INITIALISIERT...',
+    statusDetail: 'CN2 WIRD INITIALISIERT...',
     statusDetailConnecting: 'VERBINDUNG ZUM LOKALEN GATEWAY • SPEICHER & MCP-TOOLS WERDEN GELADEN • v{version}',
     statusDetailConnected: 'GATEWAY VERBUNDEN • KI-BETRIEBSSYSTEM WIRD INITIALISIERT... • v{version}',
     statusDetailError: 'GATEWAY-FEHLER • VERBINDUNG WIRD WIEDERHERGESTELLT • v{version}',
+    // The brand splash's gateway status line and the Get Started control.
+    gatewayStatusConnecting: 'Verbindung zum lokalen Gateway...',
+    gatewayStatusConnected: 'Gateway verbunden.',
+    gatewayStatusUnavailable: 'Gateway nicht verfügbar — neuer Versuch.',
+    getStarted: 'Loslegen',
+    continueAnyway: 'Weiter',
+    // The workspace banner that replaces the splash when the gateway is late.
+    gatewayPendingTitle: 'Verbindung zum lokalen Gateway läuft noch',
+    gatewayPendingMessage:
+      'Der Arbeitsbereich ist geöffnet, während OPEN-VERSE die Verbindung herstellt. Erneut versuchen, falls nichts passiert.',
     desktopBootFailedWithMessage: message => `Desktop-Start fehlgeschlagen: ${message}`,
+    // Der Ladebildschirm für returning user.
+    loadingInitializing: 'CN2 WIRD INITIALISIERT...',
+    loadingMemories: 'MEMORY & ARBEITSBEREICH WERDEN GELADEN',
+    loadingGatewayReady: 'GATEWAY BEREIT',
+    loadingGatewayConnecting: 'GATEWAY VERBINDET',
+    loadingSecureInstance: 'SICHERE LOKALE INSTANZ',
+    // Die verpflichtende Google-Anmeldung beim ersten Start.
+    googleSignInTitle: 'Bei OPEN-VERSE anmelden',
+    googleSignInBody:
+      'Verwenden Sie Ihr Google-Konto. Ihr Browser öffnet Googles eigene Kontoauswahl — wählen Sie ein beliebiges auf diesem Gerät angemeldetes Konto oder fügen Sie ein weiteres hinzu.',
+    googleSignInContinue: 'Mit Google fortfahren',
+    googleSignInOpening: 'Google-Anmeldung wird im Browser geöffnet...',
+    googleSignInWaiting: 'Warten auf die Google-Anmeldung im Browser...',
+    googleSignInReopen: 'Browser erneut öffnen',
+    googleSignInCancel: 'Abbrechen',
+    googleSignInConfigTitle: 'Die Google-Anmeldung ist noch nicht konfiguriert',
+    googleSignInConfigBody:
+      'Eine Administratorin oder ein Administrator muss die OAuth-Desktop-Client-ID einmal für diese Installation setzen:',
+    googleSignInFootnote:
+      'OPEN-VERSE fragt nie nach Ihrem Google-Passwort. Die Anmeldung findet auf Googles eigener Seite in Ihrem Browser statt.',
+    googleSignOut: 'Abmelden',
     steps: {
       connectingGateway: 'Live-Desktop-Gateway wird verbunden',
       loadingSettings: 'OPEN-VERSE-Einstellungen werden geladen',

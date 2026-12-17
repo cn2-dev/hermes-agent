@@ -6,12 +6,43 @@ export const frBoot = {
     ready: 'OPEN-VERSE Desktop est prêt',
     loadingDesktopHeadline: 'OPEN-VERSE',
     loadingSubtitle: 'BY CN2',
-    statusLine: 'INITIALISATION DE VOTRE OS IA...',
-    statusDetail: 'INITIALISATION DE VOTRE OS IA...',
+    statusLine: 'INITIALISATION DE CN2...',
+    statusDetail: 'INITIALISATION DE CN2...',
     statusDetailConnecting: 'CONNEXION AU GATEWAY LOCAL • CHARGEMENT MÉMOIRES & OUTILS MCP • v{version}',
     statusDetailConnected: 'GATEWAY CONNECTÉ • INITIALISATION DE VOTRE OS IA... • v{version}',
     statusDetailError: 'ERREUR GATEWAY • RECONNEXION EN COURS • v{version}',
+    // The brand splash's gateway status line and the Get Started control.
+    gatewayStatusConnecting: 'Connexion au gateway local...',
+    gatewayStatusConnected: 'Gateway connecté.',
+    gatewayStatusUnavailable: 'Gateway indisponible — nouvelle tentative.',
+    getStarted: 'Commencer',
+    continueAnyway: 'Continuer',
+    // The workspace banner that replaces the splash when the gateway is late.
+    gatewayPendingTitle: 'Toujours en connexion au gateway local',
+    gatewayPendingMessage:
+      "L'espace de travail est ouvert pendant qu'OPEN-VERSE finit de se connecter. Réessayez si rien ne se passe.",
     desktopBootFailedWithMessage: message => `Échec du démarrage : ${message}`,
+    // L'écran de chargement de l'utilisateur déjà connecté.
+    loadingInitializing: 'INITIALISATION DE CN2...',
+    loadingMemories: 'CHARGEMENT DE LA MÉMOIRE ET DE L’ESPACE DE TRAVAIL',
+    loadingGatewayReady: 'GATEWAY PRÊT',
+    loadingGatewayConnecting: 'CONNEXION AU GATEWAY',
+    loadingSecureInstance: 'INSTANCE LOCALE SÉCURISÉE',
+    // La connexion Google obligatoire à la première installation.
+    googleSignInTitle: 'Connectez-vous à OPEN-VERSE',
+    googleSignInBody:
+      'Utilisez votre compte Google. Votre navigateur ouvre le sélecteur de comptes de Google : choisissez un compte déjà connecté sur cet appareil, ou ajoutez-en un autre.',
+    googleSignInContinue: 'Continuer avec Google',
+    googleSignInOpening: 'Ouverture de la connexion Google dans votre navigateur...',
+    googleSignInWaiting: 'En attente de la connexion Google dans votre navigateur...',
+    googleSignInReopen: 'Rouvrir le navigateur',
+    googleSignInCancel: 'Annuler',
+    googleSignInConfigTitle: 'La connexion Google n’est pas encore configurée',
+    googleSignInConfigBody:
+      'Un administrateur doit définir une fois l’identifiant client OAuth Desktop pour cette installation :',
+    googleSignInFootnote:
+      'OPEN-VERSE ne demande jamais votre mot de passe Google. La connexion a lieu sur la page de Google, dans votre navigateur.',
+    googleSignOut: 'Se déconnecter',
     steps: {
       connectingGateway: 'Connexion au gateway desktop',
       loadingSettings: 'Chargement des paramètres OPEN-VERSE',

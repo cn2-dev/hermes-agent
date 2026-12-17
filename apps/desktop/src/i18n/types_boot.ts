@@ -15,6 +15,52 @@ export interface BootTranslations {
   statusDetailConnected: string
   /** CN2 Infinity splash: error state detail with version placeholder. */
   statusDetailError: string
+  /** The brand splash's gateway status line while the gateway is coming up. */
+  gatewayStatusConnecting: string
+  /** The brand splash's gateway status line once the gateway answered. */
+  gatewayStatusConnected: string
+  /** The brand splash's gateway status line when the gateway dropped. */
+  gatewayStatusUnavailable: string
+  /** The brand splash's control over the artwork's own Get Started button. */
+  getStarted: string
+  /** The brand splash's way out of a first-run check that outlasted its budget. */
+  continueAnyway: string
+  /** The workspace banner that replaces the splash when the gateway is late. */
+  gatewayPendingTitle: string
+  /** The workspace banner's explanation. */
+  gatewayPendingMessage: string
+  /** The returning-user loading screen's lead status line. */
+  loadingInitializing: string
+  /** The returning-user loading screen's quiet line under the status. */
+  loadingMemories: string
+  /** The loading screen's bottom-left readout once the gateway answered. */
+  loadingGatewayReady: string
+  /** The loading screen's bottom-left readout while the gateway is coming up. */
+  loadingGatewayConnecting: string
+  /** The loading screen's bottom-right instance label. */
+  loadingSecureInstance: string
+  /** The first-launch Google sign-in card's heading. */
+  googleSignInTitle: string
+  /** The first-launch Google sign-in card's explanation. */
+  googleSignInBody: string
+  /** The one control that starts the Google sign-in. */
+  googleSignInContinue: string
+  /** The sign-in card's line while the browser is being opened. */
+  googleSignInOpening: string
+  /** The sign-in card's line while the browser round trip is in flight. */
+  googleSignInWaiting: string
+  /** The sign-in card's "open the browser again" control. */
+  googleSignInReopen: string
+  /** The sign-in card's "give up on this attempt" control. */
+  googleSignInCancel: string
+  /** The sign-in card's heading when no OAuth client id is configured. */
+  googleSignInConfigTitle: string
+  /** The sign-in card's explanation of the missing configuration. */
+  googleSignInConfigBody: string
+  /** The sign-in card's footnote (the password never reaches OPEN-VERSE). */
+  googleSignInFootnote: string
+  /** The sidebar's account control. */
+  googleSignOut: string
   desktopBootFailedWithMessage: (message: string) => string
   steps: {
     connectingGateway: string

@@ -6,12 +6,43 @@ export const enBoot = {
     ready: 'OPEN-VERSE Desktop is ready',
     loadingDesktopHeadline: 'OPEN-VERSE',
     loadingSubtitle: 'BY CN2',
-    statusLine: 'INITIALIZING YOUR AI OS...',
-    statusDetail: 'INITIALIZING YOUR AI OS...',
+    statusLine: 'INITIALIZING CN2...',
+    statusDetail: 'INITIALIZING CN2...',
     statusDetailConnecting: 'CONNECTING TO LOCAL GATEWAY • LOADING MEMORIES & MCP TOOLS • v{version}',
     statusDetailConnected: 'GATEWAY CONNECTED • INITIALIZING AI OS... • v{version}',
     statusDetailError: 'GATEWAY ERROR • RETRYING CONNECTION • v{version}',
+    // The brand splash's gateway status line and the Get Started control.
+    gatewayStatusConnecting: 'Connecting to local gateway...',
+    gatewayStatusConnected: 'Gateway connected.',
+    gatewayStatusUnavailable: 'Gateway unavailable — retrying.',
+    getStarted: 'Get Started',
+    continueAnyway: 'Continue',
+    // The workspace banner that replaces the splash when the gateway is late.
+    gatewayPendingTitle: 'Still connecting to the local gateway',
+    gatewayPendingMessage:
+      'The workspace is open while OPEN-VERSE finishes connecting. Retry if it does not come up.',
     desktopBootFailedWithMessage: message => `Desktop boot failed: ${message}`,
+    // The returning-user loading screen.
+    loadingInitializing: 'INITIALIZING CN2...',
+    loadingMemories: 'LOADING MEMORIES & WORKSPACE',
+    loadingGatewayReady: 'GATEWAY READY',
+    loadingGatewayConnecting: 'GATEWAY CONNECTING',
+    loadingSecureInstance: 'SECURE LOCAL INSTANCE',
+    // The mandatory first-launch Google sign-in.
+    googleSignInTitle: 'Sign in to OPEN-VERSE',
+    googleSignInBody:
+      "Use your Google account. Your browser opens Google's own account chooser — pick any account signed in on this device, or add another one.",
+    googleSignInContinue: 'Continue with Google',
+    googleSignInOpening: 'Opening Google sign-in in your browser...',
+    googleSignInWaiting: 'Waiting for Google Sign-In in your browser...',
+    googleSignInReopen: 'Re-open browser',
+    googleSignInCancel: 'Cancel',
+    googleSignInConfigTitle: 'Google sign-in is not configured yet',
+    googleSignInConfigBody:
+      'An operator has to set the OAuth Desktop Client ID once for this install:',
+    googleSignInFootnote:
+      "OPEN-VERSE never asks for your Google password. The sign-in happens on Google's own page, in your browser.",
+    googleSignOut: 'Sign out',
     steps: {
       connectingGateway: 'Connecting live desktop gateway',
       loadingSettings: 'Loading OPEN-VERSE settings',

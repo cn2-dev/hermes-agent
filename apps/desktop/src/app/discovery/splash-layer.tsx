@@ -66,7 +66,7 @@ const SPLASHES: readonly SplashDefinition[] = [
     consider: () => undefined,
     closeByNav: () => {}, // Welcome screen handles its own dismissal
     shownAction: 'ia.splash.first_time_shown',
-    Splash: ({ reopened }) => <WelcomeScreen onLaunch={() => {}} appVersion="2.0.2" reopened={reopened} />
+    Splash: ({ reopened }) => <WelcomeScreen onLaunch={() => {}} appVersion="2.0.3" reopened={reopened} />
   }
 ]
 

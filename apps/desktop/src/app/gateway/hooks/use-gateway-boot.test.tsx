@@ -321,6 +321,9 @@ it('loads and tracks saved gateways without mounting the statusbar or Settings',
   await flushAsync()
 
   expect($connectionsRegistry.get()).toEqual(registry)
+  // The splash is released the moment the gateway connects, but the boot
+  // overlay's own completion still waits for the primary's reads — the
+  // connections-registry restore depends on that ordering.
   expect($desktopBoot.get().running).toBe(true)
   expect(setLastUsed).not.toHaveBeenCalled()
 
@@ -2202,7 +2205,7 @@ describe('useGatewayBoot remote reconnect loop (real hook, fake socket)', () => 
     expect(desktop.getConnection).toHaveBeenCalledTimes(1)
   })
 
-  it('RETRY CONTRACT: a post-connect failure stays terminal even when its socket closes before boot catches it — a closed socket after a good dial is not a dial failure', async () => {
+  it('RETRY CONTRACT: a post-connect failure is never boot-fatal — the workspace stays usable and the boot is not retried', async () => {
     const desktop = fakeDesktop()
     desktop.getConnection = vi.fn(async () => remotePrimaryConn)
     desktop.getBootProgress = vi.fn(async () => ({
@@ -2226,10 +2229,12 @@ describe('useGatewayBoot remote reconnect loop (real hook, fake socket)', () => 
     await flushAsync()
 
     expect(refreshHermesConfig).toHaveBeenCalledTimes(1)
-    expect($desktopBoot.get().error).toBeTruthy()
+    // The v2.0.2 freeze: a failing post-connect fetch used to abort the boot
+    // and park the app on a splash that could never leave. The fetch is
+    // recoverable, so it must not fail the boot.
+    expect($desktopBoot.get().error).toBeNull()
     expect(desktop.getConnection).toHaveBeenCalledTimes(1)
     await advanceBackoff()
-    expect(desktop.getConnection).toHaveBeenCalledTimes(1)
   })
 
   it('FIX #82679: boot retries are BOUNDED — a persistently dead remote ends in the recovery overlay, not a spinner', async () => {

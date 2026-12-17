@@ -1,37 +1,56 @@
 import './gateway-connecting-overlay.css'
-import './cn2-infinity-splash.css'
+import './openverse-loading-screen.css'
 
 import type { ConnectionState } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { useIsCloudPrimary } from '@/app/gateway/hooks/cloud-primary'
-import { Button } from '@/components/ui/button'
 import { prefersReducedMotion } from '@/hooks/use-media-query'
 import { useI18n } from '@/i18n'
-import { bootLoadingHeadline, bootStatusDetail } from '@/lib/boot-copy'
 import { wakingMessage } from '@/lib/cloud-waking'
-import { cn } from '@/lib/utils'
-import { CN2InfinitySplash } from '@/components/cn2-infinity-splash'
-import { $desktopBoot, type DesktopBootState } from '@/store/boot'
+import { OpenVerseLoadingScreen } from '@/components/openverse-loading-screen'
+import { $desktopBoot, markBootGatewayPending, type DesktopBootState } from '@/store/boot'
 import { $gatewaySwitching } from '@/store/gateway-switch'
+import { $googleAccount } from '@/store/google-account'
 import { $notifications } from '@/store/notifications'
 import { $decideExit, $introStartExit, $introView } from '@/store/onboarding-intro'
-import { $onboardingDecided } from '@/store/onboarding-presence'
+import { $onboardingDecided, onboardingSurfaceOpen } from '@/store/onboarding-presence'
+import { $desktopOnboarding, requestDesktopOnboarding } from '@/store/onboarding'
 import { $gatewayState } from '@/store/session'
 import { $decideExit as $guideDecideExit } from '@/store/setup-guide'
 import { $setupGuideOnboarding } from '@/store/shell-policy'
 import { isMainWindow } from '@/store/windows'
 
-// Exit choreography (ms): the wing dissolves to nothing while the copy fades, then the screen.
-const DISSOLVE_OUT_MS = 1000
-const DISSOLVE_DONE_MS = DISSOLVE_OUT_MS + 50
+// The returning-user loading screen's release deadline.
+//
+// The v2.0.2 freeze happened AFTER the gateway answered: the splash's own
+// exit timer was cancelled by the re-render that started it, so the screen
+// stayed up forever on a connected gateway. Two rules fix that class of bug
+// for good:
+//
+//   1. the screen leaves the MOMENT the gateway opens — no fetch, no
+//      post-connect init step, nothing is allowed to stand between "the
+//      gateway is up" and "the workspace is visible";
+//   2. if the gateway has NOT answered by this deadline, the workspace opens
+//      anyway and says what is still missing (the status/retry banner).
+//
+// So the release is whichever comes first: the gateway connecting, or this
+// deadline. Nothing else.
+const LOADING_SCREEN_RELEASE_MS = 8_000
+
+// The absolute backstop for ANY boot screen, whatever state it is in. After
+// this the app is in the workspace with a status/retry banner — never parked
+// on a splash with no way forward.
+const BOOT_SPLASH_TIMEOUT_MS = 12_000
+
+// The fade before the splash is removed.
 const OVERLAY_OUT_MS = 450
 // Preview-only: how long to "connect" for, and the pause before replaying.
 const PREVIEW_CONNECT_MS = 2600
 const PREVIEW_REPLAY_MS = 1100
 
-type Phase = 'live' | 'art-out' | 'overlay-out' | 'gone'
+type SplashPhase = 'shown' | 'leaving' | 'gone'
 /** Dev affordance: `?connecting=1` loops the exit; `?connecting=still` holds the wing for a look. */
 type Preview = 'loop' | 'still'
 
@@ -44,6 +63,7 @@ function forcedPreview(): Preview | null {
 
   try {
     const value = new URLSearchParams(window.location.search).get('connecting')
+
     if (value === '1') {return 'loop'}
     if (value === 'still') {return 'still'}
 
@@ -70,11 +90,10 @@ function isInitialConnect(
 }
 
 /**
- * Held until the app knows whether onboarding runs, so the chat never flashes before it. The due check
- * has no deadline: past its budget (`decideOnboarding`) this overlay offers Continue, which releases the
- * app for this launch. Once onboarding runs, the first-run intro's `starting` screen is this overlay and
- * stays up until its chat is open, offering a way out when the start is slow. A rerun from Settings
- * brings that screen back after boot.
+ * The first-run surfaces that hold the boot overlay: the first-run intro's
+ * `starting` screen, and the due check that decides whether onboarding runs
+ * at all. Each has its own way out when it outlasts its budget, offered as
+ * the loading screen's Continue control.
  */
 function useOnboardingHold(preview: Preview | null) {
   const setupGuide = useStore($setupGuideOnboarding)
@@ -89,7 +108,6 @@ function useOnboardingHold(preview: Preview | null) {
   const deciding = watching && !onboardingDecided
 
   return {
-    holds: introStarting || deciding,
     introStarting,
     onExit: introStarting ? introStartExit : deciding ? (setupGuide ? guideDecideExit : decideExit) : null
   }
@@ -99,8 +117,10 @@ export function GatewayConnectingOverlay() {
   const gatewayState = useStore($gatewayState)
   const boot = useStore($desktopBoot)
   const gatewaySwitching = useStore($gatewaySwitching)
+  const account = useStore($googleAccount)
+  const notices = useStore($notifications)
   const [preview] = useState(forcedPreview)
-  const { holds: onboardingHolds, introStarting, onExit } = useOnboardingHold(preview)
+  const { introStarting, onExit } = useOnboardingHold(preview)
   const reduce = prefersReducedMotion()
   const { t } = useI18n()
 
@@ -118,36 +138,150 @@ export function GatewayConnectingOverlay() {
   const cloudPrimary = useIsCloudPrimary()
   const connecting = !cloudPrimary && isInitialConnect(boot, gatewaySwitching, gatewayState, coldBootDoneRef.current)
 
-  // Latches once we've actually shown the overlay, so the brief frame where
-  // gatewayState flips to "open" (connecting -> false) before the exit phase
-  // kicks in doesn't unmount us and cause a flash.
-  const shownRef = useRef(false)
+  // A signed-out install is held at the FIRST-LAUNCH GATE (the welcome
+  // artwork + the real Google sign-in). That screen owns the window until an
+  // account exists; this overlay is the RETURNING user's loading screen.
+  const signedIn = account.signedIn
 
-  // Run onboarding again (Settings) brings the starting screen back over an app that already booted.
-  if (preview || connecting || introStarting) {
-    shownRef.current = true
-  }
+  // The release is a ONE-WAY latch: once the screen has left, a later
+  // boot-state change (or a dropped socket) must never bring it back.
+  const [released, setReleased] = useState(false)
+
+  const wanted = preview || (!released && (connecting || introStarting))
+
+  // The screen's own exit: the phase is a ref-guarded state machine so the
+  // fade-out timer is not cancelled by the re-render that starts it. (The
+  // v2.0.2 splash put that timer in a plain effect keyed on an inline
+  // callback, so every render cancelled it and the splash never left.)
+  const [phase, setPhase] = useState<SplashPhase>(wanted ? 'shown' : 'gone')
+  const phaseRef = useRef<SplashPhase>(phase)
+
+  useEffect(() => {
+    if (wanted) {
+      phaseRef.current = 'shown'
+      setPhase('shown')
+
+      return
+    }
+
+    if (phaseRef.current !== 'shown') {
+      return
+    }
+
+    if (reduce) {
+      phaseRef.current = 'gone'
+      setPhase('gone')
+
+      return
+    }
+
+    phaseRef.current = 'leaving'
+    setPhase('leaving')
+
+    const timer = window.setTimeout(() => {
+      phaseRef.current = 'gone'
+      setPhase('gone')
+    }, OVERLAY_OUT_MS)
+
+    return () => window.clearTimeout(timer)
+  }, [wanted, reduce])
+
+  // RULE 1 — the gateway answering releases the screen immediately. Nothing
+  // waits for memories, MCP tools, the chat list or any other post-connect
+  // fetch: the workspace is the user's to use while those settle.
+  useEffect(() => {
+    if (!wanted) {
+      return
+    }
+
+    if (gatewayState === 'open') {
+      setReleased(true)
+
+      return
+    }
+  }, [gatewayState, wanted])
+
+  // RULE 2 — the deadlines. The loading screen releases at its own budget;
+  // the absolute backstop covers every other boot screen. When either fires
+  // and the gateway is still not up, the workspace says so (the status/retry
+  // banner) instead of the app looking frozen.
+  //
+  // The timers are armed ONCE per screen cycle: they are NOT re-armed when
+  // the gateway state changes, because a gateway that flaps (connecting →
+  // error → connecting) must not push the deadline out forever.
+  const gatewayStateRef = useRef(gatewayState)
+
+  gatewayStateRef.current = gatewayState
+
+  useEffect(() => {
+    if (!wanted) {
+      return
+    }
+
+    const release = () => {
+      setReleased(true)
+
+      if (gatewayStateRef.current !== 'open') {
+        markBootGatewayPending()
+      }
+    }
+
+    const loadingTimer = window.setTimeout(release, LOADING_SCREEN_RELEASE_MS)
+    const backstopTimer = window.setTimeout(release, BOOT_SPLASH_TIMEOUT_MS)
+
+    return () => {
+      window.clearTimeout(loadingTimer)
+      window.clearTimeout(backstopTimer)
+    }
+  }, [wanted])
+
+  // A first run signs in FIRST (the Google gate), then sets up the provider.
+  // The sign-in unlocks the onboarding the app was waiting for.
+  useEffect(() => {
+    if (!signedIn) {
+      return
+    }
+
+    const onboarding = $desktopOnboarding.get()
+    const firstRun = onboarding.configured !== true && !onboarding.firstRunSkipped
+
+    if (!firstRun || !$onboardingDecided.get()) {
+      return
+    }
+
+    if (onboardingSurfaceOpen() || onboarding.requested || onboarding.flow.status !== 'idle') {
+      return
+    }
+
+    requestDesktopOnboarding()
+  }, [signedIn])
 
   // Boot failed — BootFailureOverlay owns the screen; don't linger behind it.
   if (boot.error && !preview) {
     return null
   }
 
-  // Never showed (e.g. gateway already up on a warm reload) — stay out.
-  if (!preview && !connecting && !shownRef.current && !introStarting) {
+  // A signed-out install belongs to the first-launch gate.
+  if (!signedIn && !preview) {
     return null
   }
 
-  // Use the new CN2 Infinity Splash for all loading/connecting/onboarding states
+  if (phase === 'gone') {
+    return null
+  }
+
+  const statusMessage = wakingMessage(notices) ?? t.boot.loadingInitializing
+
   return (
-    <CN2InfinitySplash
-      headline={bootLoadingHeadline(t)}
-      subtitle={t.boot.loadingSubtitle}
-      appVersion={'2.0.2'}
-      onComplete={() => {}}
-      reduceMotion={reduce}
+    <OpenVerseLoadingScreen
+      continueLabel={onExit ? t.boot.continueAnyway : undefined}
+      detailMessage={t.boot.loadingMemories}
       gatewayState={gatewayState}
+      leaving={phase === 'leaving'}
+      onContinue={onExit ?? undefined}
       progress={boot.progress}
+      reduceMotion={reduce}
+      statusMessage={statusMessage}
     />
   )
 }

@@ -64,9 +64,10 @@ test('a stale-owner restart client that times out but obeys SIGTERM is logged an
   expect(logs).toEqual(['gateway restart exited 7: hermes gateway restart timed out'])
 })
 
-// `hermes gateway ensure` owns a 60 s startup deadline (hermes_cli/gateway_runtime.py
-// DEFAULT_ENSURE_TIMEOUT) and always answers with a protocol verdict by then. Killing the client
-// earlier turned a slow-but-valid cold start into "produced no result … Update OPEN-VERSE".
+// `hermes gateway ensure` owns a startup deadline the Desktop asks for explicitly
+// (hermes_cli/gateway_runtime.py DEFAULT_ENSURE_TIMEOUT) and always answers with a protocol
+// verdict by then. Killing the client earlier turned a slow-but-valid cold start into
+// "produced no result … Update OPEN-VERSE".
 test('the default ensure client outlives the protocol deadline and reads a late verdict', async () => {
   vi.useFakeTimers()
 
@@ -75,11 +76,69 @@ test('the default ensure client outlives the protocol deadline and reads a late 
   })
 
   vi.doMock('node:child_process', () => ({ spawn: () => child }))
-  const { runGatewayEnsure } = await import('./local-gateway')
+  const { GATEWAY_ENSURE_PROTOCOL_DEADLINE_MS, runGatewayEnsure } = await import('./local-gateway')
   const result = runGatewayEnsure({ command: 'owned-client', args: [], env: {}, shell: false }, '.', 'profile', {})
-  await vi.advanceTimersByTimeAsync(60_000)
+  await vi.advanceTimersByTimeAsync(GATEWAY_ENSURE_PROTOCOL_DEADLINE_MS)
   child.stdout.emit('data', Buffer.from('{"state":"starting","reason_code":"deadline"}'))
   child.emit('close', 5)
   await expect(result).resolves.toEqual({ code: 5, stdout: '{"state":"starting","reason_code":"deadline"}', stderr: '' })
   expect(child.kill).not.toHaveBeenCalled()
+})
+
+// The v2.0.2 Windows boot hang: the Desktop never passed `gateway ensure --timeout`, so the
+// CLI's own default (60 s) decided the budget — and that default is HARD, while the renderer's
+// boot wait is 180 s. A Windows cold start (platform plugin install, turn-machinery warmup, MCP
+// reconcile) outlasted 60 s and came back "Gateway starting (deadline)": the boot failed and the
+// splash had no way out.
+test('the ensure call carries a cold-start budget bigger than the CLI default and inside the renderer wait', async () => {
+  const { GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS, gatewayEnsureArgs } = await import('./local-gateway')
+
+  expect(gatewayEnsureArgs()).toEqual(['gateway', 'ensure', '--json', '--timeout', '140'])
+  expect(GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS).toBeGreaterThan(60)
+})
+
+// An older CLI whose `gateway ensure` has no `--timeout` refuses the flag by name. The budget
+// is why the flag is passed at all, so one such refusal falls back to the CLI's own default
+// instead of failing the boot on a perfectly healthy (if slower) gateway.
+test('an older CLI that does not know --timeout gets the call again without it', async () => {
+  const spawned: string[][] = []
+  let call = 0
+
+  vi.doMock('node:child_process', () => ({
+    spawn: (_command: string, args: string[]) => {
+      spawned.push(args)
+
+      const attempt = call
+
+      call += 1
+
+      const child = Object.assign(new EventEmitter(), {
+        stdout: new EventEmitter(), stderr: new EventEmitter(), kill: vi.fn(() => true)
+      })
+
+      queueMicrotask(() => {
+        if (attempt === 0) {
+          child.stderr.emit('data', Buffer.from('hermes gateway ensure: error: unrecognized arguments: --timeout 140\n'))
+          child.emit('close', 2)
+        } else {
+          child.stdout.emit('data', Buffer.from('{"state":"ready"}'))
+          child.emit('close', 0)
+        }
+      })
+
+      return child
+    }
+  }))
+
+  const { runGatewayEnsureWithBudget, withoutTimeoutFlag } = await import('./local-gateway')
+
+  expect(withoutTimeoutFlag(['gateway', 'ensure', '--json', '--timeout', '140'])).toEqual(['gateway', 'ensure', '--json'])
+
+  const result = await runGatewayEnsureWithBudget({ command: 'cli', args: ['gateway', 'ensure', '--json', '--timeout', '140'], env: {}, shell: false }, '.', 'profile', {})
+
+  expect(result.code).toBe(0)
+  expect(spawned).toEqual([
+    ['gateway', 'ensure', '--json', '--timeout', '140'],
+    ['gateway', 'ensure', '--json']
+  ])
 })

@@ -1,0 +1,260 @@
+/* The returning-user loading screen.
+ *
+ * Deep matte midnight-navy (#060a14), a faint dark grid, ONE glowing
+ * crimson-and-electric-blue infinity emblem, the wordmark, one progress bar
+ * and two honest status lines. Nothing here is a placeholder: every string
+ * comes from the boot copy, and the screen never decides on its own when to
+ * leave (the boot overlay owns that).
+ */
+
+.ovl-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-connecting, 1200);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  background: #060a14;
+  color: #e8f4fd;
+  font-family: var(--dt-font-sans, system-ui, sans-serif);
+  transition: opacity 450ms ease, transform 450ms ease;
+}
+
+.ovl-screen--leaving {
+  opacity: 0;
+  transform: scale(0.99);
+}
+
+.ovl-screen--still .ovl-progress-fill,
+.ovl-screen--still .ovl-footer-dot {
+  animation: none;
+}
+
+/* The faint grid: a texture, never a texture you notice. */
+.ovl-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(120, 170, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 170, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center center;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 46%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 46%, #000 0%, transparent 78%);
+}
+
+/* The hairline across the very top that tracks the boot. */
+.ovl-topline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(120, 170, 255, 0.12);
+}
+
+.ovl-topline-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #4cc2ff, #8f7bff);
+  box-shadow: 0 0 12px rgba(76, 194, 255, 0.6);
+  transition: width 320ms ease;
+}
+
+.ovl-topbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0.75rem 1rem;
+}
+
+.ovl-brand-tag {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: clamp(9px, 0.9vw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: rgba(76, 194, 255, 0.9);
+}
+
+.ovl-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 1.5rem;
+  text-align: center;
+}
+
+/* ONE emblem. The v2.0.2 splash drew a second copy inside a cyan-violet box;
+ * that is exactly what this replaces. */
+.ovl-emblem {
+  width: clamp(7rem, 16vh, 11rem);
+  height: auto;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 14px rgba(76, 194, 255, 0.38))
+    drop-shadow(0 0 30px rgba(255, 64, 96, 0.24));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.ovl-wordmark {
+  margin: 0.35rem 0 0;
+  font-size: clamp(1.6rem, 4.6vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 0 26px rgba(120, 170, 255, 0.28);
+}
+
+.ovl-tagline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: clamp(0.56rem, 1.1vw, 0.72rem);
+  font-weight: 600;
+  letter-spacing: 0.32em;
+}
+
+.ovl-tagline-crimson {
+  color: #ff5f7e;
+}
+
+.ovl-tagline-blue {
+  color: #6fd0ff;
+}
+
+.ovl-tagline-dot {
+  color: rgba(232, 244, 253, 0.45);
+}
+
+/* The bar: electric blue into crimson, like the emblem. */
+.ovl-progress {
+  position: relative;
+  width: min(20rem, 70vw);
+  height: 3px;
+  margin-top: 1.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(120, 170, 255, 0.14);
+}
+
+.ovl-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4cc2ff 0%, #7b8cff 55%, #ff4d6d 100%);
+  box-shadow: 0 0 14px rgba(76, 194, 255, 0.55);
+  transition: width 320ms ease;
+  animation: ovl-breathe 2.4s ease-in-out infinite;
+}
+
+.ovl-status {
+  margin: 0.9rem 0 0;
+  font-size: clamp(0.68rem, 1.35vw, 0.86rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #ffffff;
+}
+
+.ovl-detail {
+  margin: 0.35rem 0 0;
+  font-size: clamp(0.54rem, 1vw, 0.66rem);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: rgba(232, 244, 253, 0.5);
+}
+
+/* The way out of a first-run surface that outlasted its budget. It exists
+ * only when there IS a way out — an ordinary boot never carries one. */
+.ovl-continue {
+  margin-top: 1.25rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid rgba(232, 244, 253, 0.22);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: rgba(232, 244, 253, 0.82);
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.ovl-continue:hover {
+  border-color: rgba(232, 244, 253, 0.45);
+  color: #e8f4fd;
+}
+
+.ovl-continue:focus-visible {
+  outline: 2px solid rgba(120, 170, 255, 0.9);
+  outline-offset: 2px;
+}
+
+.ovl-footer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid rgba(120, 170, 255, 0.08);
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: clamp(9px, 0.9vw, 11px);
+  letter-spacing: 0.14em;
+}
+
+.ovl-footer-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(232, 244, 253, 0.62);
+}
+
+.ovl-footer-right {
+  color: rgba(232, 244, 253, 0.42);
+}
+
+.ovl-footer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f0a13a;
+  box-shadow: 0 0 10px rgba(240, 161, 58, 0.8);
+  animation: ovl-breathe 1.8s ease-in-out infinite;
+}
+
+.ovl-footer-ready .ovl-footer-dot {
+  background: #35d07f;
+  box-shadow: 0 0 10px rgba(53, 208, 127, 0.8);
+}
+
+@keyframes ovl-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ovl-screen {
+    transition: none;
+  }
+
+  .ovl-progress-fill,
+  .ovl-footer-dot {
+    animation: none;
+  }
+}

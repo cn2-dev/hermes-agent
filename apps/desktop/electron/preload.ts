@@ -30,6 +30,11 @@ const localSkin = ipcRenderer.sendSync('hermes:skin:local')
 // a preference set in another window or in this machine's Webapp paints at once.
 const uiPreferencesSnapshot = ipcRenderer.sendSync('hermes:ui-preferences:snapshot')
 
+// The Google account, read before the first paint: a returning user must not
+// see the sign-in card flash before the workspace. Main owns the account file;
+// this is only a snapshot of its verdict at preload time.
+const googleAccountSnapshot = ipcRenderer.sendSync('hermes:google-account:status-sync')
+
 contextBridge.exposeInMainWorld('hermesDesktop', {
   glassSupported: translucencySupport?.glass === true,
   translucencySupported: translucencySupport?.translucency === true,
@@ -55,6 +60,25 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
       ipcRenderer.on('hermes:ui-preferences:changed', listener)
 
       return () => ipcRenderer.removeListener('hermes:ui-preferences:changed', listener)
+    }
+  },
+  // The mandatory first-launch Google sign-in. Main owns the account file, the
+  // browser round trip and the loopback listener; the renderer only asks and
+  // watches. `snapshot` is main's verdict at preload time, so a returning user
+  // never sees the sign-in card flash before the workspace.
+  googleAccount: {
+    snapshot: googleAccountSnapshot && typeof googleAccountSnapshot === 'object' ? googleAccountSnapshot : null,
+    status: () => ipcRenderer.invoke('hermes:google-account:status'),
+    signIn: () => ipcRenderer.invoke('hermes:google-account:sign-in'),
+    reopen: () => ipcRenderer.invoke('hermes:google-account:reopen'),
+    cancel: () => ipcRenderer.invoke('hermes:google-account:cancel'),
+    signOut: () => ipcRenderer.invoke('hermes:google-account:sign-out'),
+    clientIdInstruction: () => ipcRenderer.invoke('hermes:google-account:client-id-instruction'),
+    onChanged: callback => {
+      const listener = (_event, status) => callback(status)
+      ipcRenderer.on('hermes:google-account:changed', listener)
+
+      return () => ipcRenderer.removeListener('hermes:google-account:changed', listener)
     }
   },
   getConnection: (profile, opts) => ipcRenderer.invoke('hermes:connection', profile, opts).then(unwrapCloudSignInIpc),

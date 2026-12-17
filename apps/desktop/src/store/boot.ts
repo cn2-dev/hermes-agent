@@ -180,6 +180,22 @@ export function failDesktopBoot(rawMessage: string, errorKind?: null | string) {
   })
 }
 
+/**
+ * The boot splash let the app into the workspace before the gateway answered —
+ * the splash's hard deadline, or the Get Started press on a first run. The
+ * workspace shows a status/retry banner in its place, so the wait is visible
+ * and recoverable instead of silent.
+ */
+export const $bootGatewayPending = atom(false)
+
+export function markBootGatewayPending(): void {
+  $bootGatewayPending.set(true)
+}
+
+export function clearBootGatewayPending(): void {
+  $bootGatewayPending.set(false)
+}
+
 let bootRetryHandler: (() => void) | null = null
 
 export function registerBootRetry(handler: () => void): () => void {

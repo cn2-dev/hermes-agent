@@ -6,12 +6,43 @@ export const esBoot = {
     ready: 'OPEN-VERSE Desktop está listo',
     loadingDesktopHeadline: 'OPEN-VERSE',
     loadingSubtitle: 'BY CN2',
-    statusLine: 'INICIALIZANDO TU SISTEMA OPERATIVO DE IA...',
-    statusDetail: 'INICIALIZANDO TU SISTEMA OPERATIVO DE IA...',
+    statusLine: 'INICIALIZANDO CN2...',
+    statusDetail: 'INICIALIZANDO CN2...',
     statusDetailConnecting: 'CONECTANDO AL GATEWAY LOCAL • CARGANDO MEMORIAS Y HERRAMIENTAS MCP • v{version}',
     statusDetailConnected: 'GATEWAY CONECTADO • INICIALIZANDO TU SISTEMA OPERATIVO DE IA... • v{version}',
     statusDetailError: 'ERROR DE GATEWAY • REINTENTANDO CONEXIÓN • v{version}',
+    // The brand splash's gateway status line and the Get Started control.
+    gatewayStatusConnecting: 'Conectando al gateway local...',
+    gatewayStatusConnected: 'Gateway conectado.',
+    gatewayStatusUnavailable: 'Gateway no disponible — reintentando.',
+    getStarted: 'Empezar',
+    continueAnyway: 'Continuar',
+    // The workspace banner that replaces the splash when the gateway is late.
+    gatewayPendingTitle: 'Todavía conectando al gateway local',
+    gatewayPendingMessage:
+      'El espacio de trabajo está abierto mientras OPEN-VERSE termina de conectarse. Reinténtalo si no arranca.',
     desktopBootFailedWithMessage: message => `Falló el arranque del escritorio: ${message}`,
+    // La pantalla de carga del usuario que ya ha iniciado sesión.
+    loadingInitializing: 'INICIALIZANDO CN2...',
+    loadingMemories: 'CARGANDO MEMORIAS Y ESPACIO DE TRABAJO',
+    loadingGatewayReady: 'GATEWAY LISTO',
+    loadingGatewayConnecting: 'CONECTANDO GATEWAY',
+    loadingSecureInstance: 'INSTANCIA LOCAL SEGURA',
+    // El inicio de sesión de Google obligatorio en la primera instalación.
+    googleSignInTitle: 'Inicia sesión en OPEN-VERSE',
+    googleSignInBody:
+      'Usa tu cuenta de Google. El navegador abre el selector de cuentas de Google: elige cualquiera de las cuentas que ya están conectadas en este dispositivo o añade otra.',
+    googleSignInContinue: 'Continuar con Google',
+    googleSignInOpening: 'Abriendo el inicio de sesión de Google en el navegador...',
+    googleSignInWaiting: 'Esperando el inicio de sesión de Google en el navegador...',
+    googleSignInReopen: 'Volver a abrir el navegador',
+    googleSignInCancel: 'Cancelar',
+    googleSignInConfigTitle: 'El inicio de sesión de Google aún no está configurado',
+    googleSignInConfigBody:
+      'Un administrador debe definir una vez el Client ID de OAuth de escritorio para esta instalación:',
+    googleSignInFootnote:
+      'OPEN-VERSE nunca pide tu contraseña de Google. El inicio de sesión ocurre en la página de Google, dentro de tu navegador.',
+    googleSignOut: 'Cerrar sesión',
     steps: {
       connectingGateway: 'Conectando el gateway de escritorio en vivo',
       loadingSettings: 'Cargando la configuración de OPEN-VERSE',

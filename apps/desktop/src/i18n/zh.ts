@@ -180,7 +180,35 @@ export const zhOverrides = {
     ready: 'OPEN-VERSE 桌面版已就绪',
     loadingDesktopHeadline: '正在加载桌面应用…',
     loadingSubtitle: '代理就绪后即可在此打开。这可能需要一点时间。',
+    // The brand splash's gateway status line and the Get Started control.
+    gatewayStatusConnecting: '正在连接本地网关...',
+    gatewayStatusConnected: '网关已连接。',
+    gatewayStatusUnavailable: '网关不可用 — 正在重试。',
+    getStarted: '开始使用',
+    continueAnyway: '继续',
+    // The workspace banner that replaces the splash when the gateway is late.
+    gatewayPendingTitle: '仍在连接本地网关',
+    gatewayPendingMessage: 'OPEN-VERSE 完成连接前工作区仍可使用。若未能连接，请重试。',
     desktopBootFailedWithMessage: message => `桌面启动失败：${message}`,
+    // 已登录用户的加载画面。
+    loadingInitializing: '正在初始化 CN2...',
+    loadingMemories: '正在加载记忆与工作区',
+    loadingGatewayReady: '网关就绪',
+    loadingGatewayConnecting: '正在连接网关',
+    loadingSecureInstance: '安全的本地实例',
+    // 首次安装时必须的 Google 登录。
+    googleSignInTitle: '登录 OPEN-VERSE',
+    googleSignInBody:
+      '使用您的 Google 账号。浏览器会打开 Google 自己的账号选择界面 — 选择本设备上已登录的任一账号，或添加另一个。',
+    googleSignInContinue: '使用 Google 继续',
+    googleSignInOpening: '正在浏览器中打开 Google 登录...',
+    googleSignInWaiting: '正在等待浏览器中的 Google 登录...',
+    googleSignInReopen: '重新打开浏览器',
+    googleSignInCancel: '取消',
+    googleSignInConfigTitle: '尚未配置 Google 登录',
+    googleSignInConfigBody: '管理员需要为此安装设置一次 OAuth 桌面版 Client ID：',
+    googleSignInFootnote: 'OPEN-VERSE 绝不会询问您的 Google 密码。登录在浏览器中的 Google 页面上完成。',
+    googleSignOut: '退出登录',
     steps: {
       connectingGateway: '正在连接桌面网关',
       loadingSettings: '正在加载 OPEN-VERSE 设置',

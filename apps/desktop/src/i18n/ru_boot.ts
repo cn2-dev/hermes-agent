@@ -6,12 +6,43 @@ export const ruBoot = {
     ready: 'OPEN-VERSE Desktop готов',
     loadingDesktopHeadline: 'OPEN-VERSE',
     loadingSubtitle: 'BY CN2',
-    statusLine: 'ИНИЦИАЛИЗАЦИЯ ВАШЕЙ AI ОС...',
-    statusDetail: 'ИНИЦИАЛИЗАЦИЯ ВАШЕЙ AI ОС...',
+    statusLine: 'ИНИЦИАЛИЗАЦИЯ CN2...',
+    statusDetail: 'ИНИЦИАЛИЗАЦИЯ CN2...',
     statusDetailConnecting: 'ПОДКЛЮЧЕНИЕ К ЛОКАЛЬНОМУ ШЛЮЗУ • ЗАГРУЗКА ПАМЯТИ И MCP ИНСТРУМЕНТОВ • v{version}',
     statusDetailConnected: 'ШЛЮЗ ПОДКЛЮЧЕН • ИНИЦИАЛИЗАЦИЯ AI ОС... • v{version}',
     statusDetailError: 'ОШИБКА ШЛЮЗА • ПОВТОРНАЯ ПОПЫТКА ПОДКЛЮЧЕНИЯ • v{version}',
+    // The brand splash's gateway status line and the Get Started control.
+    gatewayStatusConnecting: 'Подключение к локальному шлюзу...',
+    gatewayStatusConnected: 'Шлюз подключён.',
+    gatewayStatusUnavailable: 'Шлюз недоступен — повторная попытка.',
+    getStarted: 'Начать',
+    continueAnyway: 'Продолжить',
+    // The workspace banner that replaces the splash when the gateway is late.
+    gatewayPendingTitle: 'Всё ещё подключаемся к локальному шлюзу',
+    gatewayPendingMessage:
+      'Рабочая область открыта, пока OPEN-VERSE завершает подключение. Повторите попытку, если подключение не началось.',
     desktopBootFailedWithMessage: message => `Не удалось запустить приложение: ${message}`,
+    // Экран загрузки для пользователя, который уже вошёл в систему.
+    loadingInitializing: 'ИНИЦИАЛИЗАЦИЯ CN2...',
+    loadingMemories: 'ЗАГРУЗКА ПАМЯТИ И РАБОЧЕЙ ОБЛАСТИ',
+    loadingGatewayReady: 'ШЛЮЗ ГОТОВ',
+    loadingGatewayConnecting: 'ПОДКЛЮЧЕНИЕ К ШЛЮЗУ',
+    loadingSecureInstance: 'БЕЗОПАСНЫЙ ЛОКАЛЬНЫЙ ЭКЗЕМПЛЯР',
+    // Обязательный вход через Google при первой установке.
+    googleSignInTitle: 'Войдите в OPEN-VERSE',
+    googleSignInBody:
+      'Используйте учётную запись Google. Браузер откроет собственный выбор аккаунтов Google — выберите любой аккаунт, уже выполнивший вход на этом устройстве, или добавьте другой.',
+    googleSignInContinue: 'Продолжить с Google',
+    googleSignInOpening: 'Открываем вход через Google в браузере...',
+    googleSignInWaiting: 'Ожидание входа через Google в браузере...',
+    googleSignInReopen: 'Открыть браузер снова',
+    googleSignInCancel: 'Отмена',
+    googleSignInConfigTitle: 'Вход через Google ещё не настроен',
+    googleSignInConfigBody:
+      'Администратор должен один раз задать OAuth Desktop Client ID для этой установки:',
+    googleSignInFootnote:
+      'OPEN-VERSE никогда не запрашивает пароль Google. Вход выполняется на странице Google в вашем браузере.',
+    googleSignOut: 'Выйти',
     steps: {
       connectingGateway: 'Подключение к шлюзу',
       loadingSettings: 'Загрузка настроек OPEN-VERSE',

@@ -5,12 +5,82 @@ import { profileCollectionRoute, profileRouteSuffix } from './profile-routes'
 import { mountFreeEnv } from './relaunch-target'
 import { hiddenWindowsChildOptions, windowsShellCommand } from './windows-child-options'
 
+/**
+ * The cold-start budget the Desktop asks `hermes gateway ensure` for.
+ *
+ * The CLI's own default is 60 s, and that default is HARD: `hermes_cli/gateway_runtime_progress.py`
+ * extends an adaptive deadline only for an in-process client, while an explicit `--timeout` (the
+ * form Desktop uses) never extends. The renderer's boot wait is 180 s
+ * (`BACKEND_BOOT_WAIT_TIMEOUT_MS`), so a Windows cold start that needs 60-90 s — the platform
+ * plugin install, the turn-machinery warmup and the MCP reconcile — came back as
+ * `Gateway starting (deadline)` and failed the whole boot. This budget sits inside the renderer's
+ * wait and leaves room for the ticket mint and the socket dial.
+ */
+export const GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS = 140
+
 // `hermes gateway ensure` answers with a protocol verdict (ready, or `starting: deadline`) within
-// its own startup deadline: `--timeout` defaults to 60 s (hermes_cli/gateway_runtime.py
-// DEFAULT_ENSURE_TIMEOUT). The client is killed only after that deadline plus interpreter start
+// its own startup deadline: `--timeout` (hermes_cli/gateway_runtime.py DEFAULT_ENSURE_TIMEOUT) is
+// what the Desktop asks for. The client is killed only after that deadline plus interpreter start
 // and verdict output, so a slow-but-valid cold start is never reported as "produced no result".
-const GATEWAY_ENSURE_PROTOCOL_DEADLINE_MS = 60_000
-const GATEWAY_ENSURE_CLIENT_GRACE_MS = 15_000
+export const GATEWAY_ENSURE_PROTOCOL_DEADLINE_MS = GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS * 1000
+export const GATEWAY_ENSURE_CLIENT_GRACE_MS = 15_000
+
+/** The argv a `gateway ensure` call carries the Desktop's cold-start budget in. */
+export function gatewayEnsureArgs(): string[] {
+  return ['gateway', 'ensure', '--json', '--timeout', String(GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS)]
+}
+
+/**
+ * An older CLI whose `gateway ensure` has no `--timeout` refuses the flag by name. The budget is
+ * why the flag is passed at all, so ONE such refusal falls back to the CLI's own default instead
+ * of failing the boot on a perfectly healthy (if slower) gateway.
+ */
+const UNRECOGNIZED_TIMEOUT_FLAG = /unrecognized arguments:.*--timeout/i
+
+/** The same argv without the `--timeout <seconds>` pair. */
+export function withoutTimeoutFlag(args: string[]): string[] {
+  const kept: string[] = []
+
+  for (let index = 0; index < args.length; index += 1) {
+    if (args[index] === '--timeout') {
+      index += 1
+      continue
+    }
+
+    kept.push(args[index])
+  }
+
+  return kept
+}
+
+export interface GatewayEnsureBackend {
+  command: string | null
+  args: string[]
+  env?: NodeJS.ProcessEnv
+  shell?: boolean
+  root?: string
+}
+
+/**
+ * One bounded `hermes gateway ensure` client that carries the Desktop's cold-start budget, with
+ * the one narrow compatibility fallback: an older CLI that does not know `--timeout` gets the
+ * call again without it.
+ */
+export async function runGatewayEnsureWithBudget(
+  backend: GatewayEnsureBackend,
+  cwd: string,
+  home: string,
+  parentEnv: NodeJS.ProcessEnv = process.env,
+  options: { timeoutMs?: number; label?: string; execPath?: string } = {}
+): Promise<{ code: number; stdout: string; stderr: string }> {
+  const result = await runGatewayEnsure(backend, cwd, home, parentEnv, options)
+
+  if (result.code === 2 && UNRECOGNIZED_TIMEOUT_FLAG.test(result.stderr)) {
+    return runGatewayEnsure({ ...backend, args: withoutTimeoutFlag(backend.args) }, cwd, home, parentEnv, options)
+  }
+
+  return result
+}
 
 /** Run one bounded `hermes ... gateway <verb>` client (`ensure` by default; `restart` for a stale owner). */
 export function runGatewayEnsure(

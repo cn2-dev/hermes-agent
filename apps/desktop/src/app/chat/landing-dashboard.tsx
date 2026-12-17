@@ -155,7 +155,7 @@ export function LandingDashboard({ hasTasks, onNewTask, onCapabilityClick }: Lan
       {/* Corner Telemetry */}
       <div className="cn2-telemetry cn2-telemetry--tl">
         <span className="cn2-telemetry-label">CN2 INTELLIGENCE SYSTEM</span>
-        <span className="cn2-telemetry-detail">WORKSPACE v2.0.2</span>
+        <span className="cn2-telemetry-detail">WORKSPACE v2.0.3</span>
       </div>
       <div className="cn2-telemetry cn2-telemetry--tr">
         <span className="cn2-telemetry-label">ACTIVE TASKS</span>

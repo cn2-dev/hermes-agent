@@ -18,6 +18,14 @@ import { mountFreeEnv } from './relaunch-target'
 import { hiddenWindowsChildOptions, windowsShellCommand } from './windows-child-options'
 
 export const DEFAULT_PLUGINS_PREFLIGHT_TIMEOUT_SECONDS = 120
+// The primary boot's foreground preflight budget. The install itself is a DETACHED child that
+// survives this deadline (hermes_cli/default_plugins_ensure.py: exit 3 is "hard deadline hit;
+// the detached installer child keeps going and finishes"), and the gateway installs its platform
+// defaults beside its own start. So holding the gateway spawn for the full foreground budget only
+// delays the app: the v2.0.2 Windows boot spent its whole splash here and then had only the CLI's
+// hard 60 s `gateway ensure` deadline left. This keeps the preflight, the ensure and the ticket
+// mint inside the renderer's 180 s boot wait.
+export const DEFAULT_PLUGINS_PRIMARY_PREFLIGHT_TIMEOUT_SECONDS = 30
 // Pooled local dials (`dialPoolBackend`) have no pausable boot timer and are bounded by
 // SOURCE_SWITCH_DIAL_TIMEOUT_MS (135s) / RECONNECT_ATTEMPT_TIMEOUT_MS (20s): 5s + 3s grace + 1s
 // force-kill (9s ceiling) fits cleanly inside both alongside `runGatewayEnsure` (75s), while a
@@ -36,6 +44,8 @@ const DEFAULT_PLUGINS_FORCE_KILL_MS = 1_000
 
 export interface PreflightBackend {
   kind: string
+  /** The argv the ensure call runs with (the Desktop's cold-start budget rides here). */
+  args?: string[]
   command: string | null
   env?: NodeJS.ProcessEnv
   shell?: boolean
@@ -517,13 +527,16 @@ export async function runDefaultPluginsPreflight(
   })
 }
 
+/** The backend shape the ensure call runs with: the descriptor plus its argv. */
+export type GatewayEnsureBackend = PreflightBackend & { args: string[] }
+
 export interface PreflightGatewayRunnerDeps<TResult> {
   hermesHome: string
   resolveCwd: () => string
   buildSpawnEnv: (env: NodeJS.ProcessEnv) => NodeJS.ProcessEnv
   buildParentEnv: (profile: string) => NodeJS.ProcessEnv
   runEnsure: (
-    backend: PreflightBackend,
+    backend: GatewayEnsureBackend,
     cwd: string,
     home: string,
     parentEnv: NodeJS.ProcessEnv,
@@ -579,6 +592,10 @@ export function createPreflightGatewayRunner<TResult>(deps: PreflightGatewayRunn
     options: PreflightGatewayCallOptions = {}
   ): Promise<() => Promise<TResult>> {
     const spawnBackend = { ...backend, env: deps.buildSpawnEnv(backend.env || {}) }
+    // The ensure call needs the argv the descriptor carries (the cold-start budget rides in it).
+    // A descriptor without one is not a real backend; the empty argv keeps the shape honest
+    // instead of passing `undefined` to the spawn.
+    const ensureBackend: GatewayEnsureBackend = { ...spawnBackend, args: spawnBackend.args ?? [] }
     const cwd = deps.resolveCwd()
     const parentEnv = deps.buildParentEnv(profile)
     const signal = deps.getSignal()
@@ -612,7 +629,7 @@ export function createPreflightGatewayRunner<TResult>(deps: PreflightGatewayRunn
     return () => {
       throwIfPreflightAborted(deps.getSignal())
 
-      return deps.runEnsure(spawnBackend, cwd, deps.hermesHome, parentEnv, options.ensureOptions)
+      return deps.runEnsure(ensureBackend, cwd, deps.hermesHome, parentEnv, options.ensureOptions)
     }
   }
 

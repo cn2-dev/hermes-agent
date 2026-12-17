@@ -341,11 +341,20 @@ module.exports = {
     ...windowsSigning()
   },
   nsis: {
-    // An assisted installer: the user picks the directory and can create the
-    // shortcuts. perMachine is off, so an install needs no administrator rights.
-    oneClick: false,
+    // A SILENT installer: the update that replaces an installed copy must not
+    // stop to ask questions. electron-updater drives the NSIS installer in
+    // its silent mode, and a oneClick installer is the one that takes that
+    // path without a user in front of it — so an auto-update installs over
+    // the running app and restarts it, with no dialog, no directory picker
+    // and no admin prompt.
+    //
+    // perMachine stays off and allowToChangeInstallationDirectory stays off
+    // (a oneClick installer has no directory page to change): an install
+    // needs no administrator rights and lands in the per-user location the
+    // updater already knows how to replace.
+    oneClick: true,
     perMachine: false,
-    allowToChangeInstallationDirectory: true,
+    allowToChangeInstallationDirectory: false,
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
     shortcutName: displayName,

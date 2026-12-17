@@ -5,7 +5,7 @@ import feedContract from '../update-feed.cjs'
 import { createGlobalRemoteSessionRoute, probeRemoteAuthMode } from './global-remote-session-route'
 import { createHermesCloudRuntime, lateCloudTokenRoute, registerHermesCloudIpc } from './hermes-cloud-runtime'
 import type { GatewayEndpoint } from './local-gateway'
-import { configurePythonGatewayTicketClient, createLocalGatewayDials, createStaleGatewayRestarter, ensureLocalGateway, localGatewayDial, nativeGatewayHttpHeaders, registerRemoteGatewayTickets, restartLocalGatewayBehind, runGatewayEnsure, runGatewayOwnerRestart } from './local-gateway'
+import { configurePythonGatewayTicketClient, createLocalGatewayDials, createStaleGatewayRestarter, ensureLocalGateway, gatewayEnsureArgs, localGatewayDial, nativeGatewayHttpHeaders, registerRemoteGatewayTickets, restartLocalGatewayBehind, runGatewayEnsureWithBudget, runGatewayOwnerRestart } from './local-gateway'
 import { closeGatewayTicketBridges, createGatewayTicketResolver } from './local-gateway-python'
 import { createPluginWsUrlHandler } from './plugin-ws-url'
 const localGatewayDials = createLocalGatewayDials()
@@ -217,7 +217,7 @@ import { liveWindowState, overlayWindowState } from './connection-window-state'
 import { describeCrashReason, installCrashForensics } from './crash-forensics'
 import { resolveDesktopUserData } from './data-paths'
 import { extractDeepLink, handleLaunchDeepLink, registerDeepLinkProtocol as registerDeepLinkProtocolWith } from './deep-link-protocol'
-import { createPreflightGatewayRunner, DEFAULT_PLUGINS_BOOT_MESSAGE, DEFAULT_PLUGINS_BOOT_PHASE, DEFAULT_PLUGINS_POOL_PREFLIGHT_TIMEOUT_SECONDS } from './default-plugins-preflight'
+import { createPreflightGatewayRunner, DEFAULT_PLUGINS_BOOT_MESSAGE, DEFAULT_PLUGINS_BOOT_PHASE, DEFAULT_PLUGINS_POOL_PREFLIGHT_TIMEOUT_SECONDS, DEFAULT_PLUGINS_PRIMARY_PREFLIGHT_TIMEOUT_SECONDS } from './default-plugins-preflight'
 import { loadOrCreateInstallationId, sshOwnershipId } from './desktop-installation'
 import { formatDesktopLogLine, formatLogStamp } from './desktop-log-line'
 import {
@@ -284,6 +284,16 @@ import { registerLocalGatewayService } from './gateway-service'
 import { stopGatewayBeforeUpdate } from './gateway-stop-before-update'
 import { resolveGatewayVersion } from './gateway-version'
 import { probeGatewayWebSocket } from './gateway-ws-probe'
+import {
+  clearStoredGoogleAccount,
+  googleClientIdInstruction,
+  readStoredGoogleAccount,
+  resolveGoogleClientId,
+  resolveGoogleClientSecret,
+  writeStoredGoogleAccount
+} from './google-account'
+import { registerGoogleAccountIpc } from './google-account-ipc'
+import { createGoogleSignIn } from './google-sign-in'
 import { windowsGitCandidates, windowsGitEnv } from './git-binary-candidates'
 import { registerGitIpc } from './git-ipc'
 import {
@@ -10751,7 +10761,7 @@ function assertPoolEntryStillOwned(poolKey: string, entry: any) {
   assertDescriptorStillOwned(backendPool, poolKey, entry)
 }
 
-const preflightGateway = createPreflightGatewayRunner({ buildParentEnv: profile => profileBackendParentEnv({ hermesHome: HERMES_HOME, profile }), buildSpawnEnv: desktopBackendSpawnEnv, getSignal: () => localBackendLifecycle.signal, hermesHome: HERMES_HOME, log: rememberLog, resolveCwd: resolveHermesCwd, runEnsure: runGatewayEnsure })
+const preflightGateway = createPreflightGatewayRunner({ buildParentEnv: profile => profileBackendParentEnv({ hermesHome: HERMES_HOME, profile }), buildSpawnEnv: desktopBackendSpawnEnv, getSignal: () => localBackendLifecycle.signal, hermesHome: HERMES_HOME, log: rememberLog, resolveCwd: resolveHermesCwd, runEnsure: runGatewayEnsureWithBudget })
 
 // Resolve the connection descriptor for a named profile that is not the
 // primary: attach to (or start) its canonical local gateway via
@@ -11191,7 +11201,11 @@ async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
       rememberLog(`[env] login-shell PATH resolution unavailable (${loginShellPath.reason}); keeping inherited PATH`)
     }
 
-    const backendArgs = ['gateway', 'ensure', '--json']
+    // The cold-start budget travels with the call: the CLI's own default is 60 s and that
+    // default is HARD, which a Windows cold start (platform plugin install, turn-machinery
+    // warmup, MCP reconcile) can outlast — the boot then failed with "Gateway starting
+    // (deadline)". This budget fits inside the renderer's 180 s boot wait.
+    const backendArgs = gatewayEnsureArgs()
 
     // Pin the desktop's chosen profile via the global --profile flag. This is
     // deterministic (it wins over the sticky ~/.hermes/active_profile file) and
@@ -11263,7 +11277,8 @@ async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
     const connection = await ensureLocalGateway(
       await preflightGateway.prepare(setup.backend, primaryProfile, {
         onBefore: () => advanceBootProgress(DEFAULT_PLUGINS_BOOT_PHASE, DEFAULT_PLUGINS_BOOT_MESSAGE, 45),
-        onAfter: async () => { localBackendLifecycle.assertCanStart(); backendConnectionState.assertCurrentAttempt(connectionAttempt); await advanceBootProgress('backend.starting', 'Starting OPEN-VERSE gateway...', 55) }
+        onAfter: async () => { localBackendLifecycle.assertCanStart(); backendConnectionState.assertCurrentAttempt(connectionAttempt); await advanceBootProgress('backend.starting', 'Starting OPEN-VERSE gateway...', 55) },
+        timeoutSeconds: DEFAULT_PLUGINS_PRIMARY_PREFLIGHT_TIMEOUT_SECONDS
       }),
       undefined,
       restartStaleLocalGateway
@@ -16257,6 +16272,49 @@ registerLocalSkinIpc(ipcMain, HERMES_HOME, id => windowConnectionRoutes.get(id)?
 registerMachineUiPreferences(HERMES_HOME, snapshot => {
   adoptShellPreference(snapshot.values)
   windowChrome.applyPreferences(snapshot.values)
+})
+
+// The mandatory first-launch Google sign-in (google-account.ts,
+// google-sign-in.ts, google-account-ipc.ts).
+//
+// Main owns the account file, the browser round trip and the loopback
+// listener; the renderer only asks and watches. The account is stored in
+// `<hermes home>/account.json` and holds the PROFILE only — never a token.
+let broadcastGoogleAccount: () => void = () => undefined
+
+const googleSignIn = createGoogleSignIn({
+  openExternal: url => shell.openExternal(url),
+  clientId: () => resolveGoogleClientId({ hermesHome: HERMES_HOME }),
+  // OPTIONAL. Sent alongside the PKCE verifier only when this install
+  // configured one; with PKCE alone the client is a public client and the
+  // exchange works without it.
+  clientSecret: () => resolveGoogleClientSecret({ hermesHome: HERMES_HOME }),
+  storeAccount: account => {
+    writeStoredGoogleAccount(HERMES_HOME, account)
+    rememberLog(`[google] signed in as ${account.email}`)
+  },
+  clearAccount: () => {
+    clearStoredGoogleAccount(HERMES_HOME)
+    rememberLog('[google] signed out')
+  },
+  readAccount: () => readStoredGoogleAccount(HERMES_HOME),
+  rememberLog,
+  onChanged: () => broadcastGoogleAccount()
+})
+
+const googleAccountIpc = registerGoogleAccountIpc(ipcMain, {
+  signIn: googleSignIn,
+  windows: () => BrowserWindow.getAllWindows(),
+  clientIdInstruction: googleClientIdInstruction
+})
+
+broadcastGoogleAccount = googleAccountIpc.broadcast
+
+// The preload reads the account's verdict SYNCHRONOUSLY, before the first
+// paint: a returning user must never see the sign-in card flash before the
+// workspace. No reply means "not signed in", which the gate holds on.
+ipcMain.on('hermes:google-account:status-sync', event => {
+  event.returnValue = googleSignIn.status()
 })
 // Another writer (the Webapp) changed the shared list: same teardown as a local save/remove.
 gatewayConnectionsStore.watch({

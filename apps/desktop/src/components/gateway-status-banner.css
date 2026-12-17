@@ -1,0 +1,69 @@
+/* The workspace's stand-in for the boot splash: a quiet strip at the top of
+ * the window saying the gateway is still coming, with the retry next to it.
+ * It sits under the splash's own layer, so the two never fight for the screen. */
+
+.gateway-status-banner {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: calc(var(--z-connecting, 1200) - 1);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+  max-width: min(46rem, 92vw);
+  margin: 0.75rem auto 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  border-radius: 0.75rem;
+  background: rgba(6, 10, 20, 0.94);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  color: #e8f4fd;
+  font-family: var(--dt-font-sans, system-ui, sans-serif);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  backdrop-filter: blur(8px);
+}
+
+.gateway-status-banner-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4cc2ff;
+  box-shadow: 0 0 10px rgba(76, 194, 255, 0.8);
+  animation: gateway-status-banner-pulse 1.6s ease-in-out infinite;
+}
+
+.gateway-status-banner-text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.gateway-status-banner-text strong {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.gateway-status-banner-text span {
+  color: rgba(232, 244, 253, 0.72);
+}
+
+@keyframes gateway-status-banner-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gateway-status-banner-dot {
+    animation: none;
+  }
+}

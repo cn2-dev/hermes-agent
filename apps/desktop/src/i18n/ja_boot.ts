@@ -6,12 +6,43 @@ export const jaBoot = {
     ready: 'OPEN-VERSE Desktop の準備ができました',
     loadingDesktopHeadline: 'OPEN-VERSE',
     loadingSubtitle: 'BY CN2',
-    statusLine: 'あなたのAI OSを初期化中...',
-    statusDetail: 'あなたのAI OSを初期化中...',
+    statusLine: 'CN2を初期化中...',
+    statusDetail: 'CN2を初期化中...',
     statusDetailConnecting: 'ローカルゲートウェイに接続中 • メモリとMCPツールを読み込み中 • v{version}',
     statusDetailConnected: 'ゲートウェイ接続完了 • AI OSを初期化中... • v{version}',
     statusDetailError: 'ゲートウェイエラー • 再接続を試行中 • v{version}',
+    // The brand splash's gateway status line and the Get Started control.
+    gatewayStatusConnecting: 'ローカルゲートウェイに接続中...',
+    gatewayStatusConnected: 'ゲートウェイ接続完了。',
+    gatewayStatusUnavailable: 'ゲートウェイを利用できません — 再試行中。',
+    getStarted: 'はじめる',
+    continueAnyway: '続行',
+    // The workspace banner that replaces the splash when the gateway is late.
+    gatewayPendingTitle: 'ローカルゲートウェイに接続中です',
+    gatewayPendingMessage:
+      'OPEN-VERSE が接続を完了する間もワークスペースは開いています。始まらない場合は再試行してください。',
     desktopBootFailedWithMessage: message => `デスクトップの起動に失敗しました: ${message}`,
+    // サインイン済みユーザー向けの読み込み画面。
+    loadingInitializing: 'CN2 を初期化しています...',
+    loadingMemories: 'メモリとワークスペースを読み込み中',
+    loadingGatewayReady: 'ゲートウェイ準備完了',
+    loadingGatewayConnecting: 'ゲートウェイに接続中',
+    loadingSecureInstance: 'セキュアなローカルインスタンス',
+    // 初回インストール時の必須 Google サインイン。
+    googleSignInTitle: 'OPEN-VERSE にサインイン',
+    googleSignInBody:
+      'Google アカウントを使用します。ブラウザーが Google のアカウント選択画面を開きます。この端末でサインイン済みのアカウントを選ぶか、別のアカウントを追加してください。',
+    googleSignInContinue: 'Google で続行',
+    googleSignInOpening: 'ブラウザーで Google サインインを開いています...',
+    googleSignInWaiting: 'ブラウザーでの Google サインインを待っています...',
+    googleSignInReopen: 'ブラウザーをもう一度開く',
+    googleSignInCancel: 'キャンセル',
+    googleSignInConfigTitle: 'Google サインインはまだ設定されていません',
+    googleSignInConfigBody:
+      'このインストール用に OAuth デスクトップクライアント ID を一度設定する必要があります:',
+    googleSignInFootnote:
+      'OPEN-VERSE が Google のパスワードを尋ねることは決してありません。サインインはブラウザーの Google のページで行われます。',
+    googleSignOut: 'サインアウト',
     steps: {
       connectingGateway: 'ライブデスクトップゲートウェイに接続中',
       loadingSettings: 'OPEN-VERSE の設定を読み込み中',

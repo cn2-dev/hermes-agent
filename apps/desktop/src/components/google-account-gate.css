@@ -1,0 +1,62 @@
+/* The first-launch gate: the welcome artwork beside the Google sign-in card.
+ *
+ * Deep matte midnight-navy (#060a14), the shipped brand artwork on one side
+ * and the one required action on the other. On a narrow window the card
+ * stacks under the artwork; on a wide one they sit side by side.
+ */
+
+.ovg-gate {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-connecting, 1200) + 10);
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 3vh 4vw;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 42%, rgba(76, 194, 255, 0.07), transparent 70%),
+    #060a14;
+  color: #e8f4fd;
+  font-family: var(--dt-font-sans, system-ui, sans-serif);
+}
+
+.ovg-gate-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  width: min(64rem, 100%);
+}
+
+/* The artwork frame keeps the source aspect ratio exactly, so the button
+ * overlaid on the artwork's baked Get Started lands on its own pixels at any
+ * window size (openverse-brand-splash.css owns the frame). */
+.ovg-gate-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  justify-self: stretch;
+}
+
+.ovg-gate-eyebrow {
+  margin: 0;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: clamp(9px, 0.9vw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(76, 194, 255, 0.85);
+}
+
+@media (max-width: 860px) {
+  .ovg-gate-inner {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.5rem;
+  }
+
+  .ovg-gate-panel {
+    justify-self: center;
+    width: min(27rem, 92vw);
+  }
+}

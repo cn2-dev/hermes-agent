@@ -18,6 +18,9 @@ import { StartupOverlay } from '@/components/boot-failure-overlay'
 import { ExternalOpenFailedDialog } from '@/components/external-open-failed-dialog'
 import { FindBar } from '@/components/find-bar'
 import { GatewayConnectingOverlay } from '@/components/gateway-connecting-overlay'
+import { GatewayStatusBanner } from '@/components/gateway-status-banner'
+import { GoogleAccountGate } from '@/components/google-account-gate'
+import { GoogleAccountNavButton } from '@/components/google-account-row'
 import { NotificationStack } from '@/components/notifications'
 import { $newSessionTabAction, registerPaneCloser } from '@/components/pane-shell/tree/store'
 import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
@@ -279,6 +282,10 @@ function useStatusbarSurfaces(
               <NotificationBell />
               <NewVersionNotice />
               <PortalFreeTierSignIn />
+              {/* The redesign rail has no room for the identity row, so the
+                  avatar carries it: click for the name, the email and the
+                  way out. */}
+              <GoogleAccountNavButton />
               <PortalStatusBarSource
                 actions={actions}
                 agentsOpen={agentsOpen}
@@ -1364,6 +1371,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
 
         {/* The full real overlay set (mirrors DesktopController's `overlays`). */}
         <RemoteDisplayBanner />
+        <GatewayStatusBanner />
         <MainWindowOverlays
           enabled={gatewayState === 'open'}
           onCompleted={() => {
@@ -1391,6 +1399,10 @@ export function ContribWiring({ children }: { children: ReactNode }) {
         />
         <UpdatesOverlay />
         <GatewayConnectingOverlay />
+        {/* The first-launch gate: the welcome artwork + the real Google
+            sign-in. It holds the window until an account exists, so the
+            TASKS workspace is unreachable for a signed-out install. */}
+        <GoogleAccountGate />
         <StartupOverlay />
         <UpdateHoldOverlay />
         <CommandPalette />

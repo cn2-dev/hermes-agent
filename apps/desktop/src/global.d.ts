@@ -885,6 +885,26 @@ declare global {
         // returns the most-installed themes.
         searchMarketplace: (query: string) => Promise<DesktopMarketplaceSearchItem[]>
       }
+      // The mandatory first-launch Google sign-in (electron/google-account.ts).
+      // Main owns the account file, the browser flow and the loopback listener;
+      // the renderer only asks and watches. Absent on an older shell, where the
+      // gate stays closed and says so.
+      googleAccount?: {
+        /** Main's answer at preload time: the account as it was BEFORE the
+         *  first paint, so a returning user never sees the sign-in card flash. */
+        snapshot: DesktopGoogleAccountStatus | null
+        status: () => Promise<DesktopGoogleAccountStatus>
+        /** Starts the browser round trip; resolves as soon as the browser has
+         *  been opened. The identity arrives through `onChanged`. */
+        signIn: () => Promise<{ started: boolean; error?: string; cancelled?: boolean }>
+        /** Opens the browser again at the pending authorize URL. */
+        reopen: () => Promise<{ opened: boolean; error?: string }>
+        cancel: () => Promise<{ cancelled: boolean }>
+        signOut: () => Promise<DesktopGoogleAccountStatus>
+        /** The exact configuration line an operator has to set. */
+        clientIdInstruction: () => Promise<string>
+        onChanged: (callback: (status: DesktopGoogleAccountStatus) => void) => () => void
+      }
       // Find-in-page: delegates to Electron's webContents.findInPage on the
       // IPC sender's window so Cmd+F from a secondary session window
       // searches that window (not the primary). `onFoundInPage` returns the
@@ -907,7 +927,6 @@ export interface HermesPluginFolderGrant {
   path: string
   grantedAt: string
 }
-
 export type HermesPluginFilesResult<T extends object = Record<string, unknown>> =
   | ({ ok: true } & T)
   | { ok: false; error: string; message: string }
@@ -1025,6 +1044,31 @@ export type RuntimeSource =
   | { type: 'bootstrap' } // nothing usable yet; the first-launch installer runs
 
 export type DesktopUninstallMode = 'full' | 'gui' | 'lite'
+
+/** The Google identity this install is signed in as (electron/google-account.ts). */
+export interface DesktopGoogleAccount {
+  /** Google's stable account id. */
+  sub: string
+  email: string
+  name: string
+  /** The avatar URL Google serves for this account. */
+  picture: string
+}
+
+/** What the main process knows about the signed-in person. */
+export interface DesktopGoogleAccountStatus {
+  /** Whether this install has a signed-in person. */
+  signedIn: boolean
+  account: DesktopGoogleAccount | null
+  /** Whether an OAuth Desktop Client ID is configured at all. */
+  clientIdConfigured: boolean
+  /** Whether a browser round trip is in flight. */
+  pending: boolean
+  /** The authorize URL of the pending flow ("browser didn't open?" fallback). */
+  authorizeUrl: string | null
+  /** The last failure of the pending (or last) flow, if any. */
+  lastError: string | null
+}
 
 export interface DesktopUninstallSummary {
   /** Local package ownership, resolved by Electron before offering removal. */

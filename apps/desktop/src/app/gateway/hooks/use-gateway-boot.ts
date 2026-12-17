@@ -867,7 +867,11 @@ export function useGatewayBoot({
         setPrimaryGateway(gateway, key)
 
         if (!userPicked) {
-          void ensureGatewayForProfile(key)
+          // Fire-and-forget, but never unhandled: a rejected profile
+          // activation must not surface as an unhandled rejection.
+          void ensureGatewayForProfile(key).catch(error => {
+            console.warn(`[gateway] profile activation for "${key}" failed`, error)
+          })
         }
 
         if (webapp && !userPicked) {
@@ -1805,34 +1809,52 @@ export function useGatewayBoot({
           progress: 97
         })
 
-        await Promise.all([
-          // The pre-connect seed already applied the configured default; this
-          // post-connect pass covers the remote backend default. Non-fatal: a
-          // failed sync must not abort boot (the remembered cwd remains).
-          seedDefaultCwd().catch(err => console.warn('Failed to sync default workspace cwd post-connect', err)),
-          callbacksRef.current.refreshHermesConfig(),
-          // Session-list population is never boot-fatal. The gateway WS is
-          // already open by this point — a failed sidebar fetch (transient
-          // blip, or an endpoint the fallback couldn't cover) must leave the
-          // app usable with an empty sidebar (the reconnect/turn refreshes
-          // retry it), not brick boot behind the "OPEN-VERSE couldn't start"
-          // overlay. Matches the reconnect + softSwitch call sites.
-          callbacksRef.current
-            .refreshSessions()
-            .catch(() => {
-              setSessionsLoading(false)
-            })
-            .finally(() => {
-              if (!cancelled) {
-                markDesktopBootSessionsLoaded()
-              }
-            })
-        ])
+        // The post-connect pass is best-effort by definition: the socket is
+        // open, the workspace is usable, and every fetch below is recoverable
+        // (the reconnect and the turn refresh retry them). A rejection must
+        // never abort the boot or leave `isInitializing` stuck.
+        //
+        // This is the v2.0.2 freeze's second half: `refreshHermesConfig()`
+        // used to reject INTO the Promise.all, which aborted the whole boot
+        // and parked the app behind a splash that could never leave — even
+        // though the gateway was up and the workspace was perfectly usable.
+        try {
+          await Promise.all([
+            // The pre-connect seed already applied the configured default; this
+            // post-connect pass covers the remote backend default. Non-fatal: a
+            // failed sync must not abort boot (the remembered cwd remains).
+            seedDefaultCwd().catch(err => console.warn('Failed to sync default workspace cwd post-connect', err)),
+            callbacksRef.current.refreshHermesConfig().catch(err => {
+              console.warn('Failed to refresh the Hermes config post-connect', err)
+            }),
+            // Session-list population is never boot-fatal. The gateway WS is
+            // already open by this point — a failed sidebar fetch (transient
+            // blip, or an endpoint the fallback couldn't cover) must leave the
+            // app usable with an empty sidebar (the reconnect/turn refreshes
+            // retry it), not brick boot behind the "OPEN-VERSE couldn't start"
+            // overlay. Matches the reconnect + softSwitch call sites.
+            callbacksRef.current
+              .refreshSessions()
+              .catch(() => {
+                setSessionsLoading(false)
+              })
+              .finally(() => {
+                if (!cancelled) {
+                  markDesktopBootSessionsLoaded()
+                }
+              })
+          ])
+        } catch (err) {
+          console.warn('Post-connect initialization failed; the workspace stays usable', err)
+        }
 
         if (cancelled) {
           return
         }
 
+        // The boot overlay's own dismissal. It is NOT what releases the splash:
+        // the splash leaves the moment the gateway connects (the overlay owns
+        // that rule), so nothing here can hold the app on a splash.
         primaryReauth.finishBootOverlay()
         bootRetryAttempt = 0
         bootAttemptStartedAt = null

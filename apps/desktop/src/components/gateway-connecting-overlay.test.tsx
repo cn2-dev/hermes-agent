@@ -2,8 +2,9 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { en } from '@/i18n/en'
-import { $desktopBoot } from '@/store/boot'
+import { $bootGatewayPending, $desktopBoot, clearBootGatewayPending } from '@/store/boot'
 import { $gatewaySwitching } from '@/store/gateway-switch'
+import { $googleAccount, EMPTY_GOOGLE_ACCOUNT_STATUS } from '@/store/google-account'
 import { $desktopOnboarding } from '@/store/onboarding'
 import { $introView } from '@/store/onboarding-intro'
 import { markOnboardingDecided } from '@/store/onboarding-presence'
@@ -26,11 +27,20 @@ import { GatewayConnectingOverlay } from './gateway-connecting-overlay'
 // boot.error null. The fix keeps the initial-boot overlay out of post-boot
 // reconnects, leaving chat/settings usable while the reconnect loop runs.
 
+/** A signed-in install: the returning user's path. */
+const signedIn = {
+  ...EMPTY_GOOGLE_ACCOUNT_STATUS,
+  signedIn: true,
+  account: { sub: '1', email: 'person@example.com', name: 'Person', picture: '' }
+}
+
 function resetStores() {
   delete window.document.documentElement.dataset.hermesDesktopHost
   $shellChoice.set(false)
   setGatewayState('idle')
   $gatewaySwitching.set(false)
+  clearBootGatewayPending()
+  $googleAccount.set(signedIn)
   $desktopBoot.set({
     error: null,
     fakeMode: false,
@@ -61,14 +71,9 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const DESKTOP_HEADLINE = 'OPEN-VERSE'
-const WEBAPP_HEADLINE = 'Loading the web app...'
-const SUBTITLE = 'BY CN2'
-
-// The loading screen's display line marks it as up; match it by its own text so the recovery
-// overlay's copy never reads as a false positive.
-const loadingShown = () =>
-  screen.queryByText(DESKTOP_HEADLINE) !== null || screen.queryByText(WEBAPP_HEADLINE) !== null
+// The returning-user loading screen's own presence marks it as up; match it by
+// its test id so the recovery overlay's copy never reads as a false positive.
+const loadingShown = () => screen.queryByTestId('openverse-loading-screen') !== null
 
 const isRecoveryShown = () =>
   Boolean(
@@ -298,7 +303,7 @@ describe('first-run starting screen', () => {
   })
 })
 
-describe('loading copy by host', () => {
+describe('the returning-user loading screen', () => {
   const showLoadingScreen = async () => {
     $desktopBoot.set({ ...$desktopBoot.get(), phase: 'renderer.boot', progress: 4, running: true, visible: true })
     setGatewayState('connecting')
@@ -308,22 +313,102 @@ describe('loading copy by host', () => {
     })
   }
 
-  it('names the Desktop app on native Desktop', async () => {
+  it('shows the wordmark, the tagline and the honest status line', async () => {
     await showLoadingScreen()
 
-    expect(screen.getByText(DESKTOP_HEADLINE)).toBeTruthy()
-    expect(screen.getByText(SUBTITLE)).toBeTruthy()
-    expect(screen.queryByText(WEBAPP_HEADLINE)).toBeNull()
+    expect(screen.getByText('OPEN-VERSE')).toBeTruthy()
+    expect(screen.getByText('THINK')).toBeTruthy()
+    expect(screen.getByText('SEARCH')).toBeTruthy()
+    expect(screen.getByText('EXECUTE')).toBeTruthy()
+    expect(screen.getByText('INITIALIZING CN2...')).toBeTruthy()
+    expect(screen.getByText('LOADING MEMORIES & WORKSPACE')).toBeTruthy()
   })
 
-  it('names the Webapp in a browser tab', async () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
-
+  it('draws ONE infinity emblem — no duplicate, no boxed rendering', async () => {
     await showLoadingScreen()
 
-    expect(screen.getByText(WEBAPP_HEADLINE)).toBeTruthy()
-    expect(screen.getByText(SUBTITLE)).toBeTruthy()
-    expect(screen.queryByText(DESKTOP_HEADLINE)).toBeNull()
+    const screen_ = screen.getByTestId('openverse-loading-screen')
+    const images = screen_.querySelectorAll('img')
+
+    expect(images.length).toBe(1)
+    expect(images[0].getAttribute('src')).toContain('openverse-infinity-icon.png')
+    expect(screen_.querySelector('svg')).toBeNull()
+    expect(screen_.querySelector('canvas')).toBeNull()
+  })
+
+  it('says GATEWAY CONNECTING until the gateway answers', async () => {
+    await showLoadingScreen()
+
+    expect(screen.getByText('GATEWAY CONNECTING')).toBeTruthy()
+    expect(screen.queryByText('GATEWAY READY')).toBeNull()
+  })
+})
+
+// The v2.0.2 report: the boot splash froze on "INITIALIZING CN2..." and
+// never let the user in. The splash now carries a hard deadline: whatever the
+// gateway is doing, the workspace opens and says what is still missing.
+describe('the boot splash never locks the app', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('gives up after 12 seconds and leaves the gateway wait to the workspace', async () => {
+    vi.useFakeTimers()
+    $desktopBoot.set({ ...$desktopBoot.get(), phase: 'renderer.boot', progress: 4, running: true, visible: true })
+    setGatewayState('connecting')
+
+    await act(async () => {
+      render(<GatewayConnectingOverlay />)
+    })
+    expect(loadingShown()).toBe(true)
+
+    await act(async () => {
+      vi.advanceTimersByTime(12_000)
+    })
+
+    // The splash fades out and the workspace is there.
+    await act(async () => {
+      vi.advanceTimersByTime(1_000)
+    })
+
+    expect(loadingShown()).toBe(false)
+    expect($bootGatewayPending.get()).toBe(true)
+  })
+
+  it('lets a returning launch through to the workspace as soon as the gateway answers', async () => {
+    vi.useFakeTimers()
+    markOnboardingDecided()
+    $desktopBoot.set({ ...$desktopBoot.get(), phase: 'renderer.boot', progress: 4, running: true, visible: true })
+    setGatewayState('connecting')
+
+    await act(async () => {
+      render(<GatewayConnectingOverlay />)
+    })
+    expect(loadingShown()).toBe(true)
+
+    await act(async () => {
+      setGatewayState('open')
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(1_000)
+    })
+
+    expect(loadingShown()).toBe(false)
+  })
+
+  it('holds a signed-out install out of the workspace entirely', async () => {
+    vi.useFakeTimers()
+    $googleAccount.set(EMPTY_GOOGLE_ACCOUNT_STATUS)
+    $desktopBoot.set({ ...$desktopBoot.get(), phase: 'renderer.boot', progress: 4, running: true, visible: true })
+    setGatewayState('open')
+
+    await act(async () => {
+      render(<GatewayConnectingOverlay />)
+    })
+
+    // The first-launch gate owns a signed-out install; the loading screen
+    // must not stand in for it.
+    expect(loadingShown()).toBe(false)
   })
 })
 

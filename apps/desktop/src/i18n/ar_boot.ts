@@ -8,12 +8,42 @@ export const arBoot = {
     ready: 'OPEN-VERSE Desktop جاهز',
     loadingDesktopHeadline: 'OPEN-VERSE',
     loadingSubtitle: 'BY CN2',
-    statusLine: 'جاري تهيئة نظام التشغيل الذكي الخاص بك...',
-    statusDetail: 'جاري تهيئة نظام التشغيل الذكي الخاص بك...',
+    statusLine: 'جاري تهيئة CN2...',
+    statusDetail: 'جاري تهيئة CN2...',
     statusDetailConnecting: 'جاري الاتصال بالبوابة المحلية • تحميل الذكريات وأدوات MCP • v{version}',
     statusDetailConnected: 'البوابة متصلة • جاري تهيئة نظام التشغيل الذكي... • v{version}',
     statusDetailError: 'خطأ في البوابة • جاري إعادة محاولة الاتصال • v{version}',
+    // The brand splash's gateway status line and the Get Started control.
+    gatewayStatusConnecting: 'جارٍ الاتصال بالبوابة المحلية...',
+    gatewayStatusConnected: 'البوابة متصلة.',
+    gatewayStatusUnavailable: 'البوابة غير متاحة — جاري إعادة المحاولة.',
+    getStarted: 'ابدأ',
+    continueAnyway: 'متابعة',
+    // The workspace banner that replaces the splash when the gateway is late.
+    gatewayPendingTitle: 'ما زال الاتصال بالبوابة المحلية جاريًا',
+    gatewayPendingMessage: 'مساحة العمل مفتوحة بينما يكمل OPEN-VERSE الاتصال. أعد المحاولة إن لم يبدأ.',
     desktopBootFailedWithMessage: message => `فشل تشغيل سطح المكتب: ${message}`,
+    // شاشة التحميل للمستخدم الذي سجّل الدخول بالفعل.
+    loadingInitializing: 'جارٍ تهيئة CN2...',
+    loadingMemories: 'جارٍ تحميل الذاكرة ومساحة العمل',
+    loadingGatewayReady: 'البوابة جاهزة',
+    loadingGatewayConnecting: 'جارٍ الاتصال بالبوابة',
+    loadingSecureInstance: 'نسخة محلية آمنة',
+    // تسجيل الدخول الإلزامي عبر Google عند أول تثبيت.
+    googleSignInTitle: 'سجّل الدخول إلى OPEN-VERSE',
+    googleSignInBody:
+      'استخدم حساب Google الخاص بك. يفتح متصفحك قائمة اختيار حسابات Google — اختر أي حساب مسجّل الدخول على هذا الجهاز، أو أضف حسابًا آخر.',
+    googleSignInContinue: 'المتابعة باستخدام Google',
+    googleSignInOpening: 'جارٍ فتح تسجيل الدخول عبر Google في المتصفح...',
+    googleSignInWaiting: 'في انتظار تسجيل الدخول عبر Google في المتصفح...',
+    googleSignInReopen: 'إعادة فتح المتصفح',
+    googleSignInCancel: 'إلغاء',
+    googleSignInConfigTitle: 'لم يتم إعداد تسجيل الدخول عبر Google بعد',
+    googleSignInConfigBody:
+      'يجب على المسؤول ضبط معرّف عميل OAuth لسطح المكتب مرة واحدة لهذا التثبيت:',
+    googleSignInFootnote:
+      'لا يطلب OPEN-VERSE كلمة مرور Google أبدًا. يتم تسجيل الدخول في صفحة Google نفسها داخل متصفحك.',
+    googleSignOut: 'تسجيل الخروج',
     steps: {
       connectingGateway: 'جار الاتصال ببوابة سطح المكتب',
       loadingSettings: 'جار تحميل إعدادات OPEN-VERSE',

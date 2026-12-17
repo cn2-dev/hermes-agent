@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { type ReactElement, useEffect, useState } from 'react'
 
+import { GoogleAccountRow } from '@/components/google-account-row'
 import { Button } from '@/components/ui/button'
 import {
   UpdateStatusCard,
@@ -107,6 +108,9 @@ function AppUpdatesSettings({ includeUninstall }: AppUpdatesSettingsProps): Reac
     <SettingsContent>
       <VersionHero version={version} />
       <div className="mx-auto mt-4 w-full max-w-2xl">
+        {/* The signed-in person, with a way out. Main owns the account; this
+            row is only its mirror. */}
+        <GoogleAccountRow className="mb-4" />
         {!cloudOwned.client && (
           <>
             <SectionHeading icon={RefreshCw} title={t.settings.about.updates} />
@@ -150,6 +154,9 @@ function RedesignAbout({ clientOwned, includeUninstall, remote, showBackend, ver
       <SettingsPageDescription>{pages.intro.about}</SettingsPageDescription>
       <SettingsOverview>
         <VersionBundleNotice version={version} />
+        {/* The signed-in person, with a way out. Main owns the account; this
+            row is only its mirror. */}
+        <GoogleAccountRow className="mb-2" />
         <SettingsGroup id={settingElementId(SETTING_IDS.about.updates)} title={pages.version}>
           <SettingsCard>
             <AppVersionRow clientOwned={clientOwned} separateGateway={showBackend} version={version} />
