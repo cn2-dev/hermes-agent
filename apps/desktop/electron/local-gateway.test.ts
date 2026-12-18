@@ -128,8 +128,8 @@ test.skipIf(process.platform === 'win32').each([0o700, 0o750, 0o701])('native HT
     const descriptor = { gatewayEndpoint: endpoint, baseUrl: endpoint.api_origin }
     const a = await nativeGatewayHttpHeaders(descriptor, endpoint.api_origin + '/api/config')
     const b = await nativeGatewayHttpHeaders(descriptor, endpoint.api_origin + '/api/config')
-    expect(a).toEqual({ 'X-OPEN-VERSE-Gateway-Ticket': 'grant-1' })
-    expect(b).toEqual({ 'X-OPEN-VERSE-Gateway-Ticket': 'grant-2' })
+    expect(a).toEqual({ 'x-hermes-gateway-ticket': 'grant-1' })
+    expect(b).toEqual({ 'x-hermes-gateway-ticket': 'grant-2' })
     expect(requests.map(r => r.params)).toEqual([1, 2].map(() => ({ profile_id: home, instance_id: 'owner', purpose: 'native-http' })))
     await expect(nativeGatewayHttpHeaders(descriptor, 'http://127.0.0.1:4567/api/config')).rejects.toThrow('origin')
     expect(requests).toHaveLength(2)

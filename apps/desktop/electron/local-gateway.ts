@@ -6,6 +6,26 @@ import { mountFreeEnv } from './relaunch-target'
 import { hiddenWindowsChildOptions, windowsShellCommand } from './windows-child-options'
 
 /**
+ * The header a private native grant travels in.
+ *
+ * This is a WIRE NAME owned by the runtime, not a brand surface: the bundled
+ * runtime reads it in `hermes_cli/dashboard_auth/native_http.py` (`HEADER`).
+ * The v2.0.0 rebrand renamed it here to `X-OPEN-VERSE-Gateway-Ticket` while
+ * the runtime kept reading the original spelling, so every native REST call
+ * came back `401 Unauthorized`: the gateway answered, the Desktop could not
+ * use it, and the workspace sat on "Still connecting to the local gateway"
+ * forever. A brand rename must never rename a protocol.
+ */
+export const NATIVE_GATEWAY_TICKET_HEADER = 'x-hermes-gateway-ticket'
+
+/**
+ * The branded spelling the 2026 v2.0.0 rebrand introduced. The runtime never
+ * read it, but a renderer could still present one: strip it like the canonical
+ * name so no credential the renderer owns can ride a dial.
+ */
+const NATIVE_GATEWAY_TICKET_HEADER_ALIAS = 'x-open-verse-gateway-ticket'
+
+/**
  * The cold-start budget the Desktop asks `hermes gateway ensure` for.
  *
  * The CLI's own default is 60 s, and that default is HARD: `hermes_cli/gateway_runtime_progress.py`
@@ -469,10 +489,10 @@ export function createLocalGatewayDials() {
       const headers = { ...details.requestHeaders }
 
       for (const key of Object.keys(headers)) {
-        if (['origin', 'x-hermes-gateway-ticket'].includes(key.toLowerCase())) {delete headers[key]}
+        if (['origin', NATIVE_GATEWAY_TICKET_HEADER, NATIVE_GATEWAY_TICKET_HEADER_ALIAS].includes(key.toLowerCase())) {delete headers[key]}
       }
 
-      return grant.header ? { ...headers, 'X-OPEN-VERSE-Gateway-Ticket': grant.ticket } : headers
+      return grant.header ? { ...headers, [NATIVE_GATEWAY_TICKET_HEADER]: grant.ticket } : headers
     }
   }
 }
@@ -686,7 +706,7 @@ export async function remoteGatewayHttpHeaders(descriptor: RemoteGatewayDescript
 
   const purpose = nativeGrantPurpose(url, method)
 
-  return { 'X-OPEN-VERSE-Gateway-Ticket': await remoteTicketsOf(descriptor).mint(purpose, remoteTicketProfile(nativeGrantRoute(url, body, method), method)) }
+  return { [NATIVE_GATEWAY_TICKET_HEADER]: await remoteTicketsOf(descriptor).mint(purpose, remoteTicketProfile(nativeGrantRoute(url, body, method), method)) }
 }
 
 export async function nativeGatewayHttpHeaders(descriptor: { gatewayEndpoint: GatewayEndpoint; baseUrl: string }, url: string, launchHome = descriptor.gatewayEndpoint.profile_id, method = 'GET', body?: unknown) {
@@ -702,7 +722,7 @@ export async function nativeGatewayHttpHeaders(descriptor: { gatewayEndpoint: Ga
 
   const purpose = nativeGrantPurpose(url, method)
 
-  return { 'X-OPEN-VERSE-Gateway-Ticket': await mintLocalGatewayTicket(await routedTicketEndpoint(descriptor.gatewayEndpoint, nativeGrantRoute(url, body, method), launchHome, method), purpose) }
+  return { [NATIVE_GATEWAY_TICKET_HEADER]: await mintLocalGatewayTicket(await routedTicketEndpoint(descriptor.gatewayEndpoint, nativeGrantRoute(url, body, method), launchHome, method), purpose) }
 }
 
 // The installed runtime's own ticket client: every Windows mint (SID-validated pipe), and a POSIX

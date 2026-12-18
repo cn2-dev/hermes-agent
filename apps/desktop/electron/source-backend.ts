@@ -3,7 +3,7 @@ import path from 'node:path'
 
 import { buildDesktopBackendEnv } from './backend-env'
 import { execProbe, isTimeoutError, PROBE_TIMEOUT_MS } from './backend-probes'
-import { type InstallationLauncherIdentity, resolveInstallationLauncherIdentity } from './updater-process'
+import { type InstallationLauncherIdentity, resolveInstallationLauncherIdentityAsync } from './updater-process'
 
 export interface SourceBackend {
   kind: 'command' | 'python'
@@ -51,7 +51,7 @@ export async function resolveSourceInstallationBackend(
   }
 
   const isWindows: boolean = options.isWindows ?? process.platform === 'win32'
-  const identity: InstallationLauncherIdentity = resolveInstallationLauncherIdentity(root, isWindows, options.hermesHome)
+  const identity: InstallationLauncherIdentity = await resolveInstallationLauncherIdentityAsync(root, isWindows, options.hermesHome)
   const launcher: string | null = identity.launcher
 
   if (!launcher) {

@@ -1,14 +1,14 @@
+import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 import { useLandingDashboardCopy } from '@/i18n/landing-dashboard'
 import { APP_VERSION } from '@/lib/app-version'
-import { cn } from '@/lib/utils'
+import { $gatewayState } from '@/store/session'
 import { Button } from '@/components/ui/button'
 
 import {
-  Particle,
   drawGrid,
   drawParticles,
-  drawInfinity,
+  useCanvasBitmap,
 } from '@/app/onboarding/welcome-screen-canvas'
 
 import './landing-dashboard.css'
@@ -30,6 +30,35 @@ interface CapabilityCard {
   gradient: string
 }
 
+/**
+ * The HUD's link state, read from the gateway's own connection state.
+ *
+ * These two readouts used to be hardcoded ("● ONLINE", "● CONNECTED"), so the
+ * landing screen claimed a live local gateway while the workspace banner said
+ * "Still connecting to the local gateway" — two truths, one of them fiction.
+ */
+function gatewayLinkStatus(state: string): { system: string; systemClass: string; link: string; linkClass: string } {
+  if (state === 'open') {
+    return {
+      system: '● ONLINE',
+      systemClass: 'cn2-status-online',
+      link: '● CONNECTED',
+      linkClass: 'cn2-status-connected'
+    }
+  }
+
+  if (state === 'connecting') {
+    return {
+      system: '● STARTING',
+      systemClass: 'cn2-status-connecting',
+      link: '● CONNECTING',
+      linkClass: 'cn2-status-connecting'
+    }
+  }
+
+  return { system: '● DEGRADED', systemClass: 'cn2-status-offline', link: '● OFFLINE', linkClass: 'cn2-status-offline' }
+}
+
 /** Live-animated CN2 Infinity dashboard for empty workspace state.
  *  Features:
  *  - Animated infinity emblem with cyan→violet flow
@@ -40,9 +69,12 @@ interface CapabilityCard {
  */
 export function LandingDashboard({ hasTasks, onNewTask, onCapabilityClick }: LandingDashboardProps) {
   const t = useLandingDashboardCopy()
+  const gatewayState = useStore($gatewayState)
+  const linkStatus = gatewayLinkStatus(gatewayState)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const animationRef = useRef<number>(0)
   const lastTimeRef = useRef(0)
+  const bitmapRef = useCanvasBitmap(canvasRef)
   const [particles, setParticles] = useState<Array<{
     x: number; y: number; size: number; speed: number; opacity: number; hue: number
   }>>([])
@@ -60,7 +92,7 @@ export function LandingDashboard({ hasTasks, onNewTask, onCapabilityClick }: Lan
     setParticles(newParticles)
   }, [])
 
-  // Animation loop for particles and infinity
+  // Animation loop for the ambient backdrop (grid + particles).
   useEffect(() => {
     const animate = (timestamp: number) => {
       const dt = (timestamp - lastTimeRef.current) / 1000
@@ -72,7 +104,18 @@ export function LandingDashboard({ hasTasks, onNewTask, onCapabilityClick }: Lan
       const ctx = canvas.getContext('2d')
       if (!ctx) return
 
-      const { width, height } = canvas
+      // The canvas draws the AMBIENT backdrop only: the emblem is the hero's
+      // own SVG. A second, canvas-drawn infinity landed in the middle of the
+      // stage — right behind the headline and the action buttons — and read as
+      // a glowing smear over them.
+      const { width, height, scale } = bitmapRef.current
+
+      if (width === 0 || height === 0) {
+        animationRef.current = requestAnimationFrame(animate)
+        return
+      }
+
+      ctx.setTransform(scale, 0, 0, scale, 0, 0)
 
       // Clear with slight trail
       ctx.fillStyle = 'rgba(5, 10, 20, 0.15)'
@@ -83,9 +126,6 @@ export function LandingDashboard({ hasTasks, onNewTask, onCapabilityClick }: Lan
 
       // Draw floating particles
       drawParticles(ctx, width, height, particles, setParticles, canvasRef)
-
-      // Draw animated infinity symbol
-      drawInfinity(ctx, width, height, Date.now(), canvasRef)
 
       animationRef.current = requestAnimationFrame(animate)
     }
@@ -98,7 +138,7 @@ export function LandingDashboard({ hasTasks, onNewTask, onCapabilityClick }: Lan
         cancelAnimationFrame(animationRef.current)
       }
     }
-  }, [particles])
+  }, [particles, bitmapRef])
 
   const capabilities: CapabilityCard[] = [
     {
@@ -133,13 +173,8 @@ export function LandingDashboard({ hasTasks, onNewTask, onCapabilityClick }: Lan
 
   return (
     <div className="cn2-landing-dashboard" data-testid="cn2-landing-dashboard">
-      {/* Live Animation Canvas */}
-      <canvas
-        ref={canvasRef}
-        className="cn2-dashboard-canvas"
-        aria-hidden="true"
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 0 }}
-      />
+      {/* Live Animation Canvas — the ambient backdrop, strictly behind the content. */}
+      <canvas ref={canvasRef} className="cn2-dashboard-canvas" aria-hidden="true" />
 
       {/* HUD Frame */}
       <div className="cn2-dashboard-hud-frame" aria-hidden="true">
@@ -164,11 +199,11 @@ export function LandingDashboard({ hasTasks, onNewTask, onCapabilityClick }: Lan
       </div>
       <div className="cn2-telemetry cn2-telemetry--bl">
         <span className="cn2-telemetry-label">SYSTEM STATUS</span>
-        <span className="cn2-telemetry-value cn2-status-online">● ONLINE</span>
+        <span className={`cn2-telemetry-value ${linkStatus.systemClass}`}>{linkStatus.system}</span>
       </div>
       <div className="cn2-telemetry cn2-telemetry--br">
         <span className="cn2-telemetry-label">NEURAL LINK</span>
-        <span className="cn2-telemetry-value cn2-status-connected">● CONNECTED</span>
+        <span className={`cn2-telemetry-value ${linkStatus.linkClass}`}>{linkStatus.link}</span>
       </div>
 
       <div className="cn2-dashboard-content">

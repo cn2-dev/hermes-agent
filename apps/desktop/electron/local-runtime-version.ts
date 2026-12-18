@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
 
-import { appVersionInfo } from './app-version'
+import { bundledRuntimeVersion } from './app-version'
 import { buildDesktopBackendEnv } from './backend-env'
 import { PROBE_TIMEOUT_MS } from './backend-probes'
 import type { InstallStamp } from './install-stamp'
@@ -140,7 +140,7 @@ export async function resolveDesktopClientVersion(
   packageVersion: string
 ): Promise<string> {
   if (stamp?.payload && stamp.payload !== 'bootstrap') {
-    return appVersionInfo(stamp, '', packageVersion).appVersion
+    return bundledRuntimeVersion(stamp, packageVersion)
   }
 
   return resolveLocalRuntimeVersion(root, hermesHome)

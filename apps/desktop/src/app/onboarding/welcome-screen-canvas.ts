@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import { type RefObject, useEffect, useRef } from 'react'
 
 export interface Particle {
   x: number
@@ -7,6 +7,79 @@ export interface Particle {
   speed: number
   opacity: number
   hue: number
+}
+
+/** The canvas's CSS box and the device-pixel scale its bitmap is drawn at. */
+export interface CanvasBitmap {
+  /** CSS pixels — the coordinate space the drawing helpers work in. */
+  width: number
+  height: number
+  /** Device pixels per CSS pixel. */
+  scale: number
+}
+
+/**
+ * Size a canvas's bitmap to its CSS box.
+ *
+ * A canvas that was never sized keeps the 300x150 default bitmap, which the
+ * stylesheet then STRETCHES over the whole surface: the art lands in the
+ * top-left corner of the bitmap and is blown up to a blurry smear across the
+ * screen. The bitmap is sized to the box here (device-pixel aware, so the art
+ * is crisp on a HiDPI display) and the drawing happens in CSS pixels.
+ */
+export function sizeCanvasBitmap(canvas: HTMLCanvasElement): CanvasBitmap {
+  const rect = canvas.getBoundingClientRect()
+  const scale = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2)
+  const width = Math.max(1, Math.round(rect.width))
+  const height = Math.max(1, Math.round(rect.height))
+  const bitmapWidth = Math.round(width * scale)
+  const bitmapHeight = Math.round(height * scale)
+
+  if (canvas.width !== bitmapWidth) {
+    canvas.width = bitmapWidth
+  }
+
+  if (canvas.height !== bitmapHeight) {
+    canvas.height = bitmapHeight
+  }
+
+  return { width, height, scale }
+}
+
+/**
+ * Keep a canvas's bitmap matched to its box and publish the measured size.
+ *
+ * The measurement lives in a ref: the animation loop reads it every frame and
+ * must not re-render the tree to do so.
+ */
+export function useCanvasBitmap(canvasRef: RefObject<HTMLCanvasElement | null>): RefObject<CanvasBitmap> {
+  const bitmapRef = useRef<CanvasBitmap>({ width: 0, height: 0, scale: 1 })
+
+  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- a measured DOM box, not an atom mirror: the canvas bitmap is sized from the element, not from reactive state
+  useEffect((): (() => void) | undefined => {
+    const canvas = canvasRef.current
+
+    if (!canvas) {
+      return undefined
+    }
+
+    const sync = (): void => {
+      bitmapRef.current = sizeCanvasBitmap(canvas)
+    }
+
+    sync()
+
+    const observer = new ResizeObserver(sync)
+    observer.observe(canvas)
+    window.addEventListener('resize', sync)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', sync)
+    }
+  }, [canvasRef])
+
+  return bitmapRef
 }
 
 export const drawGrid = (ctx: CanvasRenderingContext2D, width: number, height: number, time: number): void => {
@@ -50,13 +123,14 @@ export const drawParticles = (
   })
 }
 
-export const drawInfinity = (
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  time: number,
-  canvasRef: RefObject<HTMLCanvasElement | null>
-): void => {
+/**
+ * The animated infinity emblem, drawn in the canvas's CSS-pixel space.
+ *
+ * The canvas bitmap is device-pixel sized, so the crossing glow is measured
+ * from the SAME box the loops are drawn in — otherwise it is sized against
+ * the bitmap and blooms dpr times too wide.
+ */
+export const drawInfinity = (ctx: CanvasRenderingContext2D, width: number, height: number, time: number): void => {
   const centerX = width / 2
   const centerY = height / 2
 
@@ -66,16 +140,13 @@ export const drawInfinity = (
   drawInfinityLoop(ctx, centerX + 30, centerY, 25, time, Math.PI * 2, 270, false)
 
   // Central crossing glow
-  const crossGradient = ctx.createRadialGradient(
-    canvasRef.current!.width / 2, canvasRef.current!.height / 2, 0,
-    canvasRef.current!.width / 2, canvasRef.current!.height / 2, 40
-  )
+  const crossGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 40)
   crossGradient.addColorStop(0, 'rgba(0, 229, 255, 0.15)')
   crossGradient.addColorStop(0.5, 'rgba(168, 85, 247, 0.08)')
   crossGradient.addColorStop(1, 'rgba(0, 229, 255, 0)')
   ctx.fillStyle = crossGradient
   ctx.beginPath()
-  ctx.arc(canvasRef.current!.width / 2, canvasRef.current!.height / 2, 40, 0, Math.PI * 2)
+  ctx.arc(centerX, centerY, 40, 0, Math.PI * 2)
   ctx.fill()
 }
 

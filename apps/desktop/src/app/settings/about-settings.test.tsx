@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { DesktopUpdatePrestagePreference, DesktopUpdateStatus, DesktopVersionInfo, HermesConnection } from '@/global'
 import { en } from '@/i18n/en'
+import { APP_VERSION } from '@/lib/app-version'
 import { $confirmRequest, settleConfirm } from '@/store/confirm'
 import { notifyError } from '@/store/notifications'
 import type * as SessionStore from '@/store/session'
@@ -133,6 +134,17 @@ describe('AboutSettings', (): void => {
 
     expect(refreshDesktopVersion).toHaveBeenCalledTimes(3)
     expect(checkBackendUpdates).toHaveBeenCalledTimes(2)
+  })
+
+  // The version IPC can fail (main still starting, a scope that moved, a
+  // gateway that never answered). The About panel must still name the build
+  // the user is running instead of saying "Version unavailable".
+  it('names the running build even when the version IPC has not answered', (): void => {
+    $desktopVersion.set(null)
+    render(<AboutSettings />)
+
+    expect(screen.getByText(en.updates.version(APP_VERSION))).toBeTruthy()
+    expect(screen.queryByText(en.updates.versionUnavailable)).toBeNull()
   })
 
   it('hides the OPEN-VERSE Cloud backend update card and never checks it', (): void => {

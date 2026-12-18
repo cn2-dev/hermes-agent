@@ -12,8 +12,14 @@
   overflow: hidden;
 }
 
-/* Live Animation Canvas */
+/* Live Animation Canvas — the ambient backdrop: fixed to the screen, behind
+   every layer of content, and never a target for the pointer. */
 .cn2-welcome-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
   pointer-events: none;
 }
 

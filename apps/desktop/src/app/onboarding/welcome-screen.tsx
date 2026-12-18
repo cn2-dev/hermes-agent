@@ -10,6 +10,7 @@ import {
   drawGrid,
   drawParticles,
   drawInfinity,
+  useCanvasBitmap,
 } from './welcome-screen-canvas'
 
 import './welcome-screen.css'
@@ -44,6 +45,7 @@ export function WelcomeScreen({ onLaunch, appVersion, reopened }: WelcomeScreenP
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const animationRef = useRef<number>(0)
   const lastTimeRef = useRef(0)
+  const bitmapRef = useCanvasBitmap(canvasRef)
   const [particles, setParticles] = useState<Array<{
     x: number; y: number; size: number; speed: number; opacity: number; hue: number
   }>>([])
@@ -204,9 +206,17 @@ export function WelcomeScreen({ onLaunch, appVersion, reopened }: WelcomeScreenP
       const ctx = canvas.getContext('2d')
       if (!ctx) return
 
-      const { width, height } = canvas
-      const centerX = width / 2
-      const centerY = height / 2
+      // The canvas draws in CSS pixels; the bitmap behind it is device-pixel
+      // sized (see sizeCanvasBitmap), so the art is crisp instead of a
+      // 300x150 default bitmap stretched across the screen.
+      const { width, height, scale } = bitmapRef.current
+
+      if (width === 0 || height === 0) {
+        animationRef.current = requestAnimationFrame(animate)
+        return
+      }
+
+      ctx.setTransform(scale, 0, 0, scale, 0, 0)
 
       // Clear with slight trail
       ctx.fillStyle = 'rgba(5, 10, 20, 0.15)'
@@ -219,7 +229,7 @@ export function WelcomeScreen({ onLaunch, appVersion, reopened }: WelcomeScreenP
       drawParticles(ctx, width, height, particles, setParticles, canvasRef)
 
       // Draw animated infinity symbol
-      drawInfinity(ctx, width, height, Date.now(), canvasRef)
+      drawInfinity(ctx, width, height, Date.now())
 
       animationRef.current = requestAnimationFrame(animate)
     }
@@ -232,17 +242,12 @@ export function WelcomeScreen({ onLaunch, appVersion, reopened }: WelcomeScreenP
         cancelAnimationFrame(animationRef.current)
       }
     }
-  }, [particles])
+  }, [particles, bitmapRef])
 
   return (
     <div className="cn2-welcome-screen" data-testid="cn2-welcome-screen">
-      {/* Live Animation Canvas */}
-      <canvas
-        ref={canvasRef}
-        className="cn2-welcome-canvas"
-        aria-hidden="true"
-        style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', zIndex: 0 }}
-      />
+      {/* Live Animation Canvas — the ambient backdrop, strictly behind the content. */}
+      <canvas ref={canvasRef} className="cn2-welcome-canvas" aria-hidden="true" />
 
       {/* HUD Frame */}
       <div className="cn2-welcome-hud-frame" aria-hidden="true">

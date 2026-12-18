@@ -56,6 +56,7 @@ import {
   appVersionInfo,
   type AppVersionInfo,
   assertSourceUpdateChannel,
+  clientAppVersion,
   nativeAboutVersion,
   packagedReleaseChannel
 } from './app-version'
@@ -3444,7 +3445,7 @@ async function createPackagedUpdateStrategy(): Promise<UpdaterStrategy | null> {
       return electronUpdaterMod.createElectronUpdaterStrategy(
         {
           channel: resolveUpdaterChannelFromStamp(), light: isLightVariant(),
-          feedBaseUrl: resolveDesktopFeedBaseUrl(), appVersion: app.getVersion(),
+          feedBaseUrl: resolveDesktopFeedBaseUrl(), appVersion: clientAppVersion(app),
           log: rememberLog, emitProgress: emitUpdateProgress,
           beforeInstall: teardownBundledBackend, onInstallFailure: restoreBundledBackend
         } satisfies ElectronUpdaterClientDeps,
@@ -16459,7 +16460,7 @@ async function detectRendererSkew() {
 function showAboutPanelFresh(): void {
   const scope = windowConnectionRoutes.versionScopeFor(BrowserWindow.getFocusedWindow() ?? mainWindow)
   void Promise.all([detectRendererSkew(), resolveHermesVersion(scope)]).then(([skew, version]) => {
-    const info: AppVersionInfo = appVersionInfo(INSTALL_STAMP, version, app.getVersion())
+    const info: AppVersionInfo = appVersionInfo(INSTALL_STAMP, version, clientAppVersion(app))
     // The product name already identifies canary and commit builds. Never pass
     // through empty/placeholder: the panel would render the bundle's 0.0.0 (#124581).
     const display: string = nativeAboutVersion(info)
@@ -16473,14 +16474,23 @@ function showAboutPanelFresh(): void {
 }
 
 ipcMain.handle('hermes:version', async (_event, scope?: { connectionId?: string; profile?: string }) => {
+  // The app's OWN version: app.getVersion(), with the bundle's package.json
+  // as the fallback. The gateway's version is reported beside it, never as it.
+  const packageVersion = clientAppVersion(app)
+  // Every leg fails SOFT: About & Updates must name the app's version even
+  // when the gateway is unreachable, the local runtime cannot be probed, or
+  // the skew check cannot run. One failed leg must never blank the whole
+  // answer — that is how the panel ended up saying "Version unavailable".
   const [skew, version, clientVersion] = await Promise.all([
-    detectRendererSkew(),
-    resolveHermesVersion(scope),
-    resolveDesktopClientVersion(INSTALL_STAMP, resolveUpdateRoot(), HERMES_HOME, app.getVersion())
+    detectRendererSkew().catch(() => ({ outOfSync: false, desktopCommitsBehind: null })),
+    resolveHermesVersion(scope).catch(() => ''),
+    resolveDesktopClientVersion(INSTALL_STAMP, resolveUpdateRoot(), HERMES_HOME, packageVersion).catch(
+      () => packageVersion
+    )
   ])
 
   return {
-    ...appVersionInfo(INSTALL_STAMP, version, app.getVersion()),
+    ...appVersionInfo(INSTALL_STAMP, version, packageVersion),
     // Both sides, labelled: the backend the active connection runs, and this machine's install.
     backendVersion: version,
     clientVersion,

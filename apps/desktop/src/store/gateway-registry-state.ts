@@ -1,3 +1,4 @@
+import type { ConnectionState } from '@hermes/shared'
 import { atom } from 'nanostores'
 
 import type { GatewayDialTarget } from '@/api/client'
@@ -40,6 +41,16 @@ export interface GatewayRegistryState {
   turnLeaseReleaseTimers: Map<string, ReturnType<typeof setTimeout>>
   $gateway: ReturnType<typeof atom<HermesGateway | null>>
   $activeProfile: ReturnType<typeof atom<string>>
+  /**
+   * The window PRIMARY socket's own state.
+   *
+   * `$gatewayState` (src/store/session) mirrors the ACTIVE route only: a
+   * foregrounded secondary replaces it, so it can read 'closed' while the local
+   * gateway is wide open. Surfaces that ask "is the local gateway answering?"
+   * (the boot banner) need the primary's own state, which is published on
+   * every transition.
+   */
+  $primaryGatewayState: ReturnType<typeof atom<ConnectionState>>
 }
 
 const STATE_KEY = Symbol.for('hermes.desktop.gatewayRegistryState')
@@ -68,7 +79,11 @@ function createRegistryState(): GatewayRegistryState {
     // the split-brain where an eviction re-pointed activeKey at the primary
     // while the profile atom kept naming the evicted bot routed every
     // "loki" session.resume to the default backend (#89206 wake failures).
-    $activeProfile: atom<string>(initialGatewayProfile())
+    $activeProfile: atom<string>(initialGatewayProfile()),
+    // The primary socket's own state, published on every transition (see the
+    // interface): the authoritative "the local gateway answered" for surfaces
+    // that must not read the active route's mirror.
+    $primaryGatewayState: atom<ConnectionState>('idle')
   }
 }
 
@@ -90,6 +105,8 @@ export function gatewayState(): GatewayRegistryState {
     store[STATE_KEY].reauthFailures ??= new Map()
     store[STATE_KEY].dialFailures ??= new Map()
     store[STATE_KEY].turnLeases ??= new Map()
+    // Existing dev-HMR containers predate the primary socket's own state.
+    store[STATE_KEY].$primaryGatewayState ??= atom<ConnectionState>('idle')
     store[STATE_KEY].turnLeaseReleaseTimers ??= new Map()
 
     return store[STATE_KEY]

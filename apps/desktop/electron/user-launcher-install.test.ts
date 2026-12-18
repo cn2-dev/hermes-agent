@@ -163,3 +163,62 @@ test.skipIf(process.platform === 'win32')(
   },
   15_000
 )
+
+// A launcher's `--version` also runs the runtime's passive update check, which
+// waits on a network `git ls-remote`: on a slow remote that is a minute-plus
+// answer. Probing it synchronously froze Electron's main thread for the whole
+// probe (the renderer froze with it) and then read the launcher as "did not
+// answer in time". The boot rung asks asynchronously now, so a slow launcher
+// costs a slow boot, never a stalled UI.
+test('a slow published launcher does not freeze the boot', async (): Promise<void> => {
+  const base: string = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'user-launcher-')))
+
+  try {
+    const home: string = path.join(base, 'home')
+    const hermesHome: string = path.join(home, '.hermes')
+    const root: string = path.join(home, 'src', 'hermes-agent')
+    const runs: string = path.join(base, 'runs')
+    sourceTree(root)
+
+    const bin: string = path.join(hermesHome, 'bin')
+    fs.mkdirSync(bin, { recursive: true })
+
+    const launcher: string = path.join(bin, process.platform === 'win32' ? 'hermes.cmd' : 'hermes')
+    const body: string =
+      process.platform === 'win32'
+        ? `@echo off\r\nif exist "${runs}" (echo Install directory: ${root}) else (ping -n 3 127.0.0.1 > nul & type nul > "${runs}" & echo Install directory: ${root})\r\n`
+        : `#!/bin/sh\nif [ -e '${runs}' ]; then printf '%s\\n' 'Install directory: ${root}'; else sleep 2; touch '${runs}'; printf '%s\\n' 'Install directory: ${root}'; fi\n`
+
+    fs.writeFileSync(launcher, body, { mode: 0o755 })
+    vi.stubEnv('HOME', home)
+    vi.stubEnv('USERPROFILE', home)
+    vi.stubEnv('LOCALAPPDATA', path.join(home, 'AppData', 'Local'))
+
+    let ticks: number = 0
+    const timer: ReturnType<typeof setInterval> = setInterval(() => {
+      ticks += 1
+    }, 25)
+
+    try {
+      const backend = await resolvePublishedLauncherInstall(
+        createInstalledRuntimeGate({}, () => {}),
+        ['serve'],
+        {
+          activeRoot: path.join(hermesHome, 'hermes-agent'),
+          hermesHome,
+          isWindows: process.platform === 'win32',
+          log: () => {}
+        }
+      )
+
+      assert.equal(backend?.root, root)
+    } finally {
+      clearInterval(timer)
+    }
+
+    // The probe took seconds; the event loop kept turning throughout it.
+    assert.ok(ticks >= 3, `the event loop kept running while the launcher was probed (ticks=${ticks})`)
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true })
+  }
+}, 30_000)

@@ -1,7 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { $bootGatewayPending, clearBootGatewayPending, markBootGatewayPending } from '@/store/boot'
+import { clearBootGatewayPending, markBootGatewayPending } from '@/store/boot'
+import { $primaryGatewayState, reportPrimaryGatewayState } from '@/store/gateway'
 import { setGatewayState } from '@/store/session'
 
 import { GatewayStatusBanner } from './gateway-status-banner'
@@ -9,11 +10,13 @@ import { GatewayStatusBanner } from './gateway-status-banner'
 beforeEach(() => {
   clearBootGatewayPending()
   setGatewayState('connecting')
+  $primaryGatewayState.set('idle')
 })
 
 afterEach(() => {
   cleanup()
   clearBootGatewayPending()
+  $primaryGatewayState.set('idle')
 })
 
 describe('GatewayStatusBanner', () => {
@@ -44,5 +47,28 @@ describe('GatewayStatusBanner', () => {
     rerender(<GatewayStatusBanner />)
 
     expect(screen.queryByTestId('gateway-status-banner')).toBeNull()
+  })
+
+  it('goes away when the local gateway answered, whatever the active route says', () => {
+    // The active route is a foregrounded secondary: its mirror reads
+    // 'connecting' while the LOCAL gateway (the primary) is open. The banner
+    // is about the local gateway, so it must not outlive it.
+    markBootGatewayPending()
+
+    const { rerender } = render(<GatewayStatusBanner />)
+
+    expect(screen.queryByTestId('gateway-status-banner')).toBeTruthy()
+
+    setGatewayState('connecting')
+    $primaryGatewayState.set('open')
+    rerender(<GatewayStatusBanner />)
+
+    expect(screen.queryByTestId('gateway-status-banner')).toBeNull()
+  })
+
+  it('publishes the primary socket state on every transition', () => {
+    reportPrimaryGatewayState('closed')
+
+    expect($primaryGatewayState.get()).toBe('closed')
   })
 })

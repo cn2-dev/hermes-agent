@@ -112,6 +112,15 @@ export const $gateway = g.$gateway
 // instead of writing their own copy.
 export const $activeGatewayRoute = g.$activeProfile
 
+/**
+ * The window PRIMARY socket's own state, published on every transition.
+ *
+ * `$gatewayState` mirrors the ACTIVE route: a foregrounded secondary replaces
+ * it, so it can read 'closed' while the local gateway is wide open. A surface
+ * that asks about the LOCAL gateway (the boot banner) reads this instead.
+ */
+export const $primaryGatewayState = g.$primaryGatewayState
+
 /** Bare profile name the active gateway serves (never a composite scope). */
 export function activeGatewayProfileKey(): string {
   return g.$activeProfile.get()
@@ -192,6 +201,10 @@ export function setPrimaryGateway(gateway: HermesGateway | null, profile = 'defa
 
   if (g.primaryGateway !== gateway) {
     $primaryGatewayRoute.set({ connectionId: null, mode: null })
+    // The new primary has not reported a state yet: the old socket's "open"
+    // must not outlive it (a stale "open" is exactly how a stale banner hides
+    // a gateway that is gone).
+    g.$primaryGatewayState.set(isOpen(gateway) ? 'open' : 'idle')
   }
 
   // Route identity is exact-scope, never bare-name (#93892 follow-up): when
@@ -459,6 +472,10 @@ function reportGatewayState(profile: string, state: ConnectionState): void {
 }
 
 export function reportPrimaryGatewayState(state: ConnectionState): void {
+  // The primary's OWN state, published on every transition: the authoritative
+  // "the local gateway answered" for surfaces that must not read the active
+  // route's mirror (a foregrounded secondary replaces that one).
+  g.$primaryGatewayState.set(state)
   reportGatewayState(g.primaryProfile, state)
 }
 

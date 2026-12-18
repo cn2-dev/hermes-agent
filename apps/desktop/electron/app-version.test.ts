@@ -1,6 +1,10 @@
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
-import { appVersionInfo, assertSourceUpdateChannel, nativeAboutVersion } from './app-version'
+import { appVersionInfo, assertSourceUpdateChannel, clientAppVersion, nativeAboutVersion } from './app-version'
 import type { InstallStamp } from './install-stamp'
 
 describe('artifact version identity', (): void => {
@@ -9,7 +13,7 @@ describe('artifact version identity', (): void => {
     ['canary.20260911T010101Z-v1.2.4', 'canary'],
     [null, null]
   ] as const)(
-    'reports the client version and fixed channel for %s, not a remote runtime',
+    'reports the app version and fixed channel for %s, not a remote runtime',
     (tag: string | null, channel: 'stable' | 'canary' | null): void => {
       const stamp: InstallStamp = {
         payload: 'bundled',
@@ -19,8 +23,11 @@ describe('artifact version identity', (): void => {
         updateMechanism: 'external'
       } as InstallStamp
 
+      // The APP's version is the one the desktop package carries (app.getVersion()
+      // → package.json). The stamp's displayVersion is the bundled RUNTIME's
+      // version — that is this computer's agent row, never the app's.
       expect(appVersionInfo(stamp, '9.9.9-remote', '1.2.3')).toMatchObject({
-        appVersion: stamp.displayVersion,
+        appVersion: '1.2.3',
         channel,
         source: stamp.source
       })
@@ -133,5 +140,35 @@ describe('artifact version identity', (): void => {
     expect(nativeAboutVersion({ appVersion: '9.9.9' })).toBe('9.9.9')
     expect(nativeAboutVersion({ appVersion: '0.0.0', baseVersion: '1.2.3' })).toBe('1.2.3')
     expect(nativeAboutVersion({ appVersion: '' })).toBe('unknown')
+  })
+})
+
+describe("the app's own version", (): void => {
+  it('names the packaged app, never the gateway it talks to', (): void => {
+    const stamp: InstallStamp = {
+      payload: 'bundled',
+      tag: null,
+      displayVersion: null,
+      baseVersion: null,
+      source: 'local',
+      updateMechanism: 'electron-updater'
+    } as InstallStamp
+
+    // The remote runtime's version is the GATEWAY's row (backendVersion), not
+    // this app's: About & Updates must name the build the user installed.
+    expect(appVersionInfo(stamp, '9.9.9-remote', '2.0.4').appVersion).toBe('2.0.4')
+  })
+
+  it('reads app.getVersion() first and falls back to the bundle package.json', (): void => {
+    const bundle = mkdtempSync(path.join(tmpdir(), 'openverse-version-'))
+    writeFileSync(path.join(bundle, 'package.json'), JSON.stringify({ name: 'open-verse', version: '2.0.4' }))
+
+    expect(clientAppVersion({ getVersion: () => '2.0.4', getAppPath: () => bundle })).toBe('2.0.4')
+    // A runtime that reports the 0.0.0 placeholder falls back to the manifest.
+    expect(clientAppVersion({ getVersion: () => '0.0.0', getAppPath: () => bundle })).toBe('2.0.4')
+    // No manifest to read: the runtime's answer stands.
+    expect(clientAppVersion({ getVersion: () => '2.0.5', getAppPath: () => path.join(bundle, 'missing') })).toBe(
+      '2.0.5'
+    )
   })
 })

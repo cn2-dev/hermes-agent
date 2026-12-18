@@ -76,6 +76,28 @@
   }
 }
 
+/* The CN2 dashboard owns the centre of the stage — emblem, headline and action
+   buttons live there — so the composer stays DOCKED below the content instead
+   of floating over the hero. The dashboard reserves the dock's own band
+   (landing-dashboard.css), so the two never overlap. */
+@container chat-stage (min-height: 34rem) {
+  :root[data-shell='portal']
+    [data-chat-landing='true'][data-chat-landing-dashboard='cn2']
+    [data-slot='composer-dock'][data-redesigned-composer]:not([data-popped-out]) {
+    top: auto;
+    bottom: 0;
+    translate: -50% 0;
+    padding-top: var(--portal-composer-dock-fade);
+    padding-bottom: var(--portal-composer-dock-floor);
+  }
+
+  :root[data-shell='portal']
+    [data-chat-landing='true'][data-chat-landing-dashboard='cn2']
+    [data-slot='composer-dock'][data-redesigned-composer]:not([data-popped-out])::before {
+    content: '';
+  }
+}
+
 /* When a `chat.empty` plugin owns the empty stage, suppress core's landing
    greeting above the composer so the two never double-stack. */
 :root[data-shell='portal']

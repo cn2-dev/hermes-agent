@@ -509,11 +509,11 @@ describe('the remote branch of the native helpers', () => {
     const mint = register()
     const descriptor = sshGatewayConnectionDescriptor({ baseUrl, endpoint: remote, source: 'registry:x', hostLabel: 'me@box', ownershipId: 'o1' })
 
-    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/config`)).toEqual({ 'X-OPEN-VERSE-Gateway-Ticket': 'native-http:own' })
-    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/sessions?profile=work`)).toEqual({ 'X-OPEN-VERSE-Gateway-Ticket': 'native-http:work' })
-    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/sessions?profile=default`)).toEqual({ 'X-OPEN-VERSE-Gateway-Ticket': 'native-http:default' })
-    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/profiles`, undefined, 'POST')).toEqual({ 'X-OPEN-VERSE-Gateway-Ticket': 'native-profile-create:own' })
-    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/profiles/work`, undefined, 'DELETE')).toEqual({ 'X-OPEN-VERSE-Gateway-Ticket': 'native-profile-registry:work' })
+    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/config`)).toEqual({ 'x-hermes-gateway-ticket': 'native-http:own' })
+    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/sessions?profile=work`)).toEqual({ 'x-hermes-gateway-ticket': 'native-http:work' })
+    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/sessions?profile=default`)).toEqual({ 'x-hermes-gateway-ticket': 'native-http:default' })
+    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/profiles`, undefined, 'POST')).toEqual({ 'x-hermes-gateway-ticket': 'native-profile-create:own' })
+    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/profiles/work`, undefined, 'DELETE')).toEqual({ 'x-hermes-gateway-ticket': 'native-profile-registry:work' })
     await expect(nativeGatewayHttpHeaders(descriptor, 'http://127.0.0.1:47001/api/config')).rejects.toThrow('origin mismatch')
     expect(mint).toHaveBeenCalledTimes(5)
   })
@@ -526,9 +526,9 @@ describe('the remote branch of the native helpers', () => {
 
     // The attached home's path names no profile; the host resolves "default" itself, and its own
     // name ("work") back to its own home.
-    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/sessions?profile=default`)).toEqual({ 'X-OPEN-VERSE-Gateway-Ticket': 'native-http:default' })
-    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/sessions?profile=work`)).toEqual({ 'X-OPEN-VERSE-Gateway-Ticket': 'native-http:work' })
-    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/config`)).toEqual({ 'X-OPEN-VERSE-Gateway-Ticket': 'native-http:own' })
+    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/sessions?profile=default`)).toEqual({ 'x-hermes-gateway-ticket': 'native-http:default' })
+    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/sessions?profile=work`)).toEqual({ 'x-hermes-gateway-ticket': 'native-http:work' })
+    expect(await nativeGatewayHttpHeaders(descriptor, `${baseUrl}/api/config`)).toEqual({ 'x-hermes-gateway-ticket': 'native-http:own' })
   })
 
   test('a socket dial mints a host-scoped interactive ticket', async () => {

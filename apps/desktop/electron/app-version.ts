@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
 import feedContract from '../update-feed.cjs'
 
 import { isCanaryTag } from './feature-flags'
@@ -60,6 +63,63 @@ function firstRealVersion(candidates: Array<string | null | undefined>): string 
   return ''
 }
 
+/**
+ * The version in the app bundle's own package.json, or '' when it cannot be
+ * read. Inside a packaged app the file lives in app.asar, which Electron's
+ * patched fs reads like any other file.
+ */
+export function packageJsonVersion(appPath: string): string {
+  try {
+    const raw = readFileSync(path.join(appPath, 'package.json'), 'utf8')
+    const parsed: unknown = JSON.parse(raw)
+
+    if (parsed && typeof parsed === 'object' && 'version' in parsed && typeof parsed.version === 'string') {
+      return parsed.version
+    }
+  } catch {
+    // A bundle without a readable package.json: the runtime's answer stands.
+  }
+
+  return ''
+}
+
+/**
+ * The app's OWN version — the one About & Updates must name.
+ *
+ * `app.getVersion()` is the ground truth (Electron reads it from the bundle's
+ * package.json); the package.json itself is the fallback for a runtime that
+ * reports a placeholder (the 0.0.0 both package.json files carry on main).
+ * The remote backend's version is never this: that is the gateway's row.
+ */
+export function clientAppVersion(app: { getVersion(): string; getAppPath(): string }): string {
+  return firstRealVersion([app.getVersion(), packageJsonVersion(app.getAppPath())])
+}
+
+/** The channel build's own label: source version, channel, sequence, commit. */
+function channelBuildVersion(build: NonNullable<InstallStamp['channelBuild']>): string {
+  return `${build.sourceVersion} (${build.channel} #${build.sequence}, ${build.commit.slice(0, 8)})`
+}
+
+/**
+ * The version of the RUNTIME this artifact carries — the bundled agent, not
+ * the desktop app around it.
+ *
+ * A bundled artifact's stamp records the payload it shipped (the source tree
+ * it was built from); a source install has no stamp and answers with the app's
+ * own version.
+ */
+export function bundledRuntimeVersion(stamp: Readonly<InstallStamp> | null, packageVersion: string): string {
+  if (!stamp) {
+    return packageVersion
+  }
+
+  const build = stamp.channelBuild
+
+  return build
+    ? channelBuildVersion(build)
+    : firstRealVersion([stamp.displayVersion, stamp.baseVersion, packageVersion])
+}
+
 /** Map version info to the native About panel string. Unlike the renderer —
  *  which renders '' as its localized "unavailable" copy — an empty
  *  applicationVersion falls back to the bundle version (the 0.0.0 placeholder
@@ -95,10 +155,16 @@ export function appVersionInfo(
 
   return {
     appVersion: build
-      ? `${build.sourceVersion} (${build.channel} #${build.sequence}, ${build.commit.slice(0, 8)})`
+      ? channelBuildVersion(build)
       : stamp.payload === 'bootstrap'
-        ? firstRealVersion([runtimeVersion, stamp.displayVersion, stamp.baseVersion, packageVersion])
-        : firstRealVersion([stamp.displayVersion, stamp.baseVersion, packageVersion, runtimeVersion]),
+        ? // A source install: the checkout's runtime IS the app, so its version
+          // is the app's version.
+          firstRealVersion([runtimeVersion, stamp.displayVersion, stamp.baseVersion, packageVersion])
+        : // A PACKAGED app: its own version (app.getVersion(), the package.json
+          // fallback) is the app's version. The baked stamp fills in when the
+          // bundle carries the 0.0.0 placeholder; the remote runtime's version
+          // never does — that is the gateway's row, not this app's.
+          firstRealVersion([packageVersion, stamp.displayVersion, stamp.baseVersion]),
     baseVersion: build?.sourceVersion ?? stamp.baseVersion ?? undefined,
     sequence: build?.sequence,
     buildId: build?.buildId,

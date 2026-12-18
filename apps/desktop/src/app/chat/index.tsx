@@ -619,6 +619,9 @@ const ChatViewContent = memo(function ChatViewContent({
   const introShown = useIntroUnlessHeld(showIntro, { primary: isPrimary, routed: isRoutedSessionView })
   const landing = useChatLanding(introShown, introHoldsThread, setupChat, introPersonality, introSeed)
   const composerLanding = useComposerLanding(landing.centered, isPrimary, composerScope.target, gatewayOpen)
+  // The CN2 dashboard is the empty workspace's own surface: it is shown
+  // whenever no session is open, independently of the centred landing.
+  const showCn2Landing = !activeSessionId && !routedSessionId && !introHoldsThread
 
   // Session is still loading if the route references a session we haven't
   // resumed yet. Brand-new routed drafts are empty on purpose once a runtime
@@ -700,6 +703,10 @@ const ChatViewContent = memo(function ChatViewContent({
         className
       )}
       data-chat-landing={landing.centered}
+      // The CN2 dashboard owns the centre of the stage — emblem, headline and
+      // action buttons live there — so the composer stays docked under it
+      // instead of floating over the hero (stage.css).
+      data-chat-landing-dashboard={showCn2Landing ? 'cn2' : undefined}
       data-chat-surface=""
       data-chat-unfocused={surfaceFocused || surfaceHovered ? undefined : ''}
       data-composer-surface-id={composerSurfaceId}
@@ -750,7 +757,7 @@ const ChatViewContent = memo(function ChatViewContent({
           {...dropHandlers}
         >
           {/* CN2 Infinity Landing Dashboard - shows when no active session */}
-          {!activeSessionId && !routedSessionId && !introHoldsThread && (
+          {showCn2Landing && (
             <LandingDashboard
               hasTasks={false}
               onNewTask={() => {

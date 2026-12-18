@@ -2,6 +2,7 @@
 
 .cn2-landing-dashboard {
   position: relative;
+  isolation: isolate;
   width: 100%;
   height: 100%;
   min-height: 600px;
@@ -9,11 +10,22 @@
   color: #e8ecf1;
   font-family: var(--portal-font-display), var(--font-sans);
   overflow: hidden;
+  /* The band the docked composer owns, measured and published on the chat
+     surface (--composer-measured-height). The dashboard reserves it, so the
+     content and the corner telemetry never sit under the "Ask OPEN-VERSE
+     anything" bar. */
+  --cn2-composer-band: calc(var(--composer-measured-height, 4.5rem) + 1.5rem);
 }
 
+/* Live Animation Canvas — the ambient backdrop: behind every layer of
+   content, and never a target for the pointer. */
 .cn2-dashboard-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }
 
 /* HUD Frame */
@@ -64,8 +76,9 @@
 
 .cn2-telemetry--tl { top: 32px; left: 32px; }
 .cn2-telemetry--tr { top: 32px; right: 32px; text-align: right; }
-.cn2-telemetry--bl { bottom: 32px; left: 32px; }
-.cn2-telemetry--br { bottom: 32px; right: 32px; text-align: right; }
+/* The status footer docks ABOVE the composer's band, never inside it. */
+.cn2-telemetry--bl { bottom: calc(var(--cn2-composer-band) + 0.5rem); left: 32px; }
+.cn2-telemetry--br { bottom: calc(var(--cn2-composer-band) + 0.5rem); right: 32px; text-align: right; }
 
 .cn2-telemetry-label {
   color: rgba(0, 229, 255, 0.7);
@@ -89,6 +102,15 @@
   color: #00e5ff;
 }
 
+/* The gateway is not up yet: the HUD says so instead of claiming a link. */
+.cn2-telemetry-value.cn2-status-connecting {
+  color: #fbbf24;
+}
+
+.cn2-telemetry-value.cn2-status-offline {
+  color: #f87171;
+}
+
 /* Main Content */
 .cn2-dashboard-content {
   position: relative;
@@ -96,8 +118,11 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 48px 64px;
+  /* The bottom padding keeps the last section clear of the composer's band. */
+  padding: 48px 64px calc(48px + var(--cn2-composer-band));
   gap: 48px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* Hero Section */

@@ -29,7 +29,7 @@ export function resolveVenvDir(updateRoot: string): string {
   return path.join(updateRoot, 'venv')
 }
 
-import { resolveProbeTimeoutMs } from './backend-probes'
+import { isTimeoutError, resolveProbeTimeoutMs } from './backend-probes'
 import { platformDefaultHermesHome } from './data-paths'
 import { hiddenWindowsChildOptions } from './windows-child-options'
 
@@ -77,6 +77,41 @@ export function resolveInstallationLauncherIdentity(
 }
 
 /**
+ * resolveInstallationLauncherIdentity without blocking the caller's event loop.
+ *
+ * The identity probe runs the launcher's `--version`, which also waits on the
+ * runtime's passive update check: on a slow remote that is a minute-plus
+ * answer. Electron's main thread must not stand still for it (the renderer
+ * freezes with it), so the boot path asks here instead.
+ */
+export async function resolveInstallationLauncherIdentityAsync(
+  updateRoot: string,
+  isWindows: boolean = process.platform === 'win32',
+  hermesHome: string = process.env.HERMES_HOME ?? ''
+): Promise<InstallationLauncherIdentity> {
+  const staged: string | null = stagedInstallationLauncher(updateRoot, isWindows)
+
+  if (staged) {
+    return { launcher: staged, timedOut: null }
+  }
+
+  const realRoot: string | null = realpathOrNull(updateRoot)
+  let timedOut: string | null = null
+
+  for (const candidate of realRoot ? historicalLauncherCandidates(updateRoot, isWindows, hermesHome) : []) {
+    const probe: LauncherDirectoryProbe = await launcherInstallDirectoryAsync(candidate, updateRoot)
+
+    if (probe.root === realRoot) {
+      return { launcher: candidate, timedOut: null }
+    }
+
+    timedOut ??= probe.timedOut ? candidate : null
+  }
+
+  return { launcher: legacyInstallationLauncher(updateRoot, isWindows), timedOut }
+}
+
+/**
  * resolveInstallationLauncher for callers on Electron's main thread that run
  * repeatedly (the About/version refresh): the historical user-bin rung proves
  * identity with the launcher's own `--version`, which may take seconds, so it
@@ -96,7 +131,7 @@ export async function resolveInstallationLauncherAsync(
   const realRoot: string | null = realpathOrNull(updateRoot)
 
   for (const candidate of realRoot ? historicalLauncherCandidates(updateRoot, isWindows, hermesHome) : []) {
-    if ((await launcherInstallDirectoryAsync(candidate, updateRoot)) === realRoot) {
+    if ((await launcherInstallDirectoryAsync(candidate, updateRoot)).root === realRoot) {
       return candidate
     }
   }
@@ -196,6 +231,36 @@ export function discoverUserLauncherInstall(
   return { found: null, timedOut }
 }
 
+/**
+ * discoverUserLauncherInstall without blocking the caller's event loop.
+ *
+ * A launcher's `--version` also runs the runtime's passive update check, which
+ * waits on a network `git ls-remote`: on a slow or unreachable remote that is
+ * a minute-plus answer, not a broken launcher. Probing it synchronously froze
+ * Electron's main thread for the whole probe budget (the renderer froze with
+ * it) and then read the launcher as "did not answer in time". The boot rung
+ * asks asynchronously now, so a slow launcher costs a slow boot, never a
+ * stalled UI.
+ */
+export async function discoverUserLauncherInstallAsync(
+  isWindows: boolean = process.platform === 'win32',
+  hermesHome: string = process.env.HERMES_HOME ?? ''
+): Promise<UserLauncherDiscovery> {
+  let timedOut: string | null = null
+
+  for (const launcher of userBinLaunchers(isWindows, hermesHome)) {
+    const probe: LauncherDirectoryProbe = await launcherInstallDirectoryAsync(launcher)
+
+    if (probe.root && existsSync(path.join(probe.root, 'hermes_cli', 'main.py'))) {
+      return { found: { launcher, root: probe.root }, timedOut: null }
+    }
+
+    timedOut ??= probe.timedOut ? launcher : null
+  }
+
+  return { found: null, timedOut }
+}
+
 export function launcherTargetsInstallation(launcher: string, root: string): boolean {
   try {
     const reported: string | null = launcherInstallDirectory(launcher, root)
@@ -231,8 +296,8 @@ export function launcherInstallRoot(launcher: string): Promise<string | undefine
 
   if (cached) {return cached}
 
-  const flight = launcherInstallDirectoryAsync(launcher).then(root => {
-    if (root === null) {
+  const flight = launcherInstallDirectoryAsync(launcher).then(probe => {
+    if (probe.root === null) {
       launcherInstallRoots.delete(launcher)
       launcherRootMisses.set(launcher, Date.now())
 
@@ -241,7 +306,7 @@ export function launcherInstallRoot(launcher: string): Promise<string | undefine
 
     launcherRootMisses.delete(launcher)
 
-    return root
+    return probe.root
   })
 
   launcherInstallRoots.set(launcher, flight)
@@ -308,22 +373,25 @@ export function launcherInstallDirectory(launcher: string, root?: string): strin
 }
 
 /** launcherInstallDirectory without blocking the caller's event loop. */
-function launcherInstallDirectoryAsync(launcher: string, root?: string): Promise<string | null> {
+function launcherInstallDirectoryAsync(launcher: string, root?: string): Promise<LauncherDirectoryProbe> {
   const probe: LauncherVersionProbe | null = launcherVersionProbe(launcher, root)
 
-  if (!probe) {return Promise.resolve(null)}
+  if (!probe) {return Promise.resolve({ root: null, timedOut: false })}
 
   return new Promise(resolve => {
     try {
       execFile(probe.command, probe.args, { ...probe.options, encoding: 'utf8' } as ExecFileOptions, (error, stdout) => {
         try {
-          resolve(error ? null : reportedInstallDirectory(String(stdout)))
+          resolve({
+            root: error ? null : reportedInstallDirectory(String(stdout)),
+            timedOut: isTimeoutError(error)
+          })
         } catch {
-          resolve(null)
+          resolve({ root: null, timedOut: false })
         }
       })
     } catch {
-      resolve(null)
+      resolve({ root: null, timedOut: false })
     }
   })
 }

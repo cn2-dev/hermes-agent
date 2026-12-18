@@ -13,6 +13,7 @@ import {
 import { hasVersionDetailRows, VersionDetails } from '@/components/version-details'
 import type { DesktopVersionInfo } from '@/global'
 import { useI18n } from '@/i18n'
+import { appVersionLabel } from '@/lib/app-version'
 import { Loader2, RefreshCw } from '@/lib/icons'
 import { sameVersionLine, shortVersion } from '@/lib/version-label'
 import { $backendUpdateWait } from '@/store/backend-update-wait'
@@ -245,7 +246,7 @@ function AppVersionRow({ clientOwned, separateGateway, version }: AppVersionRowP
   const u = t.updates
   const pages = useSettingsPagesCopy()
   const { lastChecked, view } = useUpdateStatusView('client')
-  const lead = version?.appVersion ? u.version(shortVersion(version.appVersion)) : u.versionUnavailable
+  const lead = u.version(shortVersion(appVersionLabel(version?.appVersion)))
 
   return (
     <ListRow

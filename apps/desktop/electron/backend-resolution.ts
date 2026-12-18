@@ -1,5 +1,5 @@
 import { resolveSourceInstallationBackend, type SourceBackend } from './source-backend'
-import { discoverUserLauncherInstall, type UserLauncherDiscovery } from './updater-process'
+import { discoverUserLauncherInstallAsync, type UserLauncherDiscovery } from './updater-process'
 
 export type InstalledRuntimeGate = ReturnType<typeof createInstalledRuntimeGate>
 
@@ -22,7 +22,7 @@ export async function resolvePublishedLauncherInstall(
   backendArgs: string[],
   { activeRoot, hermesHome, isWindows, log }: PublishedLauncherRungOptions
 ): Promise<SourceBackend | null> {
-  const discovery: UserLauncherDiscovery = discoverUserLauncherInstall(isWindows, hermesHome)
+  const discovery: UserLauncherDiscovery = await discoverUserLauncherInstallAsync(isWindows, hermesHome)
   const userInstall: UserLauncherDiscovery['found'] = discovery.found
 
   if (!userInstall) {
