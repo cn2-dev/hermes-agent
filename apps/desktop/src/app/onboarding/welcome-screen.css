@@ -31,7 +31,7 @@
   z-index: 10;
 }
 
-.cn2-hud-corner {
+.cn2-welcome-screen .cn2-hud-corner {
   position: absolute;
   width: 48px;
   height: 48px;
@@ -39,22 +39,22 @@
   background: transparent;
 }
 
-.cn2-hud-corner--tl { top: 0; left: 0; border-right: none; border-bottom: none; clip-path: polygon(0 0, 100% 0, 0 100%); }
-.cn2-hud-corner--tr { top: 0; right: 0; border-left: none; border-bottom: none; clip-path: polygon(100% 0, 0 0, 100% 100%); }
-.cn2-hud-corner--bl { bottom: 0; left: 0; border-right: none; border-top: none; clip-path: polygon(0 0, 100% 0, 0 100%); }
-.cn2-hud-corner--br { bottom: 0; right: 0; border-left: none; border-top: none; clip-path: polygon(100% 0, 0 0, 100% 100%); }
+.cn2-welcome-screen .cn2-hud-corner--tl { top: 0; left: 0; border-right: none; border-bottom: none; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.cn2-welcome-screen .cn2-hud-corner--tr { top: 0; right: 0; border-left: none; border-bottom: none; clip-path: polygon(100% 0, 0 0, 100% 100%); }
+.cn2-welcome-screen .cn2-hud-corner--bl { bottom: 0; left: 0; border-right: none; border-top: none; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.cn2-welcome-screen .cn2-hud-corner--br { bottom: 0; right: 0; border-left: none; border-top: none; clip-path: polygon(100% 0, 0 0, 100% 100%); }
 
-.cn2-hud-border {
+.cn2-welcome-screen .cn2-hud-border {
   position: absolute;
   background: linear-gradient(90deg, transparent 0%, rgba(0, 229, 255, 0.25) 20%, rgba(0, 229, 255, 0.25) 80%, transparent 100%);
 }
-.cn2-hud-border--top { top: 0; left: 48px; right: 48px; height: 1px; }
-.cn2-hud-border--bottom { bottom: 0; left: 48px; right: 48px; height: 1px; }
-.cn2-hud-border--left { top: 48px; bottom: 48px; left: 0; width: 1px; background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.25) 20%, rgba(0, 229, 255, 0.25) 80%, transparent 100%); }
-.cn2-hud-border--right { top: 48px; bottom: 48px; right: 0; width: 1px; background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.25) 20%, rgba(0, 229, 255, 0.25) 80%, transparent 100%); }
+.cn2-welcome-screen .cn2-hud-border--top { top: 0; left: 48px; right: 48px; height: 1px; }
+.cn2-welcome-screen .cn2-hud-border--bottom { bottom: 0; left: 48px; right: 48px; height: 1px; }
+.cn2-welcome-screen .cn2-hud-border--left { top: 48px; bottom: 48px; left: 0; width: 1px; background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.25) 20%, rgba(0, 229, 255, 0.25) 80%, transparent 100%); }
+.cn2-welcome-screen .cn2-hud-border--right { top: 48px; bottom: 48px; right: 0; width: 1px; background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.25) 20%, rgba(0, 229, 255, 0.25) 80%, transparent 100%); }
 
 /* Corner Telemetry */
-.cn2-telemetry {
+.cn2-welcome-screen .cn2-telemetry {
   position: fixed;
   z-index: 20;
   pointer-events: none;
@@ -65,10 +65,10 @@
   text-transform: uppercase;
   color: rgba(0, 229, 255, 0.5);
 }
-.cn2-telemetry--tl { top: 20px; left: 20px; }
-.cn2-telemetry--br { bottom: 20px; right: 20px; text-align: right; }
-.cn2-telemetry-label { display: inline-flex; align-items: center; gap: 6px; }
-.cn2-telemetry-sep { opacity: 0.4; }
+.cn2-welcome-screen .cn2-telemetry--tl { top: 20px; left: 20px; }
+.cn2-welcome-screen .cn2-telemetry--br { bottom: 20px; right: 20px; text-align: right; }
+.cn2-welcome-screen .cn2-telemetry-label { display: inline-flex; align-items: center; gap: 6px; }
+.cn2-welcome-screen .cn2-telemetry-sep { opacity: 0.4; }
 
 /* Main Content */
 .cn2-welcome-content {
@@ -414,13 +414,13 @@
 /* Mobile Adjustments */
 @media (max-width: 640px) {
   .cn2-welcome-screen { padding: 1rem; }
-  .cn2-hud-frame { inset: 12px; }
-  .cn2-hud-corner { width: 32px; height: 32px; }
-  .cn2-hud-border--top, .cn2-hud-border--bottom { left: 32px; right: 32px; }
-  .cn2-hud-border--left, .cn2-hud-border--right { top: 32px; bottom: 32px; }
-  .cn2-telemetry { font-size: 9px; }
-  .cn2-telemetry--tl { top: 16px; left: 16px; }
-  .cn2-telemetry--br { bottom: 16px; right: 16px; }
+  .cn2-welcome-hud-frame { inset: 12px; }
+  .cn2-welcome-screen .cn2-hud-corner { width: 32px; height: 32px; }
+  .cn2-welcome-screen .cn2-hud-border--top, .cn2-welcome-screen .cn2-hud-border--bottom { left: 32px; right: 32px; }
+  .cn2-welcome-screen .cn2-hud-border--left, .cn2-welcome-screen .cn2-hud-border--right { top: 32px; bottom: 32px; }
+  .cn2-welcome-screen .cn2-telemetry { font-size: 9px; }
+  .cn2-welcome-screen .cn2-telemetry--tl { top: 16px; left: 16px; }
+  .cn2-welcome-screen .cn2-telemetry--br { bottom: 16px; right: 16px; }
   .cn2-provider-grid { grid-template-columns: 1fr 1fr; }
   .cn2-welcome-content { gap: 1rem; padding: 1.5rem; }
   .cn2-welcome-actions { flex-direction: column; }
