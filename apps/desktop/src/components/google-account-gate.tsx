@@ -2,8 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { GoogleSignInCard } from '@/components/google-sign-in-card'
-import { OpenVerseBrandArtwork } from '@/components/openverse-brand-splash'
-import { useI18n } from '@/i18n'
+import { OpenVerseWelcomeScreen } from '@/components/openverse-welcome-screen'
 import {
   $googleAccount,
   $googleSignInError,
@@ -13,12 +12,25 @@ import {
 
 import './google-account-gate.css'
 
+/** The first-run flow: the Welcome screen, then the Google sign-in. */
+type GateStep = 'welcome' | 'signIn'
+
 /**
  * The first-launch gate.
  *
- * An install that has never signed in is held HERE: the welcome artwork, the
- * real Google sign-in, and nothing else. The TASKS workspace stays out of
- * reach until a Google account has been chosen in the user's own browser.
+ * An install that has never signed in is held HERE, in TWO steps:
+ *
+ *   1. the Welcome screen — the coded, full-viewport introduction, with the
+ *      infinity emblem drawn in SVG and one control;
+ *   2. the Google sign-in — the real sign-in, alone on a centered screen.
+ *
+ * The Google button is never painted beside the Welcome screen: the old gate
+ * put a baked welcome IMAGE to the left of the sign-in card, which put a fake
+ * "Get Started" button right next to the real one. There is one screen, one
+ * step at a time, and exactly one live control per screen.
+ *
+ * The TASKS workspace stays out of reach until a Google account has been
+ * chosen in the user's own browser.
  *
  * A returning install has an account, so this screen is not rendered at all —
  * it goes straight to the loading screen and then the workspace.
@@ -27,8 +39,8 @@ export function GoogleAccountGate() {
   const status = useStore($googleAccount)
   const phase = useStore($googleSignInPhase)
   const error = useStore($googleSignInError)
-  const { t } = useI18n()
   const [instruction, setInstruction] = useState('')
+  const [step, setStep] = useState<GateStep>('welcome')
 
   // Main owns the account; the renderer mirrors it. The preload's snapshot
   // arrives before the first paint, and main broadcasts every change after.
@@ -120,30 +132,26 @@ export function GoogleAccountGate() {
     return null
   }
 
-  const busy = phase === 'opening' || phase === 'waiting' || status.pending
+  if (step === 'welcome') {    return (
+      <div className="ovg-gate ovg-gate--welcome" data-testid="google-account-gate">
+        <OpenVerseWelcomeScreen onGetStarted={() => setStep('signIn')} />
+      </div>
+    )
+  }
 
   return (
-    <div className="ovg-gate" data-testid="google-account-gate">
-      <div className="ovg-gate-inner">
-        <OpenVerseBrandArtwork
-          ctaDisabled={busy}
-          ctaLabel={t.boot.googleSignInContinue}
-          onGetStarted={() => void signIn()}
+    <div className="ovg-gate ovg-gate--signin" data-testid="google-account-gate">
+      <div className="ovg-gate-panel">
+        <GoogleSignInCard
+          clientIdConfigured={status.clientIdConfigured}
+          clientIdInstruction={instruction}
+          error={error}
+          onCancel={cancel}
+          onContinueWithGoogle={() => void signIn()}
+          onReopenBrowser={reopenBrowser}
+          opening={phase === 'opening'}
+          waiting={phase === 'waiting'}
         />
-
-        <div className="ovg-gate-panel">
-          <p className="ovg-gate-eyebrow">{t.boot.loadingSubtitle}</p>
-          <GoogleSignInCard
-            clientIdConfigured={status.clientIdConfigured}
-            clientIdInstruction={instruction}
-            error={error}
-            onCancel={cancel}
-            onContinueWithGoogle={() => void signIn()}
-            onReopenBrowser={reopenBrowser}
-            opening={phase === 'opening'}
-            waiting={phase === 'waiting'}
-          />
-        </div>
       </div>
     </div>
   )

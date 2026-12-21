@@ -79,23 +79,31 @@ afterEach(() => {
 })
 
 describe('GoogleAccountGate', () => {
-  // The welcome artwork carries its own Get Started control, and the card
-  // carries the real one. The gate's promise is about the CARD.
   const card = () => within(screen.getByTestId('google-sign-in-card'))
 
-  it('holds a signed-out install at the welcome gate', async () => {
+  async function goToSignIn() {
+    const getStarted = screen.getByRole('button', { name: 'Get Started' })
+    getStarted.click()
+    await waitFor(() => expect(screen.getByTestId('google-sign-in-card')).toBeTruthy())
+  }
+
+  it('holds a signed-out install at the welcome gate and transitions to sign-in', async () => {
     render(<GoogleAccountGate />)
 
     expect(screen.getByTestId('google-account-gate')).toBeTruthy()
-    expect(card().getByRole('button', { name: /Continue with Google/ })).toBeTruthy()
+    expect(screen.getByTestId('openverse-welcome-screen')).toBeTruthy()
 
+    await goToSignIn()
+
+    expect(card().getByRole('button', { name: /Sign in with Google/ })).toBeTruthy()
     await waitFor(() => expect(bridge.status).toHaveBeenCalled())
   })
 
   it('starts the browser sign-in when the person asks for it', async () => {
     render(<GoogleAccountGate />)
+    await goToSignIn()
 
-    const button = card().getByRole('button', { name: /Continue with Google/ }) as HTMLButtonElement
+    const button = card().getByRole('button', { name: /Sign in with Google/ }) as HTMLButtonElement
 
     // The card is disabled until main says the install is configured.
     await waitFor(() => expect(button.disabled).toBe(false))
@@ -107,8 +115,9 @@ describe('GoogleAccountGate', () => {
 
   it('waits for the browser and offers a way to re-open it', async () => {
     render(<GoogleAccountGate />)
+    await goToSignIn()
 
-    const button = card().getByRole('button', { name: /Continue with Google/ }) as HTMLButtonElement
+    const button = card().getByRole('button', { name: /Sign in with Google/ }) as HTMLButtonElement
 
     await waitFor(() => expect(button.disabled).toBe(false))
 
@@ -129,18 +138,20 @@ describe('GoogleAccountGate', () => {
     mocks.status.mockResolvedValue(status({ clientIdConfigured: false }))
 
     render(<GoogleAccountGate />)
+    await goToSignIn()
 
     await waitFor(() => expect(screen.getByTestId('google-sign-in-config')).toBeTruthy())
     expect(screen.getByText('OPENVERSE_GOOGLE_CLIENT_ID=<your OAuth Desktop Client ID>')).toBeTruthy()
 
     // No client id means no sign-in: the button must not offer a dead end.
-    expect((card().getByRole('button', { name: /Continue with Google/ }) as HTMLButtonElement).disabled).toBe(true)
+    expect((card().getByRole('button', { name: /Sign in with Google/ }) as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('shows the failure main reported', async () => {
     mocks.status.mockResolvedValue(status({ lastError: 'Google token endpoint refused the request (400)' }))
 
     render(<GoogleAccountGate />)
+    await goToSignIn()
 
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain('Google token endpoint refused the request')

@@ -87,14 +87,29 @@ test('the default ensure client outlives the protocol deadline and reads a late 
 
 // The v2.0.2 Windows boot hang: the Desktop never passed `gateway ensure --timeout`, so the
 // CLI's own default (60 s) decided the budget — and that default is HARD, while the renderer's
-// boot wait is 180 s. A Windows cold start (platform plugin install, turn-machinery warmup, MCP
+// boot wait is 300 s. A Windows cold start (platform plugin install, turn-machinery warmup, MCP
 // reconcile) outlasted 60 s and came back "Gateway starting (deadline)": the boot failed and the
 // splash had no way out.
 test('the ensure call carries a cold-start budget bigger than the CLI default and inside the renderer wait', async () => {
   const { GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS, gatewayEnsureArgs } = await import('./local-gateway')
 
-  expect(gatewayEnsureArgs()).toEqual(['gateway', 'ensure', '--json', '--timeout', '140'])
+  expect(gatewayEnsureArgs()).toEqual(['gateway', 'ensure', '--json', '--timeout', '240'])
   expect(GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS).toBeGreaterThan(60)
+})
+
+// A PACKAGED install measured a ~170 s cold gateway start on Windows, so the 140 s ensure budget
+// was short: main killed the client, answered "produced no result", and the desktop window flashed
+// "Desktop boot failed" while the gateway was still coming up. The budget now covers the measured
+// cold start, and the renderer's boot wait still out-waits it (plus the client's grace and the
+// ticket mint + socket dial after it) so the renderer never flips to "not connected" first.
+test('the ensure budget covers the measured cold start and still fits inside the renderer boot wait', async () => {
+  const { GATEWAY_ENSURE_CLIENT_GRACE_MS, GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS } = await import('./local-gateway')
+  const { BACKEND_BOOT_WAIT_TIMEOUT_MS } = await import('../../shared/src/desktop-wait-budgets')
+
+  expect(GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS * 1000).toBeGreaterThanOrEqual(170_000)
+  expect(
+    GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS * 1000 + GATEWAY_ENSURE_CLIENT_GRACE_MS
+  ).toBeLessThan(BACKEND_BOOT_WAIT_TIMEOUT_MS)
 })
 
 // An older CLI whose `gateway ensure` has no `--timeout` refuses the flag by name. The budget
@@ -118,7 +133,7 @@ test('an older CLI that does not know --timeout gets the call again without it',
 
       queueMicrotask(() => {
         if (attempt === 0) {
-          child.stderr.emit('data', Buffer.from('hermes gateway ensure: error: unrecognized arguments: --timeout 140\n'))
+          child.stderr.emit('data', Buffer.from('hermes gateway ensure: error: unrecognized arguments: --timeout 240\n'))
           child.emit('close', 2)
         } else {
           child.stdout.emit('data', Buffer.from('{"state":"ready"}'))
@@ -132,13 +147,13 @@ test('an older CLI that does not know --timeout gets the call again without it',
 
   const { runGatewayEnsureWithBudget, withoutTimeoutFlag } = await import('./local-gateway')
 
-  expect(withoutTimeoutFlag(['gateway', 'ensure', '--json', '--timeout', '140'])).toEqual(['gateway', 'ensure', '--json'])
+  expect(withoutTimeoutFlag(['gateway', 'ensure', '--json', '--timeout', '240'])).toEqual(['gateway', 'ensure', '--json'])
 
-  const result = await runGatewayEnsureWithBudget({ command: 'cli', args: ['gateway', 'ensure', '--json', '--timeout', '140'], env: {}, shell: false }, '.', 'profile', {})
+  const result = await runGatewayEnsureWithBudget({ command: 'cli', args: ['gateway', 'ensure', '--json', '--timeout', '240'], env: {}, shell: false }, '.', 'profile', {})
 
   expect(result.code).toBe(0)
   expect(spawned).toEqual([
-    ['gateway', 'ensure', '--json', '--timeout', '140'],
+    ['gateway', 'ensure', '--json', '--timeout', '240'],
     ['gateway', 'ensure', '--json']
   ])
 })

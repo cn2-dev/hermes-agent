@@ -30,13 +30,19 @@ const NATIVE_GATEWAY_TICKET_HEADER_ALIAS = 'x-open-verse-gateway-ticket'
  *
  * The CLI's own default is 60 s, and that default is HARD: `hermes_cli/gateway_runtime_progress.py`
  * extends an adaptive deadline only for an in-process client, while an explicit `--timeout` (the
- * form Desktop uses) never extends. The renderer's boot wait is 180 s
+ * form Desktop uses) never extends. The renderer's boot wait is 300 s
  * (`BACKEND_BOOT_WAIT_TIMEOUT_MS`), so a Windows cold start that needs 60-90 s — the platform
  * plugin install, the turn-machinery warmup and the MCP reconcile — came back as
  * `Gateway starting (deadline)` and failed the whole boot. This budget sits inside the renderer's
  * wait and leaves room for the ticket mint and the socket dial.
+ *
+ * A PACKAGED install measured ~170 s on Windows (the platform plugin install plus the MCP
+ * reconcile, on a cold uv cache). 140 s was short of that: the ensure client was killed, main
+ * answered "hermes gateway ensure produced no result", and the desktop window flashed "Desktop
+ * boot failed" while the gateway was still coming up. 240 s covers the measured cold start with
+ * room to spare, and still sits inside the renderer's 300 s boot wait.
  */
-export const GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS = 140
+export const GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS = 240
 
 // `hermes gateway ensure` answers with a protocol verdict (ready, or `starting: deadline`) within
 // its own startup deadline: `--timeout` (hermes_cli/gateway_runtime.py DEFAULT_ENSURE_TIMEOUT) is

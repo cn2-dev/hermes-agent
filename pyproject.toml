@@ -428,6 +428,15 @@ trace-upload = ["huggingface-hub==1.33.0"]
 # CLI under prompt_toolkit (#40490). This extra is kept as a no-op back-compat
 # alias so existing requests for the `vision` extra resolve.
 vision = []
+# Desktop Control — Windows UI Automation, screen capture, build execution
+desktop-control = [
+  "uiautomation>=2.2.0; sys_platform == 'win32'",
+  "pywinauto>=0.6.8; sys_platform == 'win32'",
+  "pyautogui>=0.9.54",
+  "mss>=9.0.1",
+  "dxcam>=0.1.0; sys_platform == 'win32'",
+  "pynput>=1.8.0",
+]
 # Kept as a no-op back-compat alias — `ptyprocess` and `pywinpty` are now
 # in the main `dependencies` list (with the same platform markers), so
 # any existing requests for the `pty` extra resolve cleanly
@@ -663,6 +672,10 @@ neutts = "python_version < '3.14'"
 # Windows ARM64 wheel.
 kittentts = "(platform_machine != 'ARM64' or sys_platform != 'win32') and (platform_machine != 'x86_64' or sys_platform != 'darwin') and sys_platform != 'android'"
 piper = "(platform_machine != 'ARM64' or sys_platform != 'win32') and (platform_machine != 'x86_64' or sys_platform != 'darwin') and sys_platform != 'android'"
+# Desktop Control — Windows only (UI Automation, screen capture)
+desktop-control = "sys_platform == 'win32'"
+# CN2 Live Voice — google-genai, onnxruntime, kokoro-onnx have platform constraints
+cn2-live-voice = "sys_platform != 'android'"
 
 [tool.uv]
 # uv otherwise enables the dev group by default, including in payload builds.

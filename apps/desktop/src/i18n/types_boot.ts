@@ -61,6 +61,14 @@ export interface BootTranslations {
   googleSignInFootnote: string
   /** The sidebar's account control. */
   googleSignOut: string
+  /**
+   * The first-run Welcome screen (step 1 of the first-launch gate): the
+   * promise under the infinity emblem.
+   */
+  welcome: {
+    headline: string
+    body: string
+  }
   desktopBootFailedWithMessage: (message: string) => string
   steps: {
     connectingGateway: string

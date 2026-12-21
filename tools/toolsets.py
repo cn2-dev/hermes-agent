@@ -116,6 +116,12 @@ TOOLSETS = {
         "or keyboard focus. Works with any tool-capable model.",
         ["computer_use"],
     ),
+    "desktop_control": _ts(
+        "Windows desktop autonomous control — UI Automation (click, type, scroll), "
+        "screen capture with change detection, app launch, hotkeys, and build execution. "
+        "Requires desktop session (GUI). Includes 3-tier safety policy and Esc×2 emergency stop. $0 local-first.",
+        ["inspect_ui_tree", "click_element", "type_text", "scroll", "launch_app", "hotkey", "capture_screen", "run_build"],
+    ),
     "terminal": _ts("Terminal/command execution and process management tools", ["terminal", "process_manage"]),
     "skills": _ts(
         "Access, create, edit, and manage skill documents with specialized "
