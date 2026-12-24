@@ -296,8 +296,9 @@ class PolicyEngine:
                         "description": "Destructive and financial actions are denied"
                     },
                 ],
-            }
-        
+            },
+        }
+
         self.policy_path.parent.mkdir(parents=True, exist_ok=True)
         with open(self.policy_path, "w") as f:
             yaml.dump({"policy": {
@@ -344,7 +345,7 @@ class PolicyEngine:
                         "description": "Destructive and financial actions are denied"
                     },
                 ],
-            }, f, default_flow_style=False, sort_keys=False)
+            }}, f, default_flow_style=False, sort_keys=False)
     
     def check_permission(
         self,
