@@ -76,6 +76,17 @@ export function registerGoogleAccountIpc(ipcMain: Pick<IpcMain, 'handle'>, deps:
     return status
   })
 
+  // "Continue without signing in": the local-mode escape hatch. An offline or
+  // unconfigured install enters the workspace without an identity, and the
+  // choice is main's to persist — the renderer only asks.
+  ipcMain.handle('hermes:google-account:local-mode', async (): Promise<GoogleSignInStatus> => {
+    const status = deps.signIn.continueLocally()
+
+    broadcast()
+
+    return status
+  })
+
   // The remediation line for an unconfigured install. It is a CONSTANT (one
   // key, one line), so the renderer never has to guess what to ask for.
   ipcMain.handle('hermes:google-account:client-id-instruction', async () => deps.clientIdInstruction())

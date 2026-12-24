@@ -531,6 +531,7 @@ function PlanStepCard({
             )}
           </div>
         </div>
+      )}
     </div>
   )
 }

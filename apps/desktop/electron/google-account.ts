@@ -11,10 +11,12 @@
  * machine only, in `<hermes home>/account.json`.
  *
  * Two rules keep this honest:
- *   - the OAuth Desktop Client ID is CONFIGURATION, not a secret and not a
- *     baked-in constant: it is read from the environment (or the install's
- *     `.env` / `openverse.json`), and when it is missing the UI says exactly
- *     which key to set rather than failing silently;
+ *   - the OAuth Desktop Client ID is a PUBLIC identifier (Google publishes it
+ *     in every authorize request), so a default is compiled into the build
+ *     and sign-in works on a fresh install with zero operator setup; it is
+ *     still the LAST rung of the configuration ladder — the environment, the
+ *     install's `.env` and `openverse.json` all win over the built-in value,
+ *     and when none of them resolve the UI says exactly which key to set;
  *   - the stored account carries only the PROFILE Google returned (sub, name,
  *     email, picture) — no access token, no refresh token. The sign-in gate
  *     asks "who is this?", not "what may they do?"; the agent's own
@@ -49,6 +51,24 @@ export const GOOGLE_SCOPE = 'openid email profile'
 export const GOOGLE_CLIENT_ID_ENV = 'OPENVERSE_GOOGLE_CLIENT_ID'
 /** The bare Google name, accepted as an alias so an existing export works. */
 export const GOOGLE_CLIENT_ID_ALIAS_ENV = 'GOOGLE_CLIENT_ID'
+
+/**
+ * The OAuth Desktop Client ID COMPILED INTO THIS BUILD — the last rung of
+ * the ladder in `resolveGoogleClientId`.
+ *
+ * Google PUBLISHES a Desktop Client ID in every authorize request, so it is a
+ * PUBLIC identifier, never a secret (nothing here may ever be a client
+ * secret). Baking it in is what lets a brand-new install sign in with zero
+ * operator setup; the local-mode escape hatch still exists for installs that
+ * cannot reach Google at all.
+ *
+ * It is the LAST rung: the environment, `<hermes home>/.env` and
+ * `openverse.json` all win over it, so any install — or repackaged build —
+ * can override it without a code change. Empty only in a build cut before a
+ * client id existed; then the ladder still ends at null and the UI shows the
+ * "set this key" instruction.
+ */
+export const BAKED_GOOGLE_CLIENT_ID = '646897782650-qq4g9ennbcj6849tcpuaqo5pmrh8oouj.apps.googleusercontent.com'
 
 /**
  * The environment key the OAuth Desktop Client SECRET is read from:
@@ -299,6 +319,65 @@ export function clearStoredGoogleAccount(hermesHome: string): void {
   }
 }
 
+/** The local-mode marker: `<hermes home>/local-mode.json`. */
+export function localModePath(hermesHome: string): string {
+  return path.join(hermesHome, 'local-mode.json')
+}
+
+/**
+ * Whether this install chose to run WITHOUT a Google account.
+ *
+ * The choice is the "$0 local-first" promise's escape hatch: an offline or
+ * unconfigured install must never be locked out of its own workspace by a
+ * sign-in it cannot complete. It is machine state, so main owns it and the
+ * renderer only sees it through the status broadcast. Anything that is not
+ * an explicit `{"localMode": true}` reads as false — a torn file must hold
+ * the gate, never open it silently.
+ */
+export function readLocalMode(hermesHome: string): boolean {
+  try {
+    const raw: unknown = JSON.parse(fs.readFileSync(localModePath(hermesHome), 'utf8'))
+
+    return Boolean(raw && typeof raw === 'object' && !Array.isArray(raw) && (raw as Record<string, unknown>).localMode === true)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Record the choice to run without a Google account. Written atomically and
+ * owner-only, exactly like the account file it stands beside.
+ */
+export function writeLocalMode(hermesHome: string): void {
+  const file = localModePath(hermesHome)
+  const temp = `${file}.tmp`
+
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(temp, `${JSON.stringify({ localMode: true, chosenAt: Date.now() }, null, 2)}\n`, { mode: 0o600 })
+  fs.renameSync(temp, file)
+
+  try {
+    fs.chmodSync(file, 0o600)
+  } catch {
+    // Windows (and some network filesystems) have no POSIX mode; the file is
+    // still inside the user's own home.
+  }
+}
+
+/**
+ * Forget the local-mode choice, so the gate holds again until an account
+ * exists. Storing a real identity clears it: sign-in supersedes the flag,
+ * which is what lets a later sign-out return the install to the gate instead
+ * of leaving it half-identified.
+ */
+export function clearLocalMode(hermesHome: string): void {
+  try {
+    fs.rmSync(localModePath(hermesHome), { force: true })
+  } catch {
+    // Already gone.
+  }
+}
+
 /** Read one key out of a dotenv file's text. */
 export function parseDotenvValue(contents: string, key: string): string | null {
   const wanted = key.toUpperCase()
@@ -397,16 +476,19 @@ function resolveGoogleCredential(
  *   2. `GOOGLE_CLIENT_ID` in the environment (alias)
  *   3. `OPENVERSE_GOOGLE_CLIENT_ID` (or `GOOGLE_CLIENT_ID`) in `<hermes home>/.env`
  *   4. `googleClientId` in `<hermes home>/openverse.json`
+ *   5. `BAKED_GOOGLE_CLIENT_ID`, the public id compiled into this build
  *
- * Returns null when none is configured — the caller turns that into the
- * "set this key" instruction the UI shows.
+ * Returns null only when not even the baked default exists — the caller
+ * turns that into the "set this key" instruction the UI shows.
  */
 export function resolveGoogleClientId(deps: GoogleClientIdSources): string | null {
-  return resolveGoogleCredential(
+  const configured = resolveGoogleCredential(
     deps,
     [GOOGLE_CLIENT_ID_ENV, GOOGLE_CLIENT_ID_ALIAS_ENV],
     ['googleClientId', 'google_client_id']
   )
+
+  return configured ?? (BAKED_GOOGLE_CLIENT_ID.trim() || null)
 }
 
 /**

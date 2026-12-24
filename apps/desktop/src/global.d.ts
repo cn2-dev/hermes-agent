@@ -901,6 +901,9 @@ declare global {
         reopen: () => Promise<{ opened: boolean; error?: string }>
         cancel: () => Promise<{ cancelled: boolean }>
         signOut: () => Promise<DesktopGoogleAccountStatus>
+        /** "Continue without signing in": enter local mode; main persists the
+         *  choice and broadcasts the new status. */
+        localMode: () => Promise<DesktopGoogleAccountStatus>
         /** The exact configuration line an operator has to set. */
         clientIdInstruction: () => Promise<string>
         onChanged: (callback: (status: DesktopGoogleAccountStatus) => void) => () => void
@@ -1060,6 +1063,9 @@ export interface DesktopGoogleAccountStatus {
   /** Whether this install has a signed-in person. */
   signedIn: boolean
   account: DesktopGoogleAccount | null
+  /** Whether this install chose to run WITHOUT an account (local mode). The
+   *  gate opens for either flag; only a real identity clears this one. */
+  localMode: boolean
   /** Whether an OAuth Desktop Client ID is configured at all. */
   clientIdConfigured: boolean
   /** Whether a browser round trip is in flight. */

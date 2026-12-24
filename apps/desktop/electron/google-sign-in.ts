@@ -87,6 +87,12 @@ export interface GoogleSignInStatus {
   /** Whether this install has a signed-in person. */
   signedIn: boolean
   account: GoogleAccount | null
+  /**
+   * Whether this install chose to run WITHOUT an account (the local-mode
+   * escape hatch). The gate opens for either flag; only a real identity
+   * clears this one.
+   */
+  localMode: boolean
   /** Whether an OAuth Desktop Client ID is configured at all. */
   clientIdConfigured: boolean
   /** Whether a browser round trip is in flight. */
@@ -118,6 +124,10 @@ export interface GoogleSignInDeps {
   clearAccount: () => void
   /** The currently signed-in person, or null. */
   readAccount: () => GoogleAccount | null
+  /** Whether this install chose to run without an account (local mode). */
+  localMode?: () => boolean
+  /** Record the choice to run without an account. */
+  enterLocalMode?: () => void
   /** POST an `application/x-www-form-urlencoded` body; resolves the JSON body. */
   postForm?: (url: string, form: Record<string, string>, opts?: { timeoutMs?: number }) => Promise<any>
   /** GET Google's userinfo endpoint with the access token. */
@@ -251,6 +261,7 @@ export function createGoogleSignIn(deps: GoogleSignInDeps) {
     return {
       signedIn: Boolean(account),
       account: account ?? null,
+      localMode: deps.localMode?.() === true,
       clientIdConfigured: Boolean(deps.clientId()),
       pending: Boolean(pending),
       authorizeUrl: pending?.authorizeUrl ?? null,
@@ -429,7 +440,25 @@ export function createGoogleSignIn(deps: GoogleSignInDeps) {
     return { started: true }
   }
 
-  return { status, signIn, cancel, reopen, signOut }
+  /**
+   * Choose LOCAL MODE: this install runs without a Google account.
+   *
+   * The escape hatch behind the "$0 local-first" promise — an offline or
+   * unconfigured install must never be locked out of its own workspace by a
+   * sign-in it cannot complete. A pending browser flow is abandoned first, so
+   * one gesture means one thing. The choice is machine state: main writes it,
+   * every later launch reads it, and storing a real identity clears it.
+   */
+  function continueLocally(): GoogleSignInStatus {
+    cancel()
+    deps.enterLocalMode?.()
+    lastError = null
+    deps.onChanged?.()
+
+    return status()
+  }
+
+  return { status, signIn, cancel, reopen, signOut, continueLocally }
 }
 
 export type GoogleSignIn = ReturnType<typeof createGoogleSignIn>

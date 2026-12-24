@@ -6,7 +6,9 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, test } from 'vitest'
 
 import {
+  BAKED_GOOGLE_CLIENT_ID,
   buildGoogleAuthorizeUrl,
+  clearLocalMode,
   clearStoredGoogleAccount,
   decodeGoogleIdToken,
   GOOGLE_AUTH_ENDPOINT,
@@ -17,12 +19,15 @@ import {
   googleAccountPath,
   googleClientIdInstruction,
   googleClientSecretInstruction,
+  localModePath,
   mergeGoogleUserInfo,
   parseDotenvValue,
   parseStoredGoogleAccount,
+  readLocalMode,
   readStoredGoogleAccount,
   resolveGoogleClientId,
   resolveGoogleClientSecret,
+  writeLocalMode,
   writeStoredGoogleAccount
 } from './google-account'
 
@@ -250,14 +255,16 @@ describe('the client id ladder', () => {
     assert.equal(resolveGoogleClientId({ env: {}, hermesHome: home }), 'from-config')
   })
 
-  it('is null when nothing is configured', () => {
-    assert.equal(resolveGoogleClientId({ env: {}, hermesHome: home }), null)
+  it('falls back to the client id baked into the build', () => {
+    // The last rung is the compiled-in public id. It reads as "not
+    // configured" only in a build cut without one.
+    assert.equal(resolveGoogleClientId({ env: {}, hermesHome: home }), BAKED_GOOGLE_CLIENT_ID || null)
   })
 
-  it('treats a malformed app config as "not configured"', () => {
+  it('treats a malformed app config as "no config of its own"', () => {
     fs.writeFileSync(path.join(home, 'openverse.json'), '{ not json')
 
-    assert.equal(resolveGoogleClientId({ env: {}, hermesHome: home }), null)
+    assert.equal(resolveGoogleClientId({ env: {}, hermesHome: home }), BAKED_GOOGLE_CLIENT_ID || null)
   })
 
   it('names the exact key when the client id is missing', () => {
@@ -339,5 +346,47 @@ describe('the stored account', () => {
 
   it('is null when the file does not exist', () => {
     assert.equal(readStoredGoogleAccount(path.join(home, 'nowhere')), null)
+  })
+})
+
+describe('the local-mode choice', () => {
+  it('is off until the person chooses it', () => {
+    assert.equal(readLocalMode(home), false)
+  })
+
+  it('round-trips through the marker file', () => {
+    writeLocalMode(home)
+
+    assert.equal(readLocalMode(home), true)
+    assert.equal(fs.existsSync(localModePath(home)), true)
+  })
+
+  it('treats a torn or foreign file as "not chosen"', () => {
+    // A torn write must HOLD the gate, never open it silently.
+    fs.writeFileSync(localModePath(home), '{"localMode": true')
+    assert.equal(readLocalMode(home), false)
+
+    fs.writeFileSync(localModePath(home), JSON.stringify({ somethingElse: true }))
+    assert.equal(readLocalMode(home), false)
+
+    fs.writeFileSync(localModePath(home), JSON.stringify([true]))
+    assert.equal(readLocalMode(home), false)
+
+    fs.writeFileSync(localModePath(home), JSON.stringify({ localMode: 1 }))
+    assert.equal(readLocalMode(home), false)
+  })
+
+  it('is forgotten when a real identity lands', () => {
+    writeLocalMode(home)
+    clearLocalMode(home)
+
+    assert.equal(readLocalMode(home), false)
+    assert.equal(fs.existsSync(localModePath(home)), false)
+  })
+
+  it('is forgotten even when the marker was never written', () => {
+    clearLocalMode(home)
+
+    assert.equal(readLocalMode(home), false)
   })
 })

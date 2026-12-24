@@ -286,11 +286,14 @@ import { stopGatewayBeforeUpdate } from './gateway-stop-before-update'
 import { resolveGatewayVersion } from './gateway-version'
 import { probeGatewayWebSocket } from './gateway-ws-probe'
 import {
+  clearLocalMode,
   clearStoredGoogleAccount,
   googleClientIdInstruction,
+  readLocalMode,
   readStoredGoogleAccount,
   resolveGoogleClientId,
   resolveGoogleClientSecret,
+  writeLocalMode,
   writeStoredGoogleAccount
 } from './google-account'
 import { registerGoogleAccountIpc } from './google-account-ipc'
@@ -16292,6 +16295,9 @@ const googleSignIn = createGoogleSignIn({
   clientSecret: () => resolveGoogleClientSecret({ hermesHome: HERMES_HOME }),
   storeAccount: account => {
     writeStoredGoogleAccount(HERMES_HOME, account)
+    // A real identity supersedes the local-mode flag, so a later sign-out
+    // returns this install to the gate instead of leaving it half-identified.
+    clearLocalMode(HERMES_HOME)
     rememberLog(`[google] signed in as ${account.email}`)
   },
   clearAccount: () => {
@@ -16299,6 +16305,11 @@ const googleSignIn = createGoogleSignIn({
     rememberLog('[google] signed out')
   },
   readAccount: () => readStoredGoogleAccount(HERMES_HOME),
+  localMode: () => readLocalMode(HERMES_HOME),
+  enterLocalMode: () => {
+    writeLocalMode(HERMES_HOME)
+    rememberLog('[google] continuing locally, without a Google account')
+  },
   rememberLog,
   onChanged: () => broadcastGoogleAccount()
 })

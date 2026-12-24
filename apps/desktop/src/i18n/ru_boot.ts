@@ -37,6 +37,7 @@ export const ruBoot = {
     googleSignInWaiting: 'Ожидание входа через Google в браузере...',
     googleSignInReopen: 'Открыть браузер снова',
     googleSignInCancel: 'Отмена',
+    googleSignInContinueLocally: 'Продолжить без входа в аккаунт',
     googleSignInConfigTitle: 'Вход через Google ещё не настроен',
     googleSignInConfigBody:
       'Администратор должен один раз задать OAuth Desktop Client ID для этой установки:',

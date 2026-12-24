@@ -38,6 +38,7 @@ export const zhHantBoot = {
     googleSignInWaiting: '正在等待瀏覽器中的 Google 登入...',
     googleSignInReopen: '重新開啟瀏覽器',
     googleSignInCancel: '取消',
+    googleSignInContinueLocally: '不登入並繼續',
     googleSignInConfigTitle: '尚未設定 Google 登入',
     googleSignInConfigBody: '管理員必須為此安裝設定一次 OAuth 桌面版 Client ID：',
     googleSignInFootnote: 'OPEN-VERSE 絕不會詢問您的 Google 密碼。登入是在瀏覽器中的 Google 頁面上完成。',

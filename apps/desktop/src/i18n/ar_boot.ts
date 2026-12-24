@@ -38,6 +38,7 @@ export const arBoot = {
     googleSignInWaiting: 'في انتظار تسجيل الدخول عبر Google في المتصفح...',
     googleSignInReopen: 'إعادة فتح المتصفح',
     googleSignInCancel: 'إلغاء',
+    googleSignInContinueLocally: 'المتابعة دون تسجيل الدخول',
     googleSignInConfigTitle: 'لم يتم إعداد تسجيل الدخول عبر Google بعد',
     googleSignInConfigBody:
       'يجب على المسؤول ضبط معرّف عميل OAuth لسطح المكتب مرة واحدة لهذا التثبيت:',

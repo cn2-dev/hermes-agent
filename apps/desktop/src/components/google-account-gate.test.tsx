@@ -32,6 +32,7 @@ function createMocks() {
     reopen: vi.fn(async () => ({ opened: true })),
     cancel: vi.fn(async () => ({ cancelled: true })),
     signOut: vi.fn(async () => status()),
+    localMode: vi.fn(async () => status({ localMode: true })),
     clientIdInstruction: vi.fn(async () => 'OPENVERSE_GOOGLE_CLIENT_ID=<your OAuth Desktop Client ID>'),
     onChanged: vi.fn((callback: (status: DesktopGoogleAccountStatus) => void) => {
       listeners.push(callback)
@@ -59,6 +60,7 @@ beforeEach(() => {
     reopen: mocks.reopen,
     cancel: mocks.cancel,
     signOut: mocks.signOut,
+    localMode: mocks.localMode,
     clientIdInstruction: mocks.clientIdInstruction,
     onChanged: mocks.onChanged
   }
@@ -192,5 +194,31 @@ describe('GoogleAccountGate', () => {
     })
 
     await waitFor(() => expect(screen.getByTestId('google-account-gate')).toBeTruthy())
+  })
+
+  it('offers the local-mode escape hatch and opens the gate when it is used', async () => {
+    render(<GoogleAccountGate />)
+    await goToSignIn()
+
+    // An unconfigured or offline install must never be stranded: the way out
+    // sits on the same card as the sign-in, always.
+    const escape = card().getByTestId('google-sign-in-continue-locally')
+
+    expect(escape.textContent).toBe('Continue without signing in')
+
+    escape.click()
+
+    await waitFor(() => expect(bridge.localMode).toHaveBeenCalledTimes(1))
+    // Main's answer carries localMode; the gate drops for it exactly as for an
+    // account — the renderer never marks itself admitted.
+    await waitFor(() => expect(screen.queryByTestId('google-account-gate')).toBeNull())
+  })
+
+  it('never shows the gate for an install that already chose local mode', async () => {
+    mocks.status.mockResolvedValue(status({ localMode: true }))
+
+    render(<GoogleAccountGate />)
+
+    await waitFor(() => expect(screen.queryByTestId('google-account-gate')).toBeNull())
   })
 })

@@ -18,6 +18,7 @@ export type GoogleSignInPhase = 'idle' | 'opening' | 'waiting' | 'error'
 export const EMPTY_GOOGLE_ACCOUNT_STATUS: DesktopGoogleAccountStatus = {
   signedIn: false,
   account: null,
+  localMode: false,
   clientIdConfigured: false,
   pending: false,
   authorizeUrl: null,
@@ -92,9 +93,12 @@ export function googleAccount(): GoogleAccount | null {
  * Whether the TASKS workspace may open.
  *
  * The gate is deliberately narrow: an install that has an account is free to
- * work. An install that has NOT signed in yet is held at the welcome screen —
- * that is the product rule, not a loading state.
+ * work, and so is an install that explicitly chose local mode — either flag
+ * is a decision this machine made. An install that has neither is held at the
+ * welcome screen: that is the product rule, not a loading state.
  */
 export function googleSignInRequired(): boolean {
-  return !$googleAccount.get().signedIn
+  const status = $googleAccount.get()
+
+  return !status.signedIn && !status.localMode
 }

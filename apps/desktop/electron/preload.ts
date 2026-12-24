@@ -73,6 +73,8 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
     reopen: () => ipcRenderer.invoke('hermes:google-account:reopen'),
     cancel: () => ipcRenderer.invoke('hermes:google-account:cancel'),
     signOut: () => ipcRenderer.invoke('hermes:google-account:sign-out'),
+    // "Continue without signing in": enter local mode (main persists the choice).
+    localMode: () => ipcRenderer.invoke('hermes:google-account:local-mode'),
     clientIdInstruction: () => ipcRenderer.invoke('hermes:google-account:client-id-instruction'),
     onChanged: callback => {
       const listener = (_event, status) => callback(status)
