@@ -376,7 +376,7 @@ import { guardMacApplicationsLaunch, type MacApplicationsGuardResult } from './m
 import { resolveMacAppBundle } from './mac-bundle-location'
 import { resolvePosixGitBinary, runOptionalGit } from './mac-clt-git'
 import { registerMachineProfile } from './machine-profile'
-import { resolveMainHermesHome } from './main-hermes-home'
+import { resolveMainOpenverseHome } from './main-hermes-home'
 import { createMainProcessLagWatchdog } from './main-process-lag-watchdog'
 import { activateWindow, ensureMainWindow, handleSecondInstance, shouldQuitOnLastChatClosed } from './main-window-lifecycle'
 import { createManagedSshRecoveryJournal } from './managed-ssh-recovery-journal'
@@ -1280,7 +1280,7 @@ if (INSTALL_STAMP) {
 
 const DESKTOP_PROFILE_CONFIG_PATH: string = path.join(app.getPath('userData'), 'active-profile.json')
 
-const OPENVERSE_HOME: string = resolveMainHermesHome(app.getPath('home'))
+const OPENVERSE_HOME: string = resolveMainOpenverseHome(app.getPath('home'))
 
 // #77311: `desktop.electron_flags` and the renderer heap ceiling
 // (`desktop.renderer_max_old_space_mb`) used to reach Chromium only through
@@ -17579,5 +17579,6 @@ app.on('window-all-closed', () => {
     app.quit()
   }
 })
+
 
 
