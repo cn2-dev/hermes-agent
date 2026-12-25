@@ -529,30 +529,30 @@ test.skipIf(process.platform === 'win32')('a supported home mode mints its ticke
 })
 
 test('a ?profile= request on the shared host descriptor mints for the sibling profile home', () => {
-  const endpoint = { profile_id: path.resolve('hermes-home'), instance_id: 'i', authority_epoch: 1, runtime_protocol: 1, api_origin: 'http://127.0.0.1:1', capabilities: [], supervisor: 'none', control_home: null }
-  expect(routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/api/sessions?profile=p2', path.resolve('hermes-home'))).toMatchObject({ profile_id: path.resolve('hermes-home', 'profiles', 'p2'), control_home: path.resolve('hermes-home') })
-  expect(routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/api/sessions?profile=default', path.resolve('hermes-home'))).toBe(endpoint)
-  expect(routedGatewayEndpoint({ ...endpoint, profile_id: path.resolve('hermes-home', 'profiles', 'p2'), control_home: path.resolve('hermes-home') }, 'http://127.0.0.1:1/x?profile=default', path.resolve('hermes-home'))).toMatchObject({ profile_id: path.resolve('hermes-home') })
-  expect(() => routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/x?profile=../evil', path.resolve('hermes-home'))).toThrow('Invalid profile route')
+  const endpoint = { profile_id: path.resolve('openverse-home'), instance_id: 'i', authority_epoch: 1, runtime_protocol: 1, api_origin: 'http://127.0.0.1:1', capabilities: [], supervisor: 'none', control_home: null }
+  expect(routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/api/sessions?profile=p2', path.resolve('openverse-home'))).toMatchObject({ profile_id: path.resolve('openverse-home', 'profiles', 'p2'), control_home: path.resolve('openverse-home') })
+  expect(routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/api/sessions?profile=default', path.resolve('openverse-home'))).toBe(endpoint)
+  expect(routedGatewayEndpoint({ ...endpoint, profile_id: path.resolve('openverse-home', 'profiles', 'p2'), control_home: path.resolve('openverse-home') }, 'http://127.0.0.1:1/x?profile=default', path.resolve('openverse-home'))).toMatchObject({ profile_id: path.resolve('openverse-home') })
+  expect(() => routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/x?profile=../evil', path.resolve('openverse-home'))).toThrow('Invalid profile route')
 })
 
 test('a profile SOUL route mints for the profile named in its path', () => {
-  const endpoint = { profile_id: path.resolve('hermes-home'), instance_id: 'i', authority_epoch: 1, runtime_protocol: 1, api_origin: 'http://127.0.0.1:1', capabilities: [], supervisor: 'none', control_home: null }
+  const endpoint = { profile_id: path.resolve('openverse-home'), instance_id: 'i', authority_epoch: 1, runtime_protocol: 1, api_origin: 'http://127.0.0.1:1', capabilities: [], supervisor: 'none', control_home: null }
 
-  expect(routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/api/profiles/p2/soul', path.resolve('hermes-home'))).toMatchObject({
-    profile_id: path.resolve('hermes-home', 'profiles', 'p2'),
-    control_home: path.resolve('hermes-home')
+  expect(routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/api/profiles/p2/soul', path.resolve('openverse-home'))).toMatchObject({
+    profile_id: path.resolve('openverse-home', 'profiles', 'p2'),
+    control_home: path.resolve('openverse-home')
   })
 })
 
 // Every /api/profiles/<name>/* route the Profiles screen calls is checked against the path's
 // profile (native_http._check_profile_scope); collection routes beneath it stay on their selector.
 test('every named Profiles-screen route mints for its profile; collection routes do not', () => {
-  const endpoint = { profile_id: path.resolve('hermes-home'), instance_id: 'i', authority_epoch: 1, runtime_protocol: 1, api_origin: 'http://127.0.0.1:1', capabilities: [], supervisor: 'none', control_home: null }
+  const endpoint = { profile_id: path.resolve('openverse-home'), instance_id: 'i', authority_epoch: 1, runtime_protocol: 1, api_origin: 'http://127.0.0.1:1', capabilities: [], supervisor: 'none', control_home: null }
   const route = (p: string) => routedGatewayEndpoint(endpoint, `http://127.0.0.1:1${p}`, endpoint.profile_id).profile_id
 
   for (const p of ['/api/profiles/p2', '/api/profiles/p2/soul', '/api/profiles/p2/setup-command', '/api/profiles/p2/export']) {
-    expect(route(p)).toBe(path.resolve('hermes-home', 'profiles', 'p2'))
+    expect(route(p)).toBe(path.resolve('openverse-home', 'profiles', 'p2'))
   }
 
   expect(route('/api/profiles/default/soul')).toBe(endpoint.profile_id)
@@ -561,31 +561,31 @@ test('every named Profiles-screen route mints for its profile; collection routes
     expect(route(p)).toBe(endpoint.profile_id)
   }
 
-  expect(route('/api/profiles/sessions?profile=p2')).toBe(path.resolve('hermes-home', 'profiles', 'p2'))
+  expect(route('/api/profiles/sessions?profile=p2')).toBe(path.resolve('openverse-home', 'profiles', 'p2'))
 })
 
 // A profile may be NAMED like a collection route: only the exact collection paths stay on their
 // selector, so `/api/profiles/projects/soul` still mints for the `projects` profile.
 test('a profile named like a collection route still gets its own ticket', () => {
-  const endpoint = { profile_id: path.resolve('hermes-home'), instance_id: 'i', authority_epoch: 1, runtime_protocol: 1, api_origin: 'http://127.0.0.1:1', capabilities: [], supervisor: 'none', control_home: null }
+  const endpoint = { profile_id: path.resolve('openverse-home'), instance_id: 'i', authority_epoch: 1, runtime_protocol: 1, api_origin: 'http://127.0.0.1:1', capabilities: [], supervisor: 'none', control_home: null }
   const route = (p: string) => routedGatewayEndpoint(endpoint, `http://127.0.0.1:1${p}`, endpoint.profile_id).profile_id
 
   for (const name of ['projects', 'sessions', 'active', 'import']) {
-    expect(route(`/api/profiles/${name}/soul`)).toBe(path.resolve('hermes-home', 'profiles', name))
+    expect(route(`/api/profiles/${name}/soul`)).toBe(path.resolve('openverse-home', 'profiles', name))
   }
 
-  expect(route('/api/profiles/sessions/sidebar?recents_profile=p2')).toBe(path.resolve('hermes-home', 'profiles', 'p2'))
-  expect(route('/api/profiles/sessions/pull-requests?profile=p2')).toBe(path.resolve('hermes-home', 'profiles', 'p2'))
+  expect(route('/api/profiles/sessions/sidebar?recents_profile=p2')).toBe(path.resolve('openverse-home', 'profiles', 'p2'))
+  expect(route('/api/profiles/sessions/pull-requests?profile=p2')).toBe(path.resolve('openverse-home', 'profiles', 'p2'))
 })
 
 // The batched sidebar names its owner in `recents_profile`; a grant for the window's own profile
 // is refused there (profile_scope_mismatch) and the sidebar drops that profile's sessions.
 test('a sidebar read mints for the profile its recents_profile names', () => {
-  const endpoint = { profile_id: path.resolve('hermes-home', 'profiles', 'p2'), instance_id: 'i', authority_epoch: 1, runtime_protocol: 1, api_origin: 'http://127.0.0.1:1', capabilities: [], supervisor: 'none', control_home: path.resolve('hermes-home') }
-  expect(routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/api/profiles/sessions/sidebar?recents_profile=default&recents_limit=40', path.resolve('hermes-home'))).toMatchObject({ profile_id: path.resolve('hermes-home') })
-  expect(routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/api/profiles/sessions/sidebar?recents_profile=p2', path.resolve('hermes-home'))).toBe(endpoint)
+  const endpoint = { profile_id: path.resolve('openverse-home', 'profiles', 'p2'), instance_id: 'i', authority_epoch: 1, runtime_protocol: 1, api_origin: 'http://127.0.0.1:1', capabilities: [], supervisor: 'none', control_home: path.resolve('openverse-home') }
+  expect(routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/api/profiles/sessions/sidebar?recents_profile=default&recents_limit=40', path.resolve('openverse-home'))).toMatchObject({ profile_id: path.resolve('openverse-home') })
+  expect(routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/api/profiles/sessions/sidebar?recents_profile=p2', path.resolve('openverse-home'))).toBe(endpoint)
   // `profile` is not the sidebar's selector.
-  expect(routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/api/profiles/sessions/sidebar?profile=default&recents_profile=p2', path.resolve('hermes-home'))).toBe(endpoint)
+  expect(routedGatewayEndpoint(endpoint, 'http://127.0.0.1:1/api/profiles/sessions/sidebar?profile=default&recents_profile=p2', path.resolve('openverse-home'))).toBe(endpoint)
 })
 
 // #112072: main's shared descriptor transport must forward configured access-proxy headers on every
@@ -759,5 +759,6 @@ test('an update-paused ensure refusal points to the restart that completes its t
     code: 6, stdout: JSON.stringify({ state: 'draining', reason_code: 'update_paused', endpoint: null })
   }))).rejects.toThrow('Gateway draining (update_paused). Use hermes gateway restart for recovery.')
 })
+
 
 

@@ -7,7 +7,7 @@ import { promisify } from 'node:util'
 
 import { afterEach, test } from 'vitest'
 
-import { resolveDesktopHermesHome } from './data-paths'
+import { resolveDesktopOpenverseHome } from './data-paths'
 import { readUiPreferences, uiPreferencesPath, uiPreferencesRoot, writeUiPreferences } from './ui-preferences'
 
 // Native Desktop (this module) and the Webapp's Python server must land on ONE
@@ -37,7 +37,7 @@ const PY_PATH = 'from OPENVERSE_cli.ui_preferences import store_path; print(stor
 
 /** The file main's IPC registers for this OPENVERSE_HOME (registerUiPreferencesIpc). */
 const electronStorePath = (home: string, hermesHome: string) =>
-  uiPreferencesPath(uiPreferencesRoot(resolveDesktopHermesHome({ env: { OPENVERSE_HOME: hermesHome }, home })))
+  uiPreferencesPath(uiPreferencesRoot(resolveDesktopOpenverseHome({ env: { OPENVERSE_HOME: hermesHome }, home })))
 
 test('native Desktop and the Webapp server resolve the same store from a profile home', () => {
   const home = scratchHome()
@@ -285,4 +285,5 @@ test('list rebase handles large catalog lists in linear time while preserving or
   assert.equal(result.length, n + 1)
   assert.ok(elapsedMs < 3000, `expected linear list rebase (<3000ms for n=${n}), took ${elapsedMs.toFixed(1)}ms`)
 })
+
 

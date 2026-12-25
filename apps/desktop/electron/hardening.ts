@@ -328,7 +328,7 @@ let relocatedStoresCache: null | { at: number; stores: string[] } = null
 /** Register the OPEN-VERSE home whose credential stores (and every profile's under
  *  `profiles/<name>/`) preview reads must refuse. Both the given spelling and
  *  its realpath are kept, since callers check the requested and the real path. */
-function setSensitiveHermesHome(hermesHome: null | string | undefined) {
+function setSensitiveOpenverseHome(hermesHome: null | string | undefined) {
   relocatedStoresCache = null
 
   if (!hermesHome) {
@@ -874,9 +874,10 @@ export {
   SAFE_STORAGE_ENCODING,
   SECRET_FILE_MODE,
   sensitiveFileBlockReason,
-  setSensitiveHermesHome,
+  setSensitiveOpenverseHome,
   TEXT_PREVIEW_SOURCE_MAX_BYTES,
   tightenSecretFileMode,
   writeSecretFileAtomic
 }
+
 

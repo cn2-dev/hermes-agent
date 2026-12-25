@@ -460,7 +460,7 @@ describe('installDesktopPluginFromGit', () => {
       // The folder name comes from the package's manifest: `..` would make a forced install replace
       // the OPEN-VERSE home that holds desktop-plugins/.
       const repo = pluginRepo(name)
-      const home = mkdtemp('hermes-home-')
+      const home = mkdtemp('openverse-home-')
       roots.push(home)
       const appRoot = path.join(home, 'desktop-plugins')
       fs.mkdirSync(appRoot)
@@ -643,4 +643,5 @@ describe('installDesktopPluginFromGit', () => {
     expect(installed).toMatchObject({ ok: false, error: 'git is not available' })
   })
 })
+
 

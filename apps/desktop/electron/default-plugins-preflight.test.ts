@@ -539,7 +539,7 @@ test('bundled payload uses storePython + ticketEnv and keeps backend env parity'
   }
 
   const inv = buildDefaultPluginsPreflightInvocation(backend, {
-    home: path.join(tmpDir, 'hermes-home'),
+    home: path.join(tmpDir, 'openverse-home'),
     parentEnv: {
       HOME: userHome,
       OPENVERSE_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174'
@@ -551,7 +551,7 @@ test('bundled payload uses storePython + ticketEnv and keeps backend env parity'
   expect(inv.command).toBe(payload.storePython)
   expect(inv.shell).toBe(false)
   expect(inv.args).toEqual(['-P', '-m', 'OPENVERSE_cli.default_plugins', 'ensure', '--json', '--timeout', '180'])
-  expect(inv.env.OPENVERSE_HOME).toBe(path.join(tmpDir, 'hermes-home'))
+  expect(inv.env.OPENVERSE_HOME).toBe(path.join(tmpDir, 'openverse-home'))
   expect(inv.env.OPENVERSE_RUNTIME_DIR).toBe(payload.toolsDir)
   expect(inv.env.PYTHONPATH).toBe(payloadPythonPath(payload))
   expect(inv.env.PYTHONPYCACHEPREFIX).toBe(path.posix.join(userHome, '.cache', 'hermes-pycache'))
@@ -847,4 +847,5 @@ test('a preflight skipped by policy is run again by the next start, once install
 
   expect(ran).toEqual([4, 0])
 })
+
 

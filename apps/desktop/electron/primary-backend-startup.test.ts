@@ -11,7 +11,7 @@ import {
 import { createPrimaryRemoteConnection } from './primary-remote-startup'
 
 const bootstrapBackend = {
-  activeRoot: '/tmp/hermes-home/hermes-agent',
+  activeRoot: '/tmp/openverse-home/hermes-agent',
   kind: 'bootstrap-needed',
   platform: 'linux'
 }
@@ -315,3 +315,4 @@ test('reset rejects with a typed error and never enters either backend', async (
   assert.equal(options.connectRemote.mock.calls.length, 0)
   assert.equal(options.ensureLocalRuntime.mock.calls.length, 0)
 })
+

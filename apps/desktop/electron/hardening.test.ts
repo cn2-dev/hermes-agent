@@ -27,7 +27,7 @@ import {
   SAFE_STORAGE_ENCODING,
   SECRET_FILE_MODE,
   sensitiveFileBlockReason,
-  setSensitiveHermesHome,
+  setSensitiveOpenverseHome,
   tightenSecretFileMode,
   writeSecretFileAtomic
 } from './hardening'
@@ -927,10 +927,10 @@ test('resolveReadableFileForIpc blocks common sensitive files', async () => {
 
 test('resolveReadableFileForIpc blocks OPEN-VERSE credential stores in the home and every profile', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-desktop-creds-'))
-  const hermesHome = path.join(tempDir, 'hermes-home')
+  const hermesHome = path.join(tempDir, 'openverse-home')
 
   try {
-    setSensitiveHermesHome(hermesHome)
+    setSensitiveOpenverseHome(hermesHome)
 
     const stores = [
       'auth.json',
@@ -965,7 +965,7 @@ test('resolveReadableFileForIpc blocks OPEN-VERSE credential stores in the home 
       assert.equal((await resolveReadableFileForIpc(filePath, { purpose: 'File preview' })).resolvedPath, filePath)
     }
   } finally {
-    setSensitiveHermesHome(null)
+    setSensitiveOpenverseHome(null)
     fs.rmSync(tempDir, { recursive: true, force: true })
   }
 })
@@ -988,12 +988,12 @@ function trySymlink(target: string, link: string, type?: 'dir' | 'file' | 'junct
 
 test('resolveReadableFileForIpc blocks a link outside the home that resolves to a OPEN-VERSE store', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-desktop-creds-link-'))
-  const hermesHome = path.join(tempDir, 'hermes-home')
+  const hermesHome = path.join(tempDir, 'openverse-home')
 
   try {
     fs.mkdirSync(hermesHome)
     fs.writeFileSync(path.join(hermesHome, 'auth.json'), 'TOKEN_MARKER', 'utf8')
-    setSensitiveHermesHome(hermesHome)
+    setSensitiveOpenverseHome(hermesHome)
 
     const link = path.join(tempDir, 'innocent.json')
 
@@ -1003,14 +1003,14 @@ test('resolveReadableFileForIpc blocks a link outside the home that resolves to 
 
     await rejectsWithCode(resolveReadableFileForIpc(link, { purpose: 'File preview' }), 'sensitive-file')
   } finally {
-    setSensitiveHermesHome(null)
+    setSensitiveOpenverseHome(null)
     fs.rmSync(tempDir, { recursive: true, force: true })
   }
 })
 
 test('resolveReadableFileForIpc blocks relocated OPEN-VERSE stores read through their real path', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-desktop-creds-moved-'))
-  const hermesHome = path.join(tempDir, 'hermes-home')
+  const hermesHome = path.join(tempDir, 'openverse-home')
   const workHome = path.join(tempDir, 'data', 'work-home')
   const vaultDir = path.join(tempDir, 'data', 'vault')
   const authFile = path.join(tempDir, 'data', 'auth-store.json')
@@ -1039,7 +1039,7 @@ test('resolveReadableFileForIpc blocks relocated OPEN-VERSE stores read through 
       return
     }
 
-    setSensitiveHermesHome(hermesHome)
+    setSensitiveOpenverseHome(hermesHome)
 
     for (const filePath of [
       path.join(workHome, 'auth.json'),
@@ -1054,14 +1054,14 @@ test('resolveReadableFileForIpc blocks relocated OPEN-VERSE stores read through 
     const notes = path.join(workHome, 'notes.md')
     assert.equal((await resolveReadableFileForIpc(notes, { purpose: 'File preview' })).resolvedPath, notes)
   } finally {
-    setSensitiveHermesHome(null)
+    setSensitiveOpenverseHome(null)
     fs.rmSync(tempDir, { recursive: true, force: true })
   }
 })
 
 test('sensitiveFileBlockReason re-resolves relocated OPEN-VERSE stores at most once per window', () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-desktop-creds-ttl-'))
-  const hermesHome = path.join(tempDir, 'hermes-home')
+  const hermesHome = path.join(tempDir, 'openverse-home')
   const vaultDir = path.join(tempDir, 'data', 'vault')
   const notes = path.join(tempDir, 'project', 'notes.md')
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -1073,7 +1073,7 @@ test('sensitiveFileBlockReason re-resolves relocated OPEN-VERSE stores at most o
     fs.mkdirSync(path.dirname(notes), { recursive: true })
     fs.writeFileSync(path.join(vaultDir, 'vault.key'), 'TOKEN_MARKER', 'utf8')
     fs.writeFileSync(notes, 'ok', 'utf8')
-    setSensitiveHermesHome(hermesHome)
+    setSensitiveOpenverseHome(hermesHome)
     assert.equal(sensitiveFileBlockReason(notes), null)
 
     const sweep = realpath.mock.calls.length
@@ -1093,7 +1093,7 @@ test('sensitiveFileBlockReason re-resolves relocated OPEN-VERSE stores at most o
   } finally {
     realpath.mockRestore()
     vi.useRealTimers()
-    setSensitiveHermesHome(null)
+    setSensitiveOpenverseHome(null)
     fs.rmSync(tempDir, { recursive: true, force: true })
   }
 })
@@ -1473,4 +1473,5 @@ test('readFileDataUrlForIpc decodes percent-encoded filenames on ENOENT without 
     fs.rmSync(tempDir, { recursive: true, force: true })
   }
 })
+
 

@@ -4,7 +4,7 @@ import path from 'node:path'
 
 import { afterEach, test, vi } from 'vitest'
 
-import { platformDefaultHermesHome, resolveDesktopHermesHome, resolveDesktopUserData } from './data-paths'
+import { platformDefaultOpenverseHome, resolveDesktopOpenverseHome, resolveDesktopUserData } from './data-paths'
 import { controlSocketPath } from './ssh-connection'
 
 afterEach((): void => {
@@ -15,7 +15,7 @@ test.skipIf(process.platform === 'win32')('local SSH sockets use the suffixed de
   vi.stubEnv('OPENVERSE_DATA_DIR_SUFFIX', 'magic-test')
   const socket: string = controlSocketPath('user', 'host', 22)
 
-  assert.equal(path.dirname(socket), path.join(platformDefaultHermesHome(os.homedir()), 'desktop-ssh'))
+  assert.equal(path.dirname(socket), path.join(platformDefaultOpenverseHome(os.homedir()), 'desktop-ssh'))
 })
 
 test('default data roots append the suffix literally on each platform', (): void => {
@@ -29,10 +29,10 @@ test('default data roots append the suffix literally on each platform', (): void
     for (const suffix of ['', '-asdfasdf', 'magic-test', ' spaced ']) {
       const env: NodeJS.ProcessEnv = { LOCALAPPDATA: local, OPENVERSE_DATA_DIR_SUFFIX: suffix }
 
-      assert.equal(platformDefaultHermesHome(home, env, platform), base + suffix)
+      assert.equal(platformDefaultOpenverseHome(home, env, platform), base + suffix)
       assert.equal(resolveDesktopUserData(userData, env), userData + suffix)
       assert.equal(
-        resolveDesktopHermesHome({ home, env, platform, directoryExists: (): boolean => false }),
+        resolveDesktopOpenverseHome({ home, env, platform, directoryExists: (): boolean => false }),
         base + suffix
       )
     }
@@ -49,16 +49,16 @@ test('explicit homes and userData retain precedence, and suffixed Windows homes 
   }
 
   assert.equal(resolveDesktopUserData('/default/electron', env), path.resolve(env.OPENVERSE_DESKTOP_USER_DATA_DIR!))
-  assert.equal(resolveDesktopHermesHome({ home, env, platform: 'linux' }), env.OPENVERSE_HOME)
+  assert.equal(resolveDesktopOpenverseHome({ home, env, platform: 'linux' }), env.OPENVERSE_HOME)
   delete env.OPENVERSE_HOME
-  assert.equal(resolveDesktopHermesHome({ home, env, platform: 'linux' }), '/explicit/electron/hermes-home')
+  assert.equal(resolveDesktopOpenverseHome({ home, env, platform: 'linux' }), '/explicit/electron/openverse-home')
 
   const windowsHome: string = 'C:\\Users\\test'
   const windowsEnv: NodeJS.ProcessEnv = { OPENVERSE_DATA_DIR_SUFFIX: 'magic-test' }
   const expected: string = path.win32.join(windowsHome, 'AppData', 'Local', 'hermesmagic-test')
 
   assert.equal(
-    resolveDesktopHermesHome({
+    resolveDesktopOpenverseHome({
       home: windowsHome,
       env: windowsEnv,
       platform: 'win32',
@@ -67,7 +67,7 @@ test('explicit homes and userData retain precedence, and suffixed Windows homes 
     expected
   )
   assert.equal(
-    resolveDesktopHermesHome({
+    resolveDesktopOpenverseHome({
       home: windowsHome,
       env: windowsEnv,
       platform: 'win32',
@@ -76,4 +76,5 @@ test('explicit homes and userData retain precedence, and suffixed Windows homes 
     'C:\\custom'
   )
 })
+
 

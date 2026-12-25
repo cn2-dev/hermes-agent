@@ -28,7 +28,7 @@
  */
 
 // Relative, not `@hermes/shared`: esbuild bundles electron/ without tsconfig paths.
-import { OPENVERSE_CLOUD_MANAGED, isHermesCloudUrl } from '../../shared/src/hermes-cloud'
+import { HERMES_CLOUD_MANAGED, isHermesCloudUrl } from '../../shared/src/hermes-cloud'
 
 import {
   cloudMachineLink,
@@ -999,7 +999,7 @@ function pickCanonicalConnection<T extends { connection: RegistryConnection; ord
 export interface UpdateEligibility {
   eligible: boolean
   /** Present when not eligible: 'cloud-managed' (platform updates it). */
-  reason?: typeof OPENVERSE_CLOUD_MANAGED
+  reason?: typeof HERMES_CLOUD_MANAGED
 }
 
 /**
@@ -1010,7 +1010,7 @@ export interface UpdateEligibility {
  */
 export function updateEligibility(connection: RegistryConnection): UpdateEligibility {
   if (connection.kind === 'cloud' || cloudMachineLink(connection) !== null || isHermesCloudUrl(connection.url)) {
-    return { eligible: false, reason: OPENVERSE_CLOUD_MANAGED }
+    return { eligible: false, reason: HERMES_CLOUD_MANAGED }
   }
 
   return { eligible: true }
@@ -1990,4 +1990,5 @@ export function setConnectionLaunchMode(registry: ConnectionRegistry, launchMode
 
   return { ...registry, launchMode }
 }
+
 

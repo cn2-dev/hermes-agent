@@ -16,7 +16,7 @@ afterEach(() => {
 
 describe('writeComposerPaste', () => {
   it('lands the paste directly under <OPENVERSE_HOME>/composer-pastes so the backend admits it', async () => {
-    const hermesHome = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-home-'))
+    const hermesHome = fs.mkdtempSync(path.join(os.tmpdir(), 'openverse-home-'))
     scratch.push(hermesHome)
 
     const filePath = await writeComposerPaste(hermesHome, 'pasted body')
@@ -25,4 +25,5 @@ describe('writeComposerPaste', () => {
     expect(fs.readFileSync(filePath, 'utf8')).toBe('pasted body')
   })
 })
+
 

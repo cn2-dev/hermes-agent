@@ -11,7 +11,7 @@ test('a first-run bootstrap-needed remote apply connects without ensuring or boo
   const gate = createFirstRunSetupGate({ stuckAfterMs: 0 })
 
   const bootstrapBackend = {
-    activeRoot: '/tmp/hermes-home/hermes-agent',
+    activeRoot: '/tmp/openverse-home/hermes-agent',
     kind: 'bootstrap-needed',
     platform: 'linux'
   }
@@ -145,3 +145,4 @@ test('a primary apply without an active first-run gate tears down before reconne
   assert.deepEqual(teardownPrimaryBackend.mock.calls, [[{ soft: true }]])
   assert.deepEqual(order, ['clear-failure', 'teardown', 'notify'])
 })
+

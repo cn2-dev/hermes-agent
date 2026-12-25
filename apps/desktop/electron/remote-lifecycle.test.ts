@@ -638,7 +638,7 @@ test.skipIf(process.platform === 'win32')(
     try {
       assert.equal(await waitForEntrypoint(child), true, 'wrapper must exec into the fake installer entrypoint')
       assert.equal(
-        await pidIsOurDashboard(ssh, child.pid, SPAWN_NONCE, launcher, '/unrelated/hermes-home', OWNERSHIP_ID, 'ops'),
+        await pidIsOurDashboard(ssh, child.pid, SPAWN_NONCE, launcher, '/unrelated/openverse-home', OWNERSHIP_ID, 'ops'),
         true
       )
       assert.equal(
@@ -647,7 +647,7 @@ test.skipIf(process.platform === 'win32')(
           child.pid,
           SPAWN_NONCE,
           launcher,
-          '/unrelated/hermes-home',
+          '/unrelated/openverse-home',
           'fedcba9876543210fedcba9876543210',
           'ops'
         ),
@@ -659,7 +659,7 @@ test.skipIf(process.platform === 'win32')(
           child.pid,
           SPAWN_NONCE,
           launcher,
-          '/unrelated/hermes-home',
+          '/unrelated/openverse-home',
           OWNERSHIP_ID,
           'wrong-profile'
         ),
@@ -675,7 +675,7 @@ test.skipIf(process.platform === 'win32')(
           misplacedIsolated.pid,
           SPAWN_NONCE,
           launcher,
-          '/unrelated/hermes-home',
+          '/unrelated/openverse-home',
           OWNERSHIP_ID,
           'ops'
         ),
@@ -700,7 +700,7 @@ test.skipIf(process.platform === 'win32')(
           conflictingProfile.pid,
           SPAWN_NONCE,
           launcher,
-          '/unrelated/hermes-home',
+          '/unrelated/openverse-home',
           OWNERSHIP_ID,
           'ops'
         ),
@@ -717,7 +717,7 @@ test.skipIf(process.platform === 'win32')(
           serveNamedProfile.pid,
           SPAWN_NONCE,
           launcher,
-          '/unrelated/hermes-home',
+          '/unrelated/openverse-home',
           OWNERSHIP_ID,
           'serve'
         ),
@@ -730,7 +730,7 @@ test.skipIf(process.platform === 'win32')(
           serveNamedProfile.pid,
           SPAWN_NONCE,
           launcher,
-          '/unrelated/hermes-home',
+          '/unrelated/openverse-home',
           OWNERSHIP_ID,
           'ops'
         ),
@@ -814,7 +814,7 @@ test.skipIf(process.platform !== 'linux')(
         pid: child.pid,
         profile: 'serve',
         hermesPath: launcher,
-        hermesHome: '/unrelated/hermes-home',
+        hermesHome: '/unrelated/openverse-home',
         creationTime
       })
 
@@ -2217,4 +2217,5 @@ test('falls back to the default for malformed / non-positive overrides', () => {
     )
   }
 })
+
 

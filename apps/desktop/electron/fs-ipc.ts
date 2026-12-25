@@ -11,7 +11,7 @@ import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { PLUGIN_CATALOG_NAME_RE } from '../../shared/src/desktop-plugin-files'
 
 import { realSaveTarget, writeTextFileSafe } from './atomic-text-write'
-import { platformDefaultHermesHome } from './data-paths'
+import { platformDefaultOpenverseHome } from './data-paths'
 import {
   DESKTOP_PLUGINS_DIR,
   ensureDir,
@@ -61,7 +61,7 @@ export function registerFsIpc({
     userDataDir: () => app.getPath('userData'),
     hermesHomes: () => [
       hermesHome,
-      platformDefaultHermesHome(app.getPath('home')),
+      platformDefaultOpenverseHome(app.getPath('home')),
       path.join(app.getPath('home'), '.hermes')
     ],
     trashItem: target => shell.trashItem(target)
@@ -294,4 +294,5 @@ export function registerFsIpc({
     return true
   })
 }
+
 

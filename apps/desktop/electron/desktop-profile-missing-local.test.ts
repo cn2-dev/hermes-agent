@@ -18,7 +18,7 @@ let logs: string[] = []
 beforeEach(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-profile-missing-'))
   target = path.join(root, 'user-data', 'active-profile.json')
-  profilesRoot = path.join(root, 'hermes-home', 'profiles')
+  profilesRoot = path.join(root, 'openverse-home', 'profiles')
   fs.mkdirSync(profilesRoot, { recursive: true })
   logs = []
 })
@@ -156,4 +156,5 @@ test('a preference file that cannot be rewritten is logged without aborting star
   assert.equal(preferences.readActive(), 'gone')
   assert.match(logs.join('\n'), /could not forget missing local profiles/)
 })
+
 

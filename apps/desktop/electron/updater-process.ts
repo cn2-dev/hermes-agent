@@ -30,7 +30,7 @@ export function resolveVenvDir(updateRoot: string): string {
 }
 
 import { isTimeoutError, resolveProbeTimeoutMs } from './backend-probes'
-import { platformDefaultHermesHome } from './data-paths'
+import { platformDefaultOpenverseHome } from './data-paths'
 import { hiddenWindowsChildOptions } from './windows-child-options'
 
 /** Exact installation identity; PATH may refer to another checkout. */
@@ -181,7 +181,7 @@ const CMD_UNSAFE_PATH: RegExp = /["%&|<>^\r\n]/
 /** Published user-bin launchers, at fixed locations: a GUI launch's PATH may omit them. */
 function userBinLaunchers(isWindows: boolean, hermesHome: string, extraDirs: string[] = []): string[] {
   const names: string[] = isWindows ? ['hermes.exe', 'hermes.cmd'] : ['hermes']
-  const defaultHome: string = platformDefaultHermesHome(os.homedir(), process.env, isWindows ? 'win32' : 'linux')
+  const defaultHome: string = platformDefaultOpenverseHome(os.homedir(), process.env, isWindows ? 'win32' : 'linux')
 
   const dirs: string[] = isWindows
     ? [path.join(hermesHome || defaultHome, 'bin'), path.join(defaultHome, 'bin'), ...extraDirs]
@@ -980,4 +980,5 @@ export function observeUpdaterHandoff(
     observable.once?.('exit', onExit)
   })
 }
+
 
