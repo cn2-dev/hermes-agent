@@ -76,7 +76,7 @@ function ownedWindowsSsh(lock: null | Record<string, unknown>) {
       }
 
       if (op('read-log')) {
-        return JSON.stringify({ content: 'OPENVERSE_DASHBOARD_READY port=52050\n' })
+        return JSON.stringify({ content: 'HERMES_DASHBOARD_READY port=52050\n' })
       }
 
       return JSON.stringify({ ok: true })
@@ -163,4 +163,5 @@ for (const [label, recorded, current, reused] of [
     assert.ok(spawn?.includes(`"devServer":"${current}"`), 'the new backend is spawned for this renderer')
   })
 }
+
 

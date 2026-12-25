@@ -11,7 +11,7 @@
  *   - reuse an existing desktop-dedicated dashboard via a lockfile + an
  *     AUTHENTICATED /api/status probe (pid liveness alone is insufficient),
  *   - spawn a fresh detached `--isolated --port 0` dashboard and scrape its
- *     `OPENVERSE_DASHBOARD_READY port=<n>` readiness line,
+ *     `HERMES_DASHBOARD_READY port=<n>` readiness line,
  *   - adopt the token the dashboard actually serves (served-token adoption),
  *   - clean up a stale dashboard only when it is provably ours.
  *
@@ -1862,5 +1862,6 @@ export {
   validateRemotePath,
   writeLockfile
 }
+
 
 

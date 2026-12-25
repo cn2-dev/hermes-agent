@@ -117,7 +117,7 @@ test('the complete connect path keeps atomic spawn off argv and delivers the exp
 
     if (script.includes("'process-state'")) {return JSON.stringify({ alive: true, owned: true, indeterminate: false })}
 
-    if (script.includes("'read-log'")) {return JSON.stringify({ content: 'OPENVERSE_BACKEND_READY port=5555' })}
+    if (script.includes("'read-log'")) {return JSON.stringify({ content: 'HERMES_BACKEND_READY port=5555' })}
 
     return '{"ok":true}'
   } }
@@ -164,4 +164,5 @@ test.runIf(process.platform === 'win32')('the real Windows probe finds a .cmd-on
     fs.rmSync(home, { recursive: true, force: true })
   }
 })
+
 

@@ -126,7 +126,7 @@ function ownedBackendSsh(lock: Record<string, unknown>): { calls: string[]; exec
         [/print\("OWNED"/, 'OWNED\n'],
         [/pidfd_open/, 'TERMINATED\n'],
         [/grep -q ssh-session-token-file/, 'YES\n'],
-        [/cat .*\.log/, 'OPENVERSE_DASHBOARD_READY port=52050\n']
+        [/cat .*\.log/, 'HERMES_DASHBOARD_READY port=52050\n']
       ]
 
       return rules.find(([matcher]) => matcher.test(cmd))?.[1] ?? ''
@@ -180,4 +180,5 @@ for (const [label, recorded, current, reused] of [
     assert.ok(spawn?.includes(JSON.stringify({ devServer: current }).slice(1, -1)), 'the new record names its renderer')
   })
 }
+
 

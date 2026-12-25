@@ -3149,7 +3149,7 @@ function getVenvPython(venvRoot) {
 // This makes "no flashing windows" a property of the one backend launch rather
 // than a flag that has to be remembered at every descendant spawn site. Restoring
 // console python also restores stdout, so the backend announces its port on the
-// normal OPENVERSE_DASHBOARD_READY stdout line and no ready-file side channel is
+// normal HERMES_DASHBOARD_READY stdout line and no ready-file side channel is
 // needed.
 
 // resolveGitBinary — locate git.exe on Windows. A fresh installer-driven
@@ -17579,6 +17579,7 @@ app.on('window-all-closed', () => {
     app.quit()
   }
 })
+
 
 
 
