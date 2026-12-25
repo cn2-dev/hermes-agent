@@ -261,11 +261,11 @@ def _serialize_payload(event: str, kwargs: dict[str, Any], delivery_id: str) -> 
 def _build_delivery(event: str, target: WebhookTarget, body: bytes, delivery_id: str) -> dict[str, Any]:
     headers = {
         "Content-Type": "application/json", "User-Agent": "Hermes-Agent-Outbound-Webhook",
-        "X-Hermes-Event": event, "X-Hermes-Delivery": delivery_id,
+        "X-Openverse-Event": event, "X-Openverse-Delivery": delivery_id,
     }
     if target.secret:
         digest = hmac.new(target.secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
-        headers["X-Hermes-Signature-256"] = f"sha256={digest}"
+        headers["X-Openverse-Signature-256"] = f"sha256={digest}"
     return {"url": target.url, "label": target.label, "event": event, "body": body, "headers": headers, "timeout": target.timeout}
 
 

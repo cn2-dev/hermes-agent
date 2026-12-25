@@ -49,9 +49,9 @@ def hermes_home_globs() -> tuple[str, ...]:
     """Every place a Hermes data root can sit by default: suffixed channel roots, the legacy Windows
     root, and the per-package roots of MSIX builds that ran with filesystem virtualisation."""
     if _WIN:
-        return ("%LOCALAPPDATA%/hermes*", "%USERPROFILE%/.hermes",
-                "%LOCALAPPDATA%/Packages/NousResearch*_*/LocalCache/Local/hermes*")
-    return ("~/.hermes*",)
+        return ("%LOCALAPPDATA%/OPEN-VERSE*", "%USERPROFILE%/.openverse",
+                "%LOCALAPPDATA%/Packages/NousResearch*_*/LocalCache/Local/OPEN-VERSE*")
+    return ("~/.openverse*",)
 
 
 def gateway_service_definition_globs() -> tuple[str, ...]:

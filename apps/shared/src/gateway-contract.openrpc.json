@@ -674,7 +674,7 @@
     },
     {
       "name": "connectors.operation.wake",
-      "summary": "The browser leg came back (hermes://connections/done): read the accounts now, not at the next tick.",
+      "summary": "The browser leg came back (openverse://connections/done): read the accounts now, not at the next tick.",
       "params": [
         {
           "name": "params",

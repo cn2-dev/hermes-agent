@@ -29,12 +29,12 @@ function request(sequence: number = 65536, token: string = 'ab12cd34ef56ab78'): 
     identity: {
       token,
       displayName: 'OPEN-VERSE no-registry-needed',
-      appId: `com.nousresearch.hermes-channel-${token}`,
-      appNamePascal: `HermesChannel${token}`,
-      artifactNamePascal: `HermesChannel${token}`,
-      cliName: 'hermes-no-registry-needed',
-      windowsExecutableName: 'hermes-no-registry-needed',
-      msixAppIdWithOrg: `NousResearch.HermesChannel${token}`
+      appId: `dev.cn2.openverse-channel-${token}`,
+      appNamePascal: `OpenVerseChannel${token}`,
+      artifactNamePascal: `OpenVerseChannel${token}`,
+      cliName: 'openverse-no-registry-needed',
+      windowsExecutableName: 'openverse-no-registry-needed',
+      msixAppIdWithOrg: `CN2.OpenVerseChannel${token}`
     },
     bundleEnv: { OPENVERSE_PREVIEW_FULL_CONNECTORS: '1' },
     publicBase: 'https://builds.example.test'

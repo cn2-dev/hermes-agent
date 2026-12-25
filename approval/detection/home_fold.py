@@ -128,7 +128,7 @@ def _home_spellings(paths, command: str) -> list[str]:
     """Every spelling a shell uses for one of *paths*: as written (native and Git Bash drive form)
     and the same location written through a home variable — ``~``, ``$HOME``, ``$LOCALAPPDATA`` /
     ``%LOCALAPPDATA%``, ``$USERPROFILE``. Windows's default HERMES_HOME nests under the profile,
-    which Git Bash reaches as ``/c/Users/<me>/AppData/Local/hermes``; folding only the absolute
+    which Git Bash reaches as ``/c/Users/<me>/AppData/Local/OPEN-VERSE``; folding only the absolute
     native form left that spelling — and its ``~/…`` and ``$LOCALAPPDATA/…`` siblings — unmatched.
     The variable spellings are only derived when *command* writes one of ``~``, ``$``, ``%``, so a
     command with no variable syntax costs nothing beyond its own absolute prefixes."""
