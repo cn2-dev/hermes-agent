@@ -430,7 +430,7 @@ trace-upload = ["huggingface-hub==1.33.0"]
 vision = []
 # Desktop Control — Windows UI Automation, screen capture, build execution
 desktop-control = [
-  "uiautomation>=2.2.0; sys_platform == 'win32'",
+  "uiautomation; sys_platform == 'win32'",
   "pywinauto>=0.6.8; sys_platform == 'win32'",
   "pyautogui>=0.9.54",
   "mss>=9.0.1",
