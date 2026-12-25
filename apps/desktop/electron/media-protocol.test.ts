@@ -465,10 +465,10 @@ describe('createMediaProtocolHandler', () => {
         ['native-http', null]
       ])
       expect(fetchRemote).toHaveBeenCalledTimes(2)
-      expect(fetchRemote.mock.calls[0]?.[1].get('x-hermes-gateway-ticket')).toBe('native-ticket-1')
+      expect(fetchRemote.mock.calls[0]?.[1].get('x-openverse-openverse-gateway-ticket')).toBe('native-ticket-1')
       expect(fetchRemote.mock.calls[0]?.[1].get('x-hermes-session-token')).toBeNull()
       expect(fetchRemote.mock.calls[0]?.[2]).toBe('HEAD')
-      expect(fetchRemote.mock.calls[1]?.[1].get('x-hermes-gateway-ticket')).toBe('native-ticket-2')
+      expect(fetchRemote.mock.calls[1]?.[1].get('x-openverse-openverse-gateway-ticket')).toBe('native-ticket-2')
       expect(fetchRemote.mock.calls[1]?.[1].get('range')).toBe('bytes=0-1023')
 
       unregister()
@@ -564,7 +564,7 @@ describe('createMediaProtocolHandler', () => {
       expect(response.status).toBe(206)
       const [rawUrl, headers] = vi.mocked(deps.fetchRemote).mock.calls[0]
       expect(new URL(rawUrl).searchParams.get('profile')).toBe('research')
-      expect(headers.get('x-hermes-gateway-ticket')).toBe('native-ticket')
+      expect(headers.get('x-openverse-openverse-gateway-ticket')).toBe('native-ticket')
       expect(mint.mock.calls).toEqual([['native-http', 'research']])
     } finally {
       unregister()
@@ -588,3 +588,4 @@ describe('createMediaProtocolHandler', () => {
     expect(deps.fetchRemote).not.toHaveBeenCalled()
   })
 })
+

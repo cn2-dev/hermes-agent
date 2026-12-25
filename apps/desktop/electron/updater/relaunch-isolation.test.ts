@@ -42,7 +42,7 @@ beforeEach((): void => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'relaunch-isolation-'))
   hermesHome = path.join(root, 'hermes-home')
   fs.mkdirSync(hermesHome)
-  vi.stubEnv('HERMES_HOME', hermesHome)
+  vi.stubEnv('OPENVERSE_HOME', hermesHome)
   stable = installation('stable')
   canary = installation('canary')
   commit = installation('commit')
@@ -199,3 +199,4 @@ test('cancellation and failed registration remove only their own installation ma
   })
   assert.equal(fs.readFileSync(path.join(marker(canary), 'foreign-data'), 'utf8'), 'keep')
 })
+

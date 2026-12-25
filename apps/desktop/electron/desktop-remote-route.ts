@@ -139,7 +139,7 @@ export function resolveDesktopRemoteRoute({
 
     if (!envToken) {
       throw new Error(
-        'HERMES_DESKTOP_REMOTE_URL is set but HERMES_DESKTOP_REMOTE_TOKEN is not. ' +
+        'OPENVERSE_DESKTOP_REMOTE_URL is set but OPENVERSE_DESKTOP_REMOTE_TOKEN is not. ' +
           'Both must be provided to connect to a remote OPEN-VERSE backend.'
       )
     }
@@ -260,3 +260,4 @@ export function registryPrimaryBootRoute(registry: ConnectionRegistry): DesktopR
 
   return resolveRegistryPrimaryRoute(registry)
 }
+

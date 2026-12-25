@@ -28,7 +28,7 @@
  */
 
 // Relative, not `@hermes/shared`: esbuild bundles electron/ without tsconfig paths.
-import { HERMES_CLOUD_MANAGED, isHermesCloudUrl } from '../../shared/src/hermes-cloud'
+import { OPENVERSE_CLOUD_MANAGED, isHermesCloudUrl } from '../../shared/src/hermes-cloud'
 
 import {
   cloudMachineLink,
@@ -88,7 +88,7 @@ export interface RegistryConnection {
    * fingerprint, so one shared `token` made every reconnect reap the other
    * profile's live serve (#142454). `token` stays the legacy fallback. */
   ownerTokens?: Record<string, unknown>
-  /** OPEN-VERSE Cloud machine sync (the gateway's, hermes_cli/gateway_connections.py): the account
+  /** OPEN-VERSE Cloud machine sync (the gateway's, OPENVERSE_cli/gateway_connections.py): the account
    *  (`${sub}:${org}`) and portal machine id this row stands for. Routing hints only; a
    *  bearer's audience still comes from that account's listing (cloud-gateway-machines.ts). */
   cloudAccountId?: string
@@ -601,7 +601,7 @@ function normalizedSshTarget(route: { host?: unknown; port?: unknown; user?: unk
  * route's REMOTE descriptor — so the forced-local child pools under the
  * `conn:local::<profile>` form instead (colons are invalid in profile names,
  * so it cannot collide). A concrete named profile that does not exist on
- * this machine is refused instead of spawned. `default` is `$HERMES_HOME`
+ * this machine is refused instead of spawned. `default` is `$OPENVERSE_HOME`
  * itself, so it always exists here and is never refused. A per-profile
  * remote override still delegates to the legacy profile route.
  */
@@ -642,7 +642,7 @@ export function resolveRegistryLocalRoute(
     // A concrete named profile that does not exist on this machine is
     // remote-only. Spawning it locally is the #90477 loop, so refuse. An
     // unprofiled call is enumeration, not a dial. `default` lives at
-    // $HERMES_HOME, not profiles/default, so This device -> default always
+    // $OPENVERSE_HOME, not profiles/default, so This device -> default always
     // force-locals. A profile that exists locally still force-locals so
     // "This device" does not dial the remote.
     if (concrete && profileKey !== 'default' && opts.localProfileExists === false) {
@@ -999,7 +999,7 @@ function pickCanonicalConnection<T extends { connection: RegistryConnection; ord
 export interface UpdateEligibility {
   eligible: boolean
   /** Present when not eligible: 'cloud-managed' (platform updates it). */
-  reason?: typeof HERMES_CLOUD_MANAGED
+  reason?: typeof OPENVERSE_CLOUD_MANAGED
 }
 
 /**
@@ -1010,7 +1010,7 @@ export interface UpdateEligibility {
  */
 export function updateEligibility(connection: RegistryConnection): UpdateEligibility {
   if (connection.kind === 'cloud' || cloudMachineLink(connection) !== null || isHermesCloudUrl(connection.url)) {
-    return { eligible: false, reason: HERMES_CLOUD_MANAGED }
+    return { eligible: false, reason: OPENVERSE_CLOUD_MANAGED }
   }
 
   return { eligible: true }
@@ -1990,3 +1990,4 @@ export function setConnectionLaunchMode(registry: ConnectionRegistry, launchMode
 
   return { ...registry, launchMode }
 }
+

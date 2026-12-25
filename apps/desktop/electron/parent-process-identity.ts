@@ -1,11 +1,11 @@
 export type ParentWatchdogEnv = {
-  HERMES_PARENT_PID: string
-  HERMES_PARENT_START_MARKER?: string
-  HERMES_PARENT_NONCE?: string
-  /** Spawn tag consumed by hermes_cli.process_identity (`v1:<install>:<purpose>:<spawner_pid>:<spawner_create_s>`).
+  OPENVERSE_PARENT_PID: string
+  OPENVERSE_PARENT_START_MARKER?: string
+  OPENVERSE_PARENT_NONCE?: string
+  /** Spawn tag consumed by OPENVERSE_cli.process_identity (`v1:<install>:<purpose>:<spawner_pid>:<spawner_create_s>`).
    *  Install is `-` (unknown) from the Desktop — the Python side scopes by
    *  venv membership, so the tag only needs lineage, not install identity. */
-  HERMES_SPAWN?: string
+  OPENVERSE_SPAWN?: string
 }
 
 /**
@@ -36,8 +36,8 @@ export function parentWatchdogEnv(pid: number, startMarker: string | null, nonce
     throw new Error('Parent watchdog requires a positive process ID.')
   }
 
-  const env: ParentWatchdogEnv = { HERMES_PARENT_PID: String(pid) }
-  env.HERMES_SPAWN = spawnTag(pid, startMarker)
+  const env: ParentWatchdogEnv = { OPENVERSE_PARENT_PID: String(pid) }
+  env.OPENVERSE_SPAWN = spawnTag(pid, startMarker)
 
   if (startMarker === null) {
     return env
@@ -47,13 +47,13 @@ export function parentWatchdogEnv(pid: number, startMarker: string | null, nonce
     throw new Error('Parent watchdog marker and nonce must be non-empty.')
   }
 
-  env.HERMES_PARENT_START_MARKER = startMarker
-  env.HERMES_PARENT_NONCE = nonce
+  env.OPENVERSE_PARENT_START_MARKER = startMarker
+  env.OPENVERSE_PARENT_NONCE = nonce
 
   return env
 }
 
-/** Build the `HERMES_SPAWN` tag mirrored by hermes_cli/process_identity.py.
+/** Build the `OPENVERSE_SPAWN` tag mirrored by OPENVERSE_cli/process_identity.py.
  *  The Desktop only ever spawns backend servers, so purpose is `serve`; the
  *  spawner create-time is derived from the same `winms:` marker the parent
  *  watchdog uses (seconds, 3 decimals), `-` when the marker probe failed. */
@@ -70,3 +70,4 @@ export function spawnTag(pid: number, startMarker: string | null): string {
 
   return `v1:-:serve:${pid}:${createPart}`
 }
+

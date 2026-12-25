@@ -8,9 +8,9 @@ import { shortSocketTmpDir } from './local-gateway.test-helpers'
 
 test('the ensure client inherits the caller-scrubbed parent env, not the raw Desktop env', async () => {
   // #68367: a sibling profile's `gateway ensure` must not see the launch profile's dotenv
-  // credentials. The parent env passed in IS the environment; only HERMES_HOME and the
+  // credentials. The parent env passed in IS the environment; only OPENVERSE_HOME and the
   // backend's own entries are layered on top.
-  const printEnv = ['-e', 'process.stdout.write(JSON.stringify({ leak: process.env.LEAK ?? null, home: process.env.HERMES_HOME, own: process.env.OWN }))']
+  const printEnv = ['-e', 'process.stdout.write(JSON.stringify({ leak: process.env.LEAK ?? null, home: process.env.OPENVERSE_HOME, own: process.env.OWN }))']
 
   const result = await runGatewayEnsure(
     { command: process.execPath, args: printEnv, env: { OWN: '1' }, shell: false },
@@ -23,16 +23,16 @@ test('the ensure client inherits the caller-scrubbed parent env, not the raw Des
 })
 
 test('the ensure client never hands a dev renderer origin to the long-lived local gateway', async () => {
-  // A dev Desktop's own env names its renderer (HERMES_DESKTOP_DEV_SERVER). The gateway `ensure`
+  // A dev Desktop's own env names its renderer (OPENVERSE_DESKTOP_DEV_SERVER). The gateway `ensure`
   // starts outlives that session, and Desktop reaches it through main-process HTTP and Origin-less
   // socket dials, so it needs no renderer origin; inherited, it would keep trusting that port.
-  const printEnv = ['-e', 'process.stdout.write(JSON.stringify(process.env.HERMES_DESKTOP_DEV_SERVER ?? null))']
+  const printEnv = ['-e', 'process.stdout.write(JSON.stringify(process.env.OPENVERSE_DESKTOP_DEV_SERVER ?? null))']
 
   const result = await runGatewayEnsure(
-    { command: process.execPath, args: printEnv, env: { HERMES_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174' }, shell: false },
+    { command: process.execPath, args: printEnv, env: { OPENVERSE_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174' }, shell: false },
     process.cwd(),
     '/home/x/.hermes',
-    { PATH: process.env.PATH ?? '', HERMES_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174' }
+    { PATH: process.env.PATH ?? '', OPENVERSE_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174' }
   )
 
   expect(JSON.parse(result.stdout)).toBeNull()
@@ -128,8 +128,8 @@ test.skipIf(process.platform === 'win32').each([0o700, 0o750, 0o701])('native HT
     const descriptor = { gatewayEndpoint: endpoint, baseUrl: endpoint.api_origin }
     const a = await nativeGatewayHttpHeaders(descriptor, endpoint.api_origin + '/api/config')
     const b = await nativeGatewayHttpHeaders(descriptor, endpoint.api_origin + '/api/config')
-    expect(a).toEqual({ 'x-hermes-gateway-ticket': 'grant-1' })
-    expect(b).toEqual({ 'x-hermes-gateway-ticket': 'grant-2' })
+    expect(a).toEqual({ 'x-openverse-openverse-gateway-ticket': 'grant-1' })
+    expect(b).toEqual({ 'x-openverse-openverse-gateway-ticket': 'grant-2' })
     expect(requests.map(r => r.params)).toEqual([1, 2].map(() => ({ profile_id: home, instance_id: 'owner', purpose: 'native-http' })))
     await expect(nativeGatewayHttpHeaders(descriptor, 'http://127.0.0.1:4567/api/config')).rejects.toThrow('origin')
     expect(requests).toHaveLength(2)
@@ -262,13 +262,13 @@ test('private dial credential is one-use and bound to the requesting native wind
   dial.searchParams.delete('ticket')
   const url = dial.toString()
   expect(url).not.toContain('private-ticket')
-  const details = { url, webContentsId: 8, resourceType: 'webSocket', requestHeaders: { Origin: 'http://renderer', 'Sec-WebSocket-Protocol': 'hermes-gateway-v1, hermes-gateway-ticket.private-ticket' } }
+  const details = { url, webContentsId: 8, resourceType: 'webSocket', requestHeaders: { Origin: 'http://renderer', 'Sec-WebSocket-Protocol': 'hermes-gateway-v1, hermes-openverse-gateway-ticket.private-ticket' } }
   expect(dials.headers(details)).toBeNull()
   // The dial may cross a loopback proxy that rewrites host:port but keeps the nonce.
   const proxied = url.replace('127.0.0.1:1234', '127.0.0.1:4321')
   const headers = dials.headers({ ...details, url: proxied, webContentsId: 7 })!
   expect(headers).not.toHaveProperty('Origin')
-  expect(headers['Sec-WebSocket-Protocol']).toBe('hermes-gateway-v1, hermes-gateway-ticket.private-ticket')
+  expect(headers['Sec-WebSocket-Protocol']).toBe('hermes-gateway-v1, hermes-openverse-gateway-ticket.private-ticket')
   expect(dials.headers({ ...details, webContentsId: 7 })).toBeNull()
 })
 
@@ -492,7 +492,7 @@ test.skipIf(process.platform === 'win32')('a group-accessible control socket is 
   }
 })
 
-// R7: the profile home keeps the operator's mode (Python `home_mode_unsafe`: HERMES_HOME_MODE
+// R7: the profile home keeps the operator's mode (Python `home_mode_unsafe`: OPENVERSE_HOME_MODE
 // 0750/0701, a 0755 home); only write by another user can swap the socket. The socket stays 0600.
 test.skipIf(process.platform === 'win32')('a supported home mode mints its ticket; a home others can write is refused', async () => {
   const fs = await import('node:fs/promises')
@@ -759,3 +759,5 @@ test('an update-paused ensure refusal points to the restart that completes its t
     code: 6, stdout: JSON.stringify({ state: 'draining', reason_code: 'update_paused', endpoint: null })
   }))).rejects.toThrow('Gateway draining (update_paused). Use hermes gateway restart for recovery.')
 })
+
+

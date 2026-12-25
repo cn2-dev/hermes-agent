@@ -9,26 +9,26 @@ import { hiddenWindowsChildOptions, windowsShellCommand } from './windows-child-
  * The header a private native grant travels in.
  *
  * This is a WIRE NAME owned by the runtime, not a brand surface: the bundled
- * runtime reads it in `hermes_cli/dashboard_auth/native_http.py` (`HEADER`).
- * The v2.0.0 rebrand renamed it here to `X-OPEN-VERSE-Gateway-Ticket` while
+ * runtime reads it in `OPENVERSE_cli/dashboard_auth/native_http.py` (`HEADER`).
+ * The v2.0.0 rebrand renamed it here to `X-OPEN-VERSE-openverse-gateway-ticket` while
  * the runtime kept reading the original spelling, so every native REST call
  * came back `401 Unauthorized`: the gateway answered, the Desktop could not
  * use it, and the workspace sat on "Still connecting to the local gateway"
  * forever. A brand rename must never rename a protocol.
  */
-export const NATIVE_GATEWAY_TICKET_HEADER = 'x-hermes-gateway-ticket'
+export const NATIVE_GATEWAY_TICKET_HEADER = 'x-openverse-openverse-gateway-ticket'
 
 /**
  * The branded spelling the 2026 v2.0.0 rebrand introduced. The runtime never
  * read it, but a renderer could still present one: strip it like the canonical
  * name so no credential the renderer owns can ride a dial.
  */
-const NATIVE_GATEWAY_TICKET_HEADER_ALIAS = 'x-open-verse-gateway-ticket'
+const NATIVE_GATEWAY_TICKET_HEADER_ALIAS = 'x-open-verse-openverse-gateway-ticket'
 
 /**
  * The cold-start budget the Desktop asks `hermes gateway ensure` for.
  *
- * The CLI's own default is 60 s, and that default is HARD: `hermes_cli/gateway_runtime_progress.py`
+ * The CLI's own default is 60 s, and that default is HARD: `OPENVERSE_cli/gateway_runtime_progress.py`
  * extends an adaptive deadline only for an in-process client, while an explicit `--timeout` (the
  * form Desktop uses) never extends. The renderer's boot wait is 300 s
  * (`BACKEND_BOOT_WAIT_TIMEOUT_MS`), so a Windows cold start that needs 60-90 s — the platform
@@ -45,7 +45,7 @@ const NATIVE_GATEWAY_TICKET_HEADER_ALIAS = 'x-open-verse-gateway-ticket'
 export const GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS = 240
 
 // `hermes gateway ensure` answers with a protocol verdict (ready, or `starting: deadline`) within
-// its own startup deadline: `--timeout` (hermes_cli/gateway_runtime.py DEFAULT_ENSURE_TIMEOUT) is
+// its own startup deadline: `--timeout` (OPENVERSE_cli/gateway_runtime.py DEFAULT_ENSURE_TIMEOUT) is
 // what the Desktop asks for. The client is killed only after that deadline plus interpreter start
 // and verdict output, so a slow-but-valid cold start is never reported as "produced no result".
 export const GATEWAY_ENSURE_PROTOCOL_DEADLINE_MS = GATEWAY_ENSURE_COLD_START_TIMEOUT_SECONDS * 1000
@@ -116,7 +116,7 @@ export function runGatewayEnsure(
   return new Promise((resolve, reject) => {
     // The gateway this starts outlives a dev session and Desktop reaches it without an Origin
     // (main-process HTTP, Origin-stripped socket dials): it never trusts the dev renderer.
-    const { HERMES_DESKTOP_DEV_SERVER: _devServer, ...env } = mountFreeEnv({ ...parentEnv, HERMES_HOME: home, ...backend.env }, backend.command, execPath)
+    const { OPENVERSE_DESKTOP_DEV_SERVER: _devServer, ...env } = mountFreeEnv({ ...parentEnv, OPENVERSE_HOME: home, ...backend.env }, backend.command, execPath)
     // shell: true hands cmd.exe one command line it cuts at the first unquoted space,
     // so an install under `C:\Users\John Doe\...` must arrive quoted (#74064).
     const child = spawn(windowsShellCommand(backend.command, Boolean(backend.shell)), backend.args, hiddenWindowsChildOptions({ cwd, env, shell: backend.shell, stdio: ['ignore', 'pipe', 'pipe'] }))
@@ -503,7 +503,7 @@ export function createLocalGatewayDials() {
   }
 }
 
-// A profile home keeps the operator's mode (Python `home_mode_unsafe`: HERMES_HOME_MODE 0750/0701,
+// A profile home keeps the operator's mode (Python `home_mode_unsafe`: OPENVERSE_HOME_MODE 0750/0701,
 // a 0755 home): read/search bits grant nothing against the 0600 socket; only write by another user
 // could swap it. Group-write is safe only for a proven-private group without an ACL, which Node
 // cannot establish (no xattrs/NSS): a group-writable home returns true so the caller hands the
@@ -581,7 +581,7 @@ export function routedGatewayEndpoint(endpoint: GatewayEndpoint, urlOrProfile: s
   if (profile === ownName) {return endpoint}
 
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(profile)) {throw new Error('Invalid profile route')}
-  // The root home is the endpoint's own profile_id (Python resolved it); the raw launch HERMES_HOME
+  // The root home is the endpoint's own profile_id (Python resolved it); the raw launch OPENVERSE_HOME
   // may be a symlink, and a ticket for an unresolved sibling home fails 'Noncanonical' (B2-17).
   const root = path.basename(path.dirname(endpoint.profile_id)) === 'profiles' ? path.dirname(path.dirname(endpoint.profile_id)) : endpoint.profile_id
   const home = profile === 'default' ? root : path.join(root, 'profiles', profile)
@@ -842,7 +842,7 @@ export async function mintLocalGatewayTicket(endpoint: GatewayEndpoint, purpose:
   const home = endpoint.profile_id
   // A served secondary has no socket of its own: the default multiplexer's control socket
   // mints its tickets (bound to the secondary's profile_id). Same rule as
-  // hermes_cli.gateway_runtime.control_home_for.
+  // OPENVERSE_cli.gateway_runtime.control_home_for.
   const controlHome = endpoint.control_home || home
 
   const groupWritable: string[] = []
@@ -891,3 +891,5 @@ export async function mintLocalGatewayTicket(endpoint: GatewayEndpoint, purpose:
     })
   })
 }
+
+

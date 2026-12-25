@@ -2,7 +2,7 @@
 // host's backend (for example in a sandbox behind the plugin's launcher). One
 // file per profile: `<hermes root>/profiles_run_elsewhere/<profile>.json`, whose
 // presence is the marker and whose `{"plugin": "<id>"}` only names the owner
-// (`hermes_cli/profiles_run_elsewhere.py`).
+// (`OPENVERSE_cli/profiles_run_elsewhere.py`).
 //
 // The desktop reads it to fail closed: while a profile is marked, nothing on
 // this host may start or serve it, so a profile whose route to its launcher is
@@ -92,3 +92,4 @@ export function assertProfileMayRunLocally(hermesRoot: string, profile: null | s
     `Profile "${name}" ${runner}, but this app has no connection to it. OPEN-VERSE won't start it on this computer.`
   )
 }
+

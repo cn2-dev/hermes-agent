@@ -37,7 +37,6 @@ export const esBoot = {
     googleSignInWaiting: 'Esperando el inicio de sesión de Google en el navegador...',
     googleSignInReopen: 'Volver a abrir el navegador',
     googleSignInCancel: 'Cancelar',
-    googleSignInContinueLocally: 'Continuar sin iniciar sesión',
     googleSignInConfigTitle: 'El inicio de sesión de Google aún no está configurado',
     googleSignInConfigBody:
       'Un administrador debe definir una vez el Client ID de OAuth de escritorio para esta instalación:',

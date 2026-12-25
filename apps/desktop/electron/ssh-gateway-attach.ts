@@ -7,7 +7,7 @@ import { GATEWAY_TICKET_PURPOSES, type GatewayEndpoint, type GatewayTicketPurpos
 /**
  * Desktop's SSH connection to the remote host's own OPEN-VERSE gateway: the host commands
  * `hermes gateway tickets --probe|--serve --json` and `hermes gateway attach [--start] --json`
- * (hermes_cli/gateway_runtime_tickets.py, hermes_cli/gateway_runtime_cli.py).
+ * (OPENVERSE_cli/gateway_runtime_tickets.py, OPENVERSE_cli/gateway_runtime_cli.py).
  *
  * - The probe runs once per connect. Only a definite answer that the host lacks it (the command
  *   ran and exited non-zero, as an older OPEN-VERSE without `tickets` does, or answered without
@@ -73,7 +73,7 @@ const ATTACH_MIN_MS = ATTACH_REMOTE_MARGIN_MS + 5_000
 /** What the flow keeps after attach: the forward (DEFAULT_FORWARD_TIMEOUT_MS, 15 s) and the ticket
  *  command's hello (20 s). */
 export const ATTACH_FOLLOW_UP_RESERVE_MS = 35_000
-const EXIT_MARKER = '__HERMES_DESKTOP_EXIT='
+const EXIT_MARKER = '__OPENVERSE_DESKTOP_EXIT='
 
 export const SERVICE_SESSION_NOT_RUNNING =
   "OPEN-VERSE gateway is not running on that machine. Start OPEN-VERSE from a normal (non-administrator) window on that machine's desktop."
@@ -157,13 +157,13 @@ export type ProbeOutcome =
  * hung CLI) is indeterminate.
  */
 export function classifyProbeOutput(stdout: string): ProbeOutcome {
-  const probe = parseTicketsProbe(String(stdout || '').replace(/__HERMES_DESKTOP_EXIT=\d+/g, ''))
+  const probe = parseTicketsProbe(String(stdout || '').replace(/__OPENVERSE_DESKTOP_EXIT=\d+/g, ''))
 
   if (probe) {
     return { kind: 'supported', probe }
   }
 
-  const exit = /__HERMES_DESKTOP_EXIT=(\d+)/.exec(String(stdout || ''))
+  const exit = /__OPENVERSE_DESKTOP_EXIT=(\d+)/.exec(String(stdout || ''))
 
   if (!exit) {
     return { kind: 'indeterminate', reason: 'the probe reported no exit status' }
@@ -336,8 +336,8 @@ export async function attachSshGateway(
     throw attachError(`Could not run hermes gateway attach: ${cause?.message || cause}`, 'gateway-attach-retry', { cause })
   }
 
-  const code = Number(/__HERMES_DESKTOP_EXIT=(\d+)/.exec(stdout)?.[1] ?? NaN)
-  const payload = lastJsonLine(stdout.replace(/__HERMES_DESKTOP_EXIT=\d+/, ''))
+  const code = Number(/__OPENVERSE_DESKTOP_EXIT=(\d+)/.exec(stdout)?.[1] ?? NaN)
+  const payload = lastJsonLine(stdout.replace(/__OPENVERSE_DESKTOP_EXIT=\d+/, ''))
 
   if (!payload) {
     throw attachError(`hermes gateway attach gave no answer (exit ${Number.isNaN(code) ? 'unknown' : code}).`, 'gateway-attach-retry')
@@ -426,7 +426,7 @@ export function createSshGatewayTickets(
         throw Object.assign(new Error(message), { kind: 'gateway-profile-refused', code })
       }
 
-      throw Object.assign(new Error(`Gateway ticket refused: ${message}`), { kind: 'gateway-ticket-refused', code })
+      throw Object.assign(new Error(`Gateway ticket refused: ${message}`), { kind: 'openverse-gateway-ticket-refused', code })
     },
     close: () => channel.close()
   }
@@ -652,3 +652,5 @@ export async function discardDeadSshState<TState extends { ssh?: { close: () => 
   stopKeepalive(scope)
   states.delete(scope)
 }
+
+

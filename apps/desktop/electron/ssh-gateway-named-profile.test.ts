@@ -61,8 +61,8 @@ function ticketsServe(command: string) {
 const ssh = {
   exec: async (command: string) =>
     command.includes('--probe')
-      ? `${JSON.stringify({ protocol: 1, purposes: ['native-http', 'native-profile-create', 'native-profile-registry', 'interactive'], windows_service_session: false })}\n__HERMES_DESKTOP_EXIT=0\n`
-      : `${JSON.stringify({ state: 'ready', endpoint: endpointFor(profileOf(command)) })}\n__HERMES_DESKTOP_EXIT=0\n`,
+      ? `${JSON.stringify({ protocol: 1, purposes: ['native-http', 'native-profile-create', 'native-profile-registry', 'interactive'], windows_service_session: false })}\n__OPENVERSE_DESKTOP_EXIT=0\n`
+      : `${JSON.stringify({ state: 'ready', endpoint: endpointFor(profileOf(command)) })}\n__OPENVERSE_DESKTOP_EXIT=0\n`,
   openLines: ticketsServe
 }
 
@@ -110,7 +110,9 @@ describe('a named profile on an attached SSH host', () => {
     const descriptor = await ensureFor('solo')
 
     await expect(nativeGatewayHttpHeaders(descriptor, `${descriptor.baseUrl}/api/sessions?profile=solo`)).resolves.toMatchObject({
-      'x-hermes-gateway-ticket': 'tk-native-http@solo'
+      'x-openverse-openverse-gateway-ticket': 'tk-native-http@solo'
     })
   })
 })
+
+

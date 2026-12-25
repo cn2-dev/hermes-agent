@@ -9,13 +9,13 @@
 
 import path from 'node:path'
 
-/** A HERMES_HOME rooted inside a `profiles/` directory names the profile's
+/** An OPENVERSE_HOME rooted inside a `profiles/` directory names the profile's
  * parent (the home), not the profile directory itself. */
-function normalizeHermesHomeRoot(hermesHome, pathModule) {
-  if (!hermesHome) {
-    return hermesHome
+function normalizeOpenverseHomeRoot(openverseHome, pathModule) {
+  if (!openverseHome) {
+    return openverseHome
   }
-  const resolved = pathModule.resolve(String(hermesHome))
+  const resolved = pathModule.resolve(String(openverseHome))
   const parent = pathModule.dirname(resolved)
   if (pathModule.basename(parent).toLowerCase() === 'profiles') {
     return pathModule.dirname(parent)
@@ -23,41 +23,41 @@ function normalizeHermesHomeRoot(hermesHome, pathModule) {
   return resolved
 }
 
-export function platformDefaultHermesHome(home, env = process.env, platform = process.platform) {
-  const suffix = env.HERMES_DATA_DIR_SUFFIX || ''
+export function platformDefaultOpenverseHome(home, env = process.env, platform = process.platform) {
+  const suffix = env.OPENVERSE_DATA_DIR_SUFFIX || ''
   if (platform === 'win32') {
     const base = (env.LOCALAPPDATA || '').trim() || path.win32.join(home, 'AppData', 'Local')
-    return path.win32.join(base, 'hermes') + suffix
+    return path.win32.join(base, 'OPEN-VERSE') + suffix
   }
-  return path.posix.join(home, '.hermes') + suffix
+  return path.posix.join(home, '.openverse') + suffix
 }
 
 export function resolveDesktopUserData(defaultPath, env = process.env) {
-  return env.HERMES_DESKTOP_USER_DATA_DIR
-    ? path.resolve(env.HERMES_DESKTOP_USER_DATA_DIR)
-    : defaultPath + (env.HERMES_DATA_DIR_SUFFIX || '')
+  return env.OPENVERSE_DESKTOP_USER_DATA_DIR
+    ? path.resolve(env.OPENVERSE_DESKTOP_USER_DATA_DIR)
+    : defaultPath + (env.OPENVERSE_DATA_DIR_SUFFIX || '')
 }
 
-export function resolveDesktopHermesHome({ home, env = process.env, platform = process.platform, directoryExists = () => false, readWindowsHome = () => null }) {
+export function resolveDesktopOpenverseHome({ home, env = process.env, platform = process.platform, directoryExists = () => false, readWindowsHome = () => null }) {
   const paths = platform === 'win32' ? path.win32 : path.posix
-  if (env.HERMES_HOME) {
-    return normalizeHermesHomeRoot(env.HERMES_HOME, paths)
+  if (env.OPENVERSE_HOME) {
+    return normalizeOpenverseHomeRoot(env.OPENVERSE_HOME, paths)
   }
   // Fresh-install rehearsals must not touch the real OPEN-VERSE home.
-  if (env.HERMES_DESKTOP_USER_DATA_DIR) {
-    return paths.join(paths.resolve(env.HERMES_DESKTOP_USER_DATA_DIR), 'hermes-home')
+  if (env.OPENVERSE_DESKTOP_USER_DATA_DIR) {
+    return paths.join(paths.resolve(env.OPENVERSE_DESKTOP_USER_DATA_DIR), 'openverse-home')
   }
-  if (platform === 'win32' && env.HERMES_HOME === undefined) {
+  if (platform === 'win32' && env.OPENVERSE_HOME === undefined) {
     // Explorer can miss setx changes. An explicit empty value opts out of that fallback.
     const registryHome = readWindowsHome()
     if (registryHome) {
-      return normalizeHermesHomeRoot(registryHome, paths)
+      return normalizeOpenverseHomeRoot(registryHome, paths)
     }
   }
-  const defaultHome = platformDefaultHermesHome(home, env, platform)
+  const defaultHome = platformDefaultOpenverseHome(home, env, platform)
   // Keep the legacy migration for ordinary installs, not isolated suffix runs.
-  if (platform === 'win32' && !env.HERMES_DATA_DIR_SUFFIX) {
-    const legacy = paths.join(home, '.hermes')
+  if (platform === 'win32' && !env.OPENVERSE_DATA_DIR_SUFFIX) {
+    const legacy = paths.join(home, '.openverse')
     if (!directoryExists(defaultHome) && directoryExists(legacy)) {
       return legacy
     }

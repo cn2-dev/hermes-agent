@@ -38,6 +38,7 @@ import {
   GOOGLE_CALLBACK_PATH,
   GOOGLE_CLIENT_ID_ENV,
   GOOGLE_TOKEN_ENDPOINT,
+  GOOGLE_TOKEN_EXCHANGE_URL_ENV,
   GOOGLE_USERINFO_ENDPOINT,
   googleClientIdInstruction,
   mergeGoogleUserInfo
@@ -118,6 +119,16 @@ export interface GoogleSignInDeps {
    * binary free of anything secret.
    */
   clientSecret?: () => string | null
+  /** The token exchange endpoint URL, or null.
+   *
+   * OPTIONAL. When set, the authorization code is POSTED HERE instead of
+   * directly to Google's token endpoint. This endpoint (a lightweight
+   * serverless function) adds `client_secret` server-side before forwarding
+   * to Google — so the secret never ships inside the desktop binary.
+   *
+   * Set via OPENVERSE_GOOGLE_TOKEN_EXCHANGE_URL.
+   */
+  tokenExchangeUrl?: () => string | null
   /** Persist the signed-in person. */
   storeAccount: (account: GoogleAccount) => void
   /** Forget the signed-in person. */
@@ -250,6 +261,7 @@ export function createGoogleSignIn(deps: GoogleSignInDeps) {
   const createServer = deps.createServer || http.createServer
   const postForm = deps.postForm || defaultPostForm
   const fetchUserInfo = deps.fetchUserInfo || defaultFetchUserInfo
+  const tokenExchangeUrl = deps.tokenExchangeUrl?.() ?? null
   const log = deps.rememberLog || (() => undefined)
 
   let pending: null | { controller: AbortController; authorizeUrl: string | null } = null
@@ -371,7 +383,7 @@ export function createGoogleSignIn(deps: GoogleSignInDeps) {
             form.client_secret = clientSecret
           }
 
-          const token = await postForm(GOOGLE_TOKEN_ENDPOINT, form, { timeoutMs: TOKEN_REQUEST_TIMEOUT_MS })
+          const token = await postForm(tokenExchangeUrl || GOOGLE_TOKEN_ENDPOINT, form, { timeoutMs: TOKEN_REQUEST_TIMEOUT_MS })
 
           const accessToken = String(token?.access_token || '')
           const idToken = String(token?.id_token || '')

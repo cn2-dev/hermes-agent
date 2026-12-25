@@ -29,7 +29,7 @@ export const USER_DEVICE_CHANGED_CHANNEL = 'hermes:user-device:changed'
 
 /**
  * Never hand the agent the app's secrets or the package manager's dev env: anything named like a
- * credential (tokens, secrets, passwords, keys), the app's own HERMES_* settings (the remote
+ * credential (tokens, secrets, passwords, keys), the app's own OPENVERSE_* settings (the remote
  * connection token among them), and npm/pnpm/Electron launch state. PATH, HOME, locale stay.
  */
 const STRIPPED_ENV = [
@@ -39,7 +39,7 @@ const STRIPPED_ENV = [
   /PASSWD/i,
   /CREDENTIAL/i,
   /_KEY$/i,
-  /^HERMES_/i,
+  /^OPENVERSE_/i,
   /^npm_config_/i,
   /^npm_package_/i,
   /^pnpm_config_/i,
@@ -234,3 +234,4 @@ export function hermesToolsDirs(hermesHome: string, env: NodeJS.ProcessEnv, isWi
 
   return dirs.filter((dir, index) => dirs.indexOf(dir) === index && fs.existsSync(dir))
 }
+

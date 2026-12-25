@@ -232,7 +232,7 @@ test('Windows relaunch gate refuses live and uncertain markers before executing 
       (error: any) => error.kind === 'update-in-progress'
     )
     assert.equal(
-      scripts.some(script => script.includes('hermes_cli.windows_ssh_runtime')),
+      scripts.some(script => script.includes('OPENVERSE_cli.windows_ssh_runtime')),
       false
     )
   }
@@ -317,8 +317,8 @@ test('Windows probe validates OPEN-VERSE and Python topology before selection', 
 
   const explicitCheck = script.indexOf('if($explicit){Assert-NoReparse $explicit $false;')
   const explicitPythonCheck = script.indexOf('Assert-NoReparse $explicitPython $true')
-  const envHome = script.indexOf('$hermesHome=$env:HERMES_HOME')
-  // #118988: HERMES_HOME is trusted only when it is a directory on the remote; anything else
+  const envHome = script.indexOf('$hermesHome=$env:OPENVERSE_HOME')
+  // #118988: OPENVERSE_HOME is trusted only when it is a directory on the remote; anything else
   // (stale User-scope value, client path leaked over SSH) falls back to the remote default.
   const envHomeGuard = script.indexOf('Test-Path -LiteralPath $hermesHome -PathType Container')
   const fallbackJoin = script.indexOf('Join-Path $hermesHome')
@@ -419,7 +419,7 @@ test('the update marker gate stays CLEAR when CLIXML lands after the final Write
 
 test('every parsed Windows PowerShell script silences the progress stream', async () => {
   // The marker gate runs Add-Type (C# compilation) and the spawn/helper scripts
-  // import the remote hermes_cli module — both emit progress records the
+  // import the remote OPENVERSE_cli module — both emit progress records the
   // probe's Get-Item/Get-Command suppression knows nothing about, on the same
   // stdout the parsers read.
   const decode = (command: string, options: SshExecOptions = {}) => scriptFromInvocation(command, options)
@@ -802,7 +802,7 @@ test('helper command enters through the launcher module dispatch and quotes path
 
   const encoded = command.split(' ').pop()!
   const script = Buffer.from(encoded, 'base64').toString('utf16le')
-  assert.match(script, /bin\\hermes\.exe' '--run-module' 'hermes_cli\.windows_ssh_runtime' 'inspect'/)
+  assert.match(script, /bin\\hermes\.exe' '--run-module' 'OPENVERSE_cli\.windows_ssh_runtime' 'inspect'/)
   assert.match(script, /OPEN-VERSE''s/)
   assert.match(script, /C:\\x y\\hermes\.exe/)
 })
@@ -947,3 +947,4 @@ test('managed update drain rechecks Windows PID/create-time ownership before exa
     false
   )
 })
+

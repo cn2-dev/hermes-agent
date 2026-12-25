@@ -29,7 +29,7 @@ test('a bundled launcher keeps its CLI command but names the payload Python for 
     command: '/resources/agent-payload/bin/hermes.exe',
     kind: 'python',
     shell: false,
-    env: { HERMES_RUNTIME_DIR: '/resources/agent-payload/tools' },
+    env: { OPENVERSE_RUNTIME_DIR: '/resources/agent-payload/tools' },
     ticketCommand: '/resources/agent-payload/tools/python/python.exe',
     ticketEnv: { PYTHONPATH: '/resources/agent-payload/repo;/resources/agent-payload/venv/Lib/site-packages' }
   }
@@ -75,3 +75,4 @@ test('backends with no interpreter to name stay refused', async () => {
     await expect(ticketRuntimeFor(backend)).rejects.toThrow('requires the installed OPEN-VERSE Python runtime')
   }
 })
+

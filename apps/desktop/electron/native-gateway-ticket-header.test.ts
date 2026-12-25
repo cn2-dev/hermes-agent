@@ -10,9 +10,9 @@ import {
 import { sshGatewayConnectionDescriptor } from './ssh-gateway-attach'
 
 // The private native grant travels in a header the RUNTIME reads
-// (`hermes_cli/dashboard_auth/native_http.py`: `HEADER = 'x-hermes-gateway-ticket'`).
+// (`OPENVERSE_cli/dashboard_auth/native_http.py`: `HEADER = 'x-openverse-openverse-gateway-ticket'`).
 // The v2.0.0 rebrand renamed the header the Desktop sent to
-// `X-OPEN-VERSE-Gateway-Ticket` while the runtime kept reading the original
+// `X-OPEN-VERSE-openverse-gateway-ticket` while the runtime kept reading the original
 // spelling: every native REST call came back `401 Unauthorized`, the gateway
 // answered but the Desktop could not use it, and the workspace sat on
 // "Still connecting to the local gateway" forever. The wire name is a
@@ -50,8 +50,8 @@ test('the native REST grant travels in the header the runtime reads', async () =
 
   const headers = await nativeGatewayHttpHeaders(descriptor, `${BASE_URL}/api/config`)
 
-  expect(headers).toEqual({ 'x-hermes-gateway-ticket': 'grant-1' })
-  expect(NATIVE_GATEWAY_TICKET_HEADER).toBe('x-hermes-gateway-ticket')
+  expect(headers).toEqual({ 'x-openverse-openverse-gateway-ticket': 'grant-1' })
+  expect(NATIVE_GATEWAY_TICKET_HEADER).toBe('x-openverse-openverse-gateway-ticket')
 })
 
 test('a renderer-presented grant never rides the dial; main attaches its own', () => {
@@ -64,10 +64,12 @@ test('a renderer-presented grant never rides the dial; main attaches its own', (
     resourceType: 'webSocket',
     requestHeaders: {
       Origin: 'file://',
-      'x-hermes-gateway-ticket': 'forged-canonical',
-      'x-open-verse-gateway-ticket': 'forged-branded'
+      'x-openverse-openverse-gateway-ticket': 'forged-canonical',
+      'x-open-verse-openverse-gateway-ticket': 'forged-branded'
     }
   })
 
-  expect(headers).toEqual({ 'x-hermes-gateway-ticket': 'grant-1' })
+  expect(headers).toEqual({ 'x-openverse-openverse-gateway-ticket': 'grant-1' })
 })
+
+

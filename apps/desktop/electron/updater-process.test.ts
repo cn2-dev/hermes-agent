@@ -27,7 +27,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 test('stagedUpdaterSupportsPrewrittenMarker rejects installers predating the self-adopt fix', () => {
   // The real-world trap: an installer staged at first install months ago, never
-  // refreshed because copy_self_to_hermes_home no-ops during --update.
+  // refreshed because copy_self_to_OPENVERSE_home no-ops during --update.
   assert.equal(
     stagedUpdaterSupportsPrewrittenMarker('C:\\OPEN-VERSE\\hermes-setup.exe', {
       stagedMtimeMs: () => MARKER_SELF_ADOPT_EPOCH_MS - 60 * DAY_MS
@@ -305,11 +305,11 @@ test('collectRelaunchArgs drops Electron internals, keeps user/launcher args', (
     '--inspect=9229',
     '--remote-debugging-port=9222',
     '--no-sandbox',
-    'hermes://open/session/abc',
+    'openverse://open/session/abc',
     '--profile=work'
   ]
 
-  assert.deepEqual(collectRelaunchArgs(argv), ['--no-sandbox', 'hermes://open/session/abc', '--profile=work'])
+  assert.deepEqual(collectRelaunchArgs(argv), ['--no-sandbox', 'openverse://open/session/abc', '--profile=work'])
   assert.deepEqual(collectRelaunchArgs(undefined), [])
 })
 
@@ -560,14 +560,14 @@ async function writeLauncher(dir: string, body: string): Promise<string> {
 }
 
 test.skipIf(process.platform === 'win32')(
-  'the ticket-minting launcher probe honours HERMES_PROBE_TIMEOUT_MS',
+  'the ticket-minting launcher probe honours OPENVERSE_PROBE_TIMEOUT_MS',
   async (): Promise<void> => {
     // The ticket path and the usability path must share one budget knob: a
     // stalled machine must not time out ticket minting (which forgets the
     // canonical endpoint) while the runtime probe itself still succeeds.
     const dir: string = await realpathMkdtemp('launcher-budget-')
     const launcher: string = await writeLauncher(dir, 'sleep 30')
-    vi.stubEnv('HERMES_PROBE_TIMEOUT_MS', '300')
+    vi.stubEnv('OPENVERSE_PROBE_TIMEOUT_MS', '300')
 
     try {
       const started: number = Date.now()
@@ -581,3 +581,5 @@ test.skipIf(process.platform === 'win32')(
     }
   }
 )
+
+

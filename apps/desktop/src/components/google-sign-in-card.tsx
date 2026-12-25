@@ -16,8 +16,6 @@ export interface GoogleSignInCardProps {
   clientIdInstruction?: string
   /** Start the browser sign-in. */
   onContinueWithGoogle: () => void
-  /** "Continue without signing in": enter local mode and open the gate. */
-  onContinueLocally?: () => void
   /** Open the browser again at the same authorize URL. */
   onReopenBrowser?: () => void
   /** Give up on the pending browser round trip. */
@@ -122,17 +120,6 @@ export function GoogleSignInCard({
         {busy && onCancel ? (
           <button className="ovg-secondary-button" onClick={onCancel} type="button">
             {t.boot.googleSignInCancel}
-          </button>
-        ) : null}
-
-        {onContinueLocally ? (
-          <button
-            className="ovg-secondary-button"
-            data-testid="google-sign-in-continue-locally"
-            onClick={onContinueLocally}
-            type="button"
-          >
-            {t.boot.googleSignInContinueLocally}
           </button>
         ) : null}
       </div>

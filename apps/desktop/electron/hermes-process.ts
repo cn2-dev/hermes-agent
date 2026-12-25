@@ -5,12 +5,12 @@ import fs from 'node:fs'
  * The OPEN-VERSE runtime executable, matched as a whole argv TOKEN's basename — never an
  * argv substring (root AGENTS.md HX003 forbids argv-substring process identity). A
  * substring check over the full command line matched any process whose path merely
- * contained "hermes" (`vim ~/hermes-notes.txt`, a `/opt/hermesbrew/...` tool), so a
+ * contained "openverse" (`vim ~/hermes-notes.txt`, a `/opt/hermesbrew/...` tool), so a
  * recycled PID could be mistaken for a live gateway. Mirrors the whole-token basename
  * policy in `isSharedRuntime` (package-process-reap.ts) and the Python canonical
  * matchers named in AGENTS.md HX003.
  */
-const HERMES_RUNTIME_BASENAME = /^hermes(?:-agent|-acp)?(?:\.exe|\.cmd)?$/i
+const OPENVERSE_RUNTIME_BASENAME = /^hermes(?:-agent|-acp)?(?:\.exe|\.cmd)?$/i
 
 /** Tokenize a raw command line: `/proc/<pid>/cmdline` is NUL-separated, `ps -o args=`
  *  is whitespace-separated. Either way, split on both so one matcher serves both. */
@@ -52,21 +52,21 @@ function tokensNameGatewaySubcommand(tokens: string[]): boolean {
  *  Python matcher `gateway.status.looks_like_gateway_command_line`:
  *    1. a token whose basename is the OPEN-VERSE executable (`hermes`, launched directly or by
  *       an interpreter such as `python …/hermes gateway run`); or
- *    2. a `hermes_cli.main` / `hermes_cli/main.py` module entry (`python -m hermes_cli.main
+ *    2. a `OPENVERSE_cli.main` / `OPENVERSE_cli/main.py` module entry (`python -m OPENVERSE_cli.main
  *       … gateway run`, the real unmanaged-gateway launch) carrying the `gateway` subcommand.
  *  Shape 2 was missing, so `findRunningGatewayProfiles` could not see a module-launched
  *  gateway at first launch / profile repair. Exported for unit tests. */
 export function commandLineIsHermesRuntime(raw: string): boolean {
   const tokens = commandLineTokens(raw)
 
-  if (tokens.some(token => HERMES_RUNTIME_BASENAME.test(tokenBasename(token)))) {
+  if (tokens.some(token => OPENVERSE_RUNTIME_BASENAME.test(tokenBasename(token)))) {
     return true
   }
 
   const hasModuleEntry = tokens.some(token => {
     const lower = token.toLowerCase()
 
-    return lower === 'hermes_cli.main' || lower === 'hermes_cli/main.py' || lower.endsWith('/hermes_cli/main.py')
+    return lower === 'OPENVERSE_cli.main' || lower === 'OPENVERSE_cli/main.py' || lower.endsWith('/OPENVERSE_cli/main.py')
   })
 
   return hasModuleEntry && tokensNameGatewaySubcommand(tokens)
@@ -100,3 +100,5 @@ export function isHermesProcess(pid: number): boolean {
     }
   }
 }
+
+

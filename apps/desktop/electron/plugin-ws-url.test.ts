@@ -18,7 +18,7 @@ test('a plugin dial carries the grant header once and never in its URL', () => {
   expect(url).not.toContain('grant-1')
   expect(parsed.pathname).toBe('/api/plugins/kanban/events')
   expect(parsed.searchParams.get('board')).toBe('b')
-  const details = { url, webContentsId: 7, resourceType: 'webSocket', requestHeaders: { Origin: 'file://', 'x-hermes-gateway-ticket': 'forged' } }
+  const details = { url, webContentsId: 7, resourceType: 'webSocket', requestHeaders: { Origin: 'file://', 'x-openverse-openverse-gateway-ticket': 'forged' } }
   expect(dials.headers({ ...details, webContentsId: 8 })).toBeNull()
   // A different path carrying the same nonce gets nothing.
   expect(dials.headers({ ...details, url: url.replace('/kanban/events', '/other/events') })).toBeNull()
@@ -27,7 +27,7 @@ test('a plugin dial carries the grant header once and never in its URL', () => {
     expect(dials.headers({ ...details, url: url.replace('ws://127.0.0.1:9', elsewhere) })).toBeNull()
   }
 
-  expect(dials.headers(details)).toEqual({ 'x-hermes-gateway-ticket': 'grant-1' })
+  expect(dials.headers(details)).toEqual({ 'x-openverse-openverse-gateway-ticket': 'grant-1' })
   expect(dials.headers(details)).toBeNull()
 })
 
@@ -121,3 +121,4 @@ test('the shared local dial keeps the gateway socket on an interactive grant', a
   expect(url).toBe('http://127.0.0.1:9|interactive-2')
   expect(mint).toHaveBeenCalledWith(expect.objectContaining({ profile_id: '/home/u/.hermes' }), 'interactive')
 })
+

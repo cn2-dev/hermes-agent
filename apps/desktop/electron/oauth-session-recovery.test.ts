@@ -208,32 +208,32 @@ const jarNames = (app: ReturnType<typeof desktop>) => app.jar.cookies.map(c => c
 test('cookies from the backend this address used to serve are deleted once the gateway refuses them', async () => {
   // The old backend set the bare names; the gateway that took over the address reads only its own.
   const app = desktop({
-    jar: [cookie('hermes_session_at', 'old-at'), cookie('hermes_session_rt', 'old-rt'), cookie('hermes_session_provider', 'basic')],
+    jar: [cookie('OPENVERSE_session_at', 'old-at'), cookie('OPENVERSE_session_rt', 'old-rt'), cookie('OPENVERSE_session_provider', 'basic')],
     slowJar: true,
     readsCookie: name => name.endsWith(`_${GATEWAY}`)
   })
 
   await expect(app.mintTicket()).rejects.toMatchObject({ statusCode: 401 })
 
-  expect(jarNames(app)).toEqual(['hermes_session_provider'])
+  expect(jarNames(app)).toEqual(['OPENVERSE_session_provider'])
   // The retry showed the gateway the old cookies explicitly, and it still answered no_cookie.
   expect(app.sentCookieHeaders).toEqual([
     null,
-    'hermes_session_at=old-at; hermes_session_rt=old-rt; hermes_session_provider=basic'
+    'OPENVERSE_session_at=old-at; OPENVERSE_session_rt=old-rt; OPENVERSE_session_provider=basic'
   ])
-  expect(app.mirror.cookieHeaderFor(PARTITION, TICKET_URL)).toBe('hermes_session_provider=basic')
+  expect(app.mirror.cookieHeaderFor(PARTITION, TICKET_URL)).toBe('OPENVERSE_session_provider=basic')
   // The next "Sign in" no longer sees a session, so its window stays open until the gateway sets its own cookies.
   expect(await app.hasSessionCookie()).toBe(false)
 
   // Only the gate's own refusal is proof: another 401 body that says `no_cookie` is not.
   const notTheGate = httpStatusError(401, JSON.stringify({ reason: 'no_cookie', login_url: '/login' }))
 
-  expect(unreadSessionCookieNames(notTheGate, 'hermes_session_rt=old-rt')).toEqual([])
-  expect(unreadSessionCookieNames(refusal('no_cookie'), 'hermes_session_rt=old-rt')).toEqual(['hermes_session_rt'])
+  expect(unreadSessionCookieNames(notTheGate, 'OPENVERSE_session_rt=old-rt')).toEqual([])
+  expect(unreadSessionCookieNames(refusal('no_cookie'), 'OPENVERSE_session_rt=old-rt')).toEqual(['OPENVERSE_session_rt'])
 })
 
 test('an address that never signs in with cookies gets its 401 back without a login window', async () => {
-  const names = [`hermes_session_at_${GATEWAY}`, `hermes_session_rt_${GATEWAY}`]
+  const names = [`OPENVERSE_session_at_${GATEWAY}`, `OPENVERSE_session_rt_${GATEWAY}`]
 
   const app = desktop({
     cookieLoginAllowed: false,
@@ -249,7 +249,7 @@ test('an address that never signs in with cookies gets its 401 back without a lo
 })
 
 test('a valid cookie the network did not attach still recovers through the re-login, and nothing is deleted', async () => {
-  const names = [`hermes_session_at_${GATEWAY}`, `hermes_session_rt_${GATEWAY}`]
+  const names = [`OPENVERSE_session_at_${GATEWAY}`, `OPENVERSE_session_rt_${GATEWAY}`]
 
   const app = desktop({
     jar: [cookie(names[0], 'live-at'), cookie(names[1], 'live-rt')],
@@ -265,7 +265,7 @@ test('a valid cookie the network did not attach still recovers through the re-lo
 
 test('an expired session clears the mirror for the re-login and leaves the jar alone', async () => {
   const app = desktop({
-    jar: [cookie('hermes_session_rt', 'dead-rt')],
+    jar: [cookie('OPENVERSE_session_rt', 'dead-rt')],
     readsCookie: () => false,
     reason: 'invalid_or_expired_session'
   })
@@ -273,13 +273,13 @@ test('an expired session clears the mirror for the re-login and leaves the jar a
   app.mirror.recordFromJar(PARTITION, ORIGIN, app.jar.cookies)
 
   await expect(app.mintTicket()).rejects.toMatchObject({ statusCode: 401 })
-  expect(app.sentCookieHeaders).toEqual(['hermes_session_rt=dead-rt'])
+  expect(app.sentCookieHeaders).toEqual(['OPENVERSE_session_rt=dead-rt'])
   expect(app.mirror.cookieHeaderFor(PARTITION, TICKET_URL)).toBeNull()
-  expect(jarNames(app)).toEqual(['hermes_session_rt'])
+  expect(jarNames(app)).toEqual(['OPENVERSE_session_rt'])
 })
 
 test('a refused request that joins a running sign-in deletes nothing under it', async () => {
-  const app = desktop({ jar: [cookie('hermes_session_rt', 'old-rt')], readsCookie: () => false })
+  const app = desktop({ jar: [cookie('OPENVERSE_session_rt', 'old-rt')], readsCookie: () => false })
 
   app.mirror.recordFromJar(PARTITION, ORIGIN, app.jar.cookies)
 
@@ -294,15 +294,15 @@ test('a refused request that joins a running sign-in deletes nothing under it', 
 
   await expect(refused).rejects.toMatchObject({ statusCode: 401 })
   expect(app.windows).toHaveLength(1)
-  expect(app.mirror.cookieHeaderFor(PARTITION, TICKET_URL)).toBe('hermes_session_rt=old-rt')
-  expect(jarNames(app)).toEqual(['hermes_session_rt'])
+  expect(app.mirror.cookieHeaderFor(PARTITION, TICKET_URL)).toBe('OPENVERSE_session_rt=old-rt')
+  expect(jarNames(app)).toEqual(['OPENVERSE_session_rt'])
 })
 
 test('a cookie another mount on the same host set is kept when a gateway under a path prefix refuses it', async () => {
   // The server at the root path set a `__Host-` cookie with Path=/; the gateway under /hermes is
   // sent it too, reads only its own `__Secure-` names and answers no_cookie.
   const app = desktop({
-    jar: [secureCookie('__Host-hermes_session_rt', 'root-rt')],
+    jar: [secureCookie('__Host-OPENVERSE_session_rt', 'root-rt')],
     mount: '/hermes',
     origin: HTTPS_ORIGIN,
     readsCookie: name => name.startsWith('__Secure-')
@@ -311,13 +311,13 @@ test('a cookie another mount on the same host set is kept when a gateway under a
   app.mirror.recordFromJar(PARTITION, HTTPS_ORIGIN, app.jar.cookies)
 
   await expect(app.mintTicket()).rejects.toMatchObject({ statusCode: 401 })
-  expect(app.sentCookieHeaders).toEqual(['__Host-hermes_session_rt=root-rt'])
-  expect(jarNames(app)).toEqual(['__Host-hermes_session_rt'])
+  expect(app.sentCookieHeaders).toEqual(['__Host-OPENVERSE_session_rt=root-rt'])
+  expect(jarNames(app)).toEqual(['__Host-OPENVERSE_session_rt'])
 })
 
 test('a cookie a sign-in replaced while its refusal was pending is kept', async () => {
   const app = desktop({
-    jar: [cookie('hermes_session_at', 'old-at'), cookie('hermes_session_rt', 'old-rt')],
+    jar: [cookie('OPENVERSE_session_at', 'old-at'), cookie('OPENVERSE_session_rt', 'old-rt')],
     readsCookie: () => false,
     // The retry showed the gate the old values; before its refusal arrives a sign-in sets new ones.
     whilePending: attempt => {
@@ -330,17 +330,17 @@ test('a cookie a sign-in replaced while its refusal was pending is kept', async 
 
   await expect(app.mintTicket()).rejects.toMatchObject({ statusCode: 401 })
 
-  expect(app.sentCookieHeaders).toEqual([null, 'hermes_session_at=old-at; hermes_session_rt=old-rt'])
+  expect(app.sentCookieHeaders).toEqual([null, 'OPENVERSE_session_at=old-at; OPENVERSE_session_rt=old-rt'])
   expect(app.jar.cookies.map(c => c.value)).toEqual(['new-at', 'new-rt'])
-  expect(app.mirror.cookieHeaderFor(PARTITION, TICKET_URL)).toBe('hermes_session_at=new-at; hermes_session_rt=new-rt')
+  expect(app.mirror.cookieHeaderFor(PARTITION, TICKET_URL)).toBe('OPENVERSE_session_at=new-at; OPENVERSE_session_rt=new-rt')
 })
 
 test('refused cookies are deleted from the jar that sent them, not from the one a later lookup returns', async () => {
   // The address now resolves to another connection's jar, which holds the same names.
-  const later = fakeJar([cookie('hermes_session_rt', 'old-rt')])
+  const later = fakeJar([cookie('OPENVERSE_session_rt', 'old-rt')])
 
   const app = desktop({
-    jar: [cookie('hermes_session_rt', 'old-rt')],
+    jar: [cookie('OPENVERSE_session_rt', 'old-rt')],
     readsCookie: () => false,
     whilePending: () => app.lookUpJar(later)
   })
@@ -349,15 +349,15 @@ test('refused cookies are deleted from the jar that sent them, not from the one 
 
   await expect(app.mintTicket()).rejects.toMatchObject({ statusCode: 401 })
 
-  expect(app.sentCookieHeaders).toEqual(['hermes_session_rt=old-rt'])
-  expect(later.cookies.map(c => c.name)).toEqual(['hermes_session_rt'])
+  expect(app.sentCookieHeaders).toEqual(['OPENVERSE_session_rt=old-rt'])
+  expect(later.cookies.map(c => c.name)).toEqual(['OPENVERSE_session_rt'])
   expect(jarNames(app)).toEqual([])
 })
 
 test('cookies of another gateway on a host the jar shares are kept when this gateway refuses them', async () => {
   // Gateway A (another port of this host, same legacy jar) is signed in under its own suffix. The
   // jar ignores the port, so gateway B is sent A's cookies too, reads only its own and answers no_cookie.
-  const names = [`hermes_session_at_${GATEWAY}`, `hermes_session_rt_${GATEWAY}`]
+  const names = [`OPENVERSE_session_at_${GATEWAY}`, `OPENVERSE_session_rt_${GATEWAY}`]
 
   const app = desktop({
     hostShared: true,
@@ -373,13 +373,13 @@ test('cookies of another gateway on a host the jar shares are kept when this gat
 })
 
 test('a sign-in that landed in another partition is retried with that partition\'s cookies', async () => {
-  const fresh = [`hermes_session_at_${GATEWAY}`, `hermes_session_rt_${GATEWAY}`]
+  const fresh = [`OPENVERSE_session_at_${GATEWAY}`, `OPENVERSE_session_rt_${GATEWAY}`]
   // While the first attempt is pending the connection list changes: this address now rides
   // another partition, and the sign-in for the refusal lands there.
   const next = fakeJar([cookie(fresh[0], 'new-at'), cookie(fresh[1], 'new-rt')])
 
   const app = desktop({
-    jar: [cookie('hermes_session_at', 'old-at'), cookie('hermes_session_rt', 'old-rt')],
+    jar: [cookie('OPENVERSE_session_at', 'old-at'), cookie('OPENVERSE_session_rt', 'old-rt')],
     readsCookie: name => name.endsWith(`_${GATEWAY}`),
     whilePending: attempt => {
       if (attempt === 1) {
@@ -393,5 +393,6 @@ test('a sign-in that landed in another partition is retried with that partition\
   // The retry showed the gateway the new partition's cookies, not the ones the old jar still holds.
   expect(app.sentCookieHeaders).toEqual([null, `${fresh[0]}=new-at; ${fresh[1]}=new-rt`])
   expect(app.mirror.cookieHeaderFor(PARTITION, TICKET_URL)).toBeNull()
-  expect(jarNames(app)).toEqual(['hermes_session_at', 'hermes_session_rt'])
+  expect(jarNames(app)).toEqual(['OPENVERSE_session_at', 'OPENVERSE_session_rt'])
 })
+

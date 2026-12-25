@@ -32,7 +32,7 @@ afterEach((): void => {
 
 describe('the shipped Windows package identity', () => {
   it('names itself OPEN-VERSE everywhere the user sees it', () => {
-    vi.stubEnv('HERMES_DESKTOP_VARIANT', 'bundled')
+    vi.stubEnv('OPENVERSE_DESKTOP_VARIANT', 'bundled')
     const config = loadBuilderConfig()
 
     expect(config.productName).toBe('OPEN-VERSE')
@@ -44,7 +44,7 @@ describe('the shipped Windows package identity', () => {
   })
 
   it('ships a real multi-size Windows icon', () => {
-    vi.stubEnv('HERMES_DESKTOP_VARIANT', 'bundled')
+    vi.stubEnv('OPENVERSE_DESKTOP_VARIANT', 'bundled')
     const config = loadBuilderConfig()
 
     const icon = path.join(APP_ROOT, config.win.icon)
@@ -66,7 +66,7 @@ describe('the shipped Windows package identity', () => {
   })
 
   it('refuses to build a package that brands itself Electron', () => {
-    vi.stubEnv('HERMES_DESKTOP_VARIANT', 'bundled')
+    vi.stubEnv('OPENVERSE_DESKTOP_VARIANT', 'bundled')
 
     const real = require(IDENTITY_FILE)
     require.cache[require.resolve(IDENTITY_FILE)] = {
@@ -80,3 +80,4 @@ describe('the shipped Windows package identity', () => {
     expect(() => require(CONFIG_FILE)).toThrow(/Windows package identity/)
   })
 })
+

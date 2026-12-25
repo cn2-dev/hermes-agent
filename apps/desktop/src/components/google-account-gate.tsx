@@ -127,23 +127,8 @@ export function GoogleAccountGate() {
     $googleSignInPhase.set('idle')
   }, [])
 
-  // "Continue without signing in": enter local mode. Main persists the choice
-  // and broadcasts the new status, which is what opens the gate — the
-  // renderer never marks itself admitted.
-  const continueLocally = useCallback(() => {
-    void window.hermesDesktop?.googleAccount
-      ?.localMode?.()
-      .then(next => {
-        if (next) {
-          applyGoogleAccountStatus(next)
-        }
-      })
-      .catch(() => undefined)
-  }, [])
-
-  // Signed in, or explicitly local: the gate is open and must not paint over
-  // the workspace.
-  if (status.signedIn || status.localMode) {
+  // Signed in: the gate is open and must not paint over the workspace.
+  if (status.signedIn) {
     return null
   }
 
@@ -162,7 +147,6 @@ export function GoogleAccountGate() {
           clientIdInstruction={instruction}
           error={error}
           onCancel={cancel}
-          onContinueLocally={continueLocally}
           onContinueWithGoogle={() => void signIn()}
           onReopenBrowser={reopenBrowser}
           opening={phase === 'opening'}

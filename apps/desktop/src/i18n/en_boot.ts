@@ -37,7 +37,6 @@ export const enBoot = {
     googleSignInWaiting: 'Waiting for Google Sign-In in your browser...',
     googleSignInReopen: 'Re-open browser',
     googleSignInCancel: 'Cancel',
-    googleSignInContinueLocally: 'Continue without signing in',
     googleSignInConfigTitle: 'Google sign-in is not configured yet',
     googleSignInConfigBody:
       'An operator has to set the OAuth Desktop Client ID once for this install:',

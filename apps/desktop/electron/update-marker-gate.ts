@@ -379,7 +379,7 @@ function keepsGateShut(verdict: MarkerHelperVerdict, absent: boolean): boolean {
 const PM_ONLY_KEYS = ['venv_rebuild', 'feature_list', 'refusal', 'plugin_checks']
 
 /**
- * `hermes_cli.update_receipt._is_update_receipt`: `pm update` also stamps
+ * `OPENVERSE_cli.update_receipt._is_update_receipt`: `pm update` also stamps
  * `kind: 'update'`, so the PM-only keys tell its receipt apart.
  */
 function isUpdateReceipt(receipt: unknown): receipt is Record<string, any> {
@@ -544,3 +544,4 @@ export function startAnywayLogLine(state: HeldState): string {
     'The marker is left in place.'
   )
 }
+

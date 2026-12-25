@@ -60,10 +60,10 @@ test.skipIf(process.platform === 'win32').each(['legacy', 'protocol-2'])(
         env: {
           ...process.env,
           HOME: fixture,
-          HERMES_HOME: home,
+          OPENVERSE_HOME: home,
           TMPDIR: temp,
-          HERMES_UPDATE_STARTED_AT: String(startedAt),
-          HERMES_UPDATE_SHIM_GRACE_SECONDS: '0'
+          OPENVERSE_UPDATE_STARTED_AT: String(startedAt),
+          OPENVERSE_UPDATE_SHIM_GRACE_SECONDS: '0'
         },
         stdio: ['ignore', 'pipe', 'pipe']
       }
@@ -151,3 +151,4 @@ test.skipIf(process.platform === 'win32').each(['legacy', 'protocol-2'])(
   },
   30_000
 )
+

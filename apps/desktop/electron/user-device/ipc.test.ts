@@ -32,8 +32,8 @@ describe('deviceExecEnv', () => {
         DB_PASSWORD: 'p',
         GITHUB_TOKEN: 'g',
         GOOGLE_APPLICATION_CREDENTIALS: '/c.json',
-        HERMES_DESKTOP_REMOTE_TOKEN: 'r',
-        HERMES_HOME: '/h',
+        OPENVERSE_DESKTOP_REMOTE_TOKEN: 'r',
+        OPENVERSE_HOME: '/h',
         HF_TOKEN: 'hf',
         HOME: '/home/u',
         LANG: 'en_US.UTF-8',
@@ -143,3 +143,4 @@ describe('a removed connection', () => {
     api.dispose()
   })
 })
+

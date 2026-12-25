@@ -174,7 +174,7 @@ async function retiredFixture(
   return { ...f, retired }
 }
 
-test.each(['NODE_OPTIONS', 'PATH', 'HERMES_PYTHON'])(
+test.each(['NODE_OPTIONS', 'PATH', 'OPENVERSE_PYTHON'])(
   'channel manifest rejects process-control bundle key %s',
   async (key: string): Promise<void> => {
     const f = await fixture()
@@ -187,11 +187,11 @@ test.each(['NODE_OPTIONS', 'PATH', 'HERMES_PYTHON'])(
 
 test('channel manifest drops retired bundle keys but rejects unknown names', async (): Promise<void> => {
   const f = await fixture()
-  f.manifest.request.bundleEnv.HERMES_SKIP_INTRO = '1'
-  f.manifest.request.bundleEnv.HERMES_GUEST_ONBOARDING = '1'
+  f.manifest.request.bundleEnv.OPENVERSE_SKIP_INTRO = '1'
+  f.manifest.request.bundleEnv.OPENVERSE_GUEST_ONBOARDING = '1'
   expect(decodeChannelManifest(JSON.stringify(f.manifest)).request.bundleEnv).toEqual({})
 
-  f.manifest.request.bundleEnv.HERMES_UNKNOWN = '1'
+  f.manifest.request.bundleEnv.OPENVERSE_UNKNOWN = '1'
   expect((): void => {
     decodeChannelManifest(JSON.stringify(f.manifest))
   }).toThrow('Invalid bundle environment name')
@@ -777,3 +777,4 @@ test('resolves an arbitrary R2 name through a real HTTP channel and digest-bound
     `/releases/channel-builds/${'c'.repeat(32)}/build.json`
   ])
 })
+

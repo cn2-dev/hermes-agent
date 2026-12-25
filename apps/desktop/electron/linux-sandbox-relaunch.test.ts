@@ -23,7 +23,7 @@ vi.mock('node:child_process', async importOriginal => {
   return { ...actual, spawn: vi.fn(actual.spawn) }
 })
 
-const argv = ['/opt/OPEN-VERSE/hermes', '--ozone-platform=x11', 'hermes://session/abc']
+const argv = ['/opt/OPEN-VERSE/hermes', '--ozone-platform=x11', 'openverse://session/abc']
 
 function restoreEnv(saved: NodeJS.ProcessEnv) {
   for (const key of Object.keys(process.env)) {
@@ -46,7 +46,7 @@ describe('Linux runtime --no-sandbox relaunch', () => {
     })
 
     expect(relaunch).toEqual({
-      args: ['--ozone-platform=x11', 'hermes://session/abc', '--no-sandbox'],
+      args: ['--ozone-platform=x11', 'openverse://session/abc', '--no-sandbox'],
       target: process.execPath
     })
 
@@ -205,21 +205,21 @@ describe('Linux runtime --no-sandbox relaunch', () => {
 
       fs.writeFileSync(
         image,
-        `#!/bin/sh\nprintf '%s\\n' "$*" "$(cut -d' ' -f6 /proc/$$/stat) $$" "$TMPDIR" "\${HERMES_DESKTOP_READY_FD:-unset}" > "${report}.part"\nmv "${report}.part" "${report}"\n`,
+        `#!/bin/sh\nprintf '%s\\n' "$*" "$(cut -d' ' -f6 /proc/$$/stat) $$" "$TMPDIR" "\${OPENVERSE_DESKTOP_READY_FD:-unset}" > "${report}.part"\nmv "${report}.part" "${report}"\n`,
         { mode: 0o755 }
       )
 
       try {
         process.env.TMPDIR = shortDir
-        process.env.HERMES_DESKTOP_TMPDIR = dir
-        process.env.HERMES_DESKTOP_READY_FD = '3'
+        process.env.OPENVERSE_DESKTOP_TMPDIR = dir
+        process.env.OPENVERSE_DESKTOP_READY_FD = '3'
         delete process.env.ELECTRON_DISABLE_SANDBOX
         vi.resetModules()
         const { relaunchIfNoSandboxCameTooLate } = await import('./linux-sandbox-relaunch')
         const { createAppRelauncher } = await import('./app-relaunch')
 
         process.env.TMPDIR = dir
-        delete process.env.HERMES_DESKTOP_TMPDIR
+        delete process.env.OPENVERSE_DESKTOP_TMPDIR
         process.env.APPIMAGE = image
         process.env.APPDIR = path.dirname(process.execPath)
 
@@ -329,9 +329,11 @@ describe('Linux runtime --no-sandbox relaunch', () => {
           launchedWithoutSandbox: false
         })
       ).toEqual({
-        args: ['--ozone-platform=x11', 'hermes://session/abc', '--no-sandbox'],
+        args: ['--ozone-platform=x11', 'openverse://session/abc', '--no-sandbox'],
         target: '/opt/OPEN-VERSE/hermes'
       })
     }
   })
 })
+
+

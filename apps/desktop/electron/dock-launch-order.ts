@@ -9,7 +9,7 @@
  * is registered before the lock.
  *
  * Other platforms have no Dock. They still take the lock at module load so a
- * second `hermes://` launch arrives as `second-instance` argv, and they
+ * second `openverse://` launch arrives as `second-instance` argv, and they
  * register the protocol on ready.
  */
 
@@ -31,3 +31,4 @@ export function deepLinkRegistersBeforeSingleInstanceLock(platform: string): boo
 
   return registerAt !== -1 && lockAt !== -1 && registerAt < lockAt
 }
+

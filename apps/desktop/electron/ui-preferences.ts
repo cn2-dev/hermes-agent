@@ -1,7 +1,7 @@
 // Machine-level UI preferences (#145213): one JSON document beside the ROOT
 // OPEN-VERSE home, shared by native Desktop (this module, over the typed preload
 // capability) and every browser that opens this machine's Webapp (the Python
-// twin `hermes_cli/ui_preferences.py`, over `/api/ui-preferences`). Not per
+// twin `OPENVERSE_cli/ui_preferences.py`, over `/api/ui-preferences`). Not per
 // profile, not per gateway connection: a Desktop connected to a remote gateway
 // still reads and writes ITS OWN machine's file.
 //
@@ -385,3 +385,4 @@ export function registerUiPreferencesIpc({ ipcMain, hermesHome, broadcast }: UiP
 
   return () => fs.unwatchFile(file, onStat)
 }
+

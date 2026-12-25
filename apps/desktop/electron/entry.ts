@@ -13,7 +13,7 @@ import { spawnWslgLaunch } from './wslg-launch-process'
 
 // Resolve minified dev stack traces back to TypeScript source locations.
 // Packaged builds rely on keepNames without shipping 2+ MB of .map files.
-if (!app.isPackaged && !process.env.HERMES_DESKTOP_IS_PACKAGED) {
+if (!app.isPackaged && !process.env.OPENVERSE_DESKTOP_IS_PACKAGED) {
   process.setSourceMapsEnabled?.(true)
 }
 
@@ -30,11 +30,11 @@ if (process.argv.includes('--hermes-sandbox-probe')) {
 
 // Run before main creates windows/IME integrations or spawns resident helpers.
 // Closing OPEN-VERSE cannot release a CWD inherited by an out-of-tree process.
-releasePackagedWorkingDirectory(app.isPackaged || Boolean(process.env.HERMES_DESKTOP_IS_PACKAGED))
+releasePackagedWorkingDirectory(app.isPackaged || Boolean(process.env.OPENVERSE_DESKTOP_IS_PACKAGED))
 
 function configuredElectronFlags(env: NodeJS.ProcessEnv): string[] {
   // Resolve the home exactly like main.ts does, through the shared resolver:
-  // HERMES_DATA_DIR_SUFFIX channel installs and profiles/-rooted HERMES_HOME
+  // OPENVERSE_DATA_DIR_SUFFIX channel installs and profiles/-rooted OPENVERSE_HOME
   // values must pick the same config.yaml before the relaunch and inside the
   // app, or desktop.electron_flags silently never reaches the relaunch.
   const home = resolveDesktopHermesHome({
@@ -83,3 +83,4 @@ if (args) {
 } else {
   await import('./main')
 }
+

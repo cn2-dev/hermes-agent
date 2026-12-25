@@ -24,13 +24,13 @@ import { PROFILE_ID_ARG_RE } from '../../shared/src/profile-id'
 // Bare + prefixed variants of the session cookies the gateway may set,
 // depending on its deploy shape (HTTPS direct → __Host-, behind a path prefix
 // → __Secure-, loopback HTTP → bare). Mirrors
-// hermes_cli/dashboard_auth/cookies.py.
+// OPENVERSE_cli/dashboard_auth/cookies.py.
 //
 // Two cookies are in play (see that module):
-//   - hermes_session_at: the OAuth access token. Short-lived (~15 min); its
+//   - OPENVERSE_session_at: the OAuth access token. Short-lived (~15 min); its
 //     Max-Age tracks the access-token TTL, so the cookie jar drops it the
 //     instant the AT expires.
-//   - hermes_session_rt: the OAuth refresh token. Long-lived (24h rotating,
+//   - OPENVERSE_session_rt: the OAuth refresh token. Long-lived (24h rotating,
 //     reuse-detected — Portal NAS #293 / hermes #37247). When the AT cookie
 //     has lapsed but the RT cookie is still present, the gateway middleware
 //     transparently rotates a fresh AT on the next authenticated request
@@ -43,9 +43,9 @@ import { sharesHostBackend } from './host-backend-singleton'
 import { profileCollectionRoute, profileRouteSuffix } from './profile-routes'
 import { shellMessages } from './shell-wording'
 
-const AT_COOKIE_VARIANTS = ['__Host-hermes_session_at', '__Secure-hermes_session_at', 'hermes_session_at']
-const RT_COOKIE_VARIANTS = ['__Host-hermes_session_rt', '__Secure-hermes_session_rt', 'hermes_session_rt']
-// A gateway's Webapp follows each name with its gateway (`hermes_session_at_<16 hex digits>`), since
+const AT_COOKIE_VARIANTS = ['__Host-OPENVERSE_session_at', '__Secure-OPENVERSE_session_at', 'OPENVERSE_session_at']
+const RT_COOKIE_VARIANTS = ['__Host-OPENVERSE_session_rt', '__Secure-OPENVERSE_session_rt', 'OPENVERSE_session_rt']
+// A gateway's Webapp follows each name with its gateway (`OPENVERSE_session_at_<16 hex digits>`), since
 // cookies are not scoped to a port; the dashboard keeps the bare names.
 const GATEWAY_COOKIE_SUFFIX = /_[0-9a-f]{16}$/
 
@@ -58,7 +58,7 @@ function isSessionTokenCookieName(name: unknown): boolean {
   return isCookieVariant(name, AT_COOKIE_VARIANTS) || isCookieVariant(name, RT_COOKIE_VARIANTS)
 }
 
-// Keep this aligned with hermes_cli.profiles.validate_profile_name(). `default`
+// Keep this aligned with OPENVERSE_cli.profiles.validate_profile_name(). `default`
 // is the built-in root alias; these names cannot be created as profiles.
 const RESERVED_REMOTE_PROFILES = new Set(['hermes', 'test', 'tmp', 'root', 'sudo'])
 
@@ -561,7 +561,7 @@ function profileHasRemoteConnection(config, profile) {
   return Boolean(profileRemoteOverride(config, profile) || profileSshOverride(config, profile))
 }
 
-// Plugin ids follow the profile id grammar (`hermes_constants.PROFILE_ID_RE`).
+// Plugin ids follow the profile id grammar (`OPENVERSE_constants.PROFILE_ID_RE`).
 const LAUNCHER_PLUGIN_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/
 
 /**
@@ -706,7 +706,7 @@ export interface ProfileRouteOptions {
   primaryLaunched?: boolean
   /** A stored per-profile entry exists for this profile (local or remote). */
   ownEntry?: boolean
-  /** `HERMES_DESKTOP_ISOLATED_BACKEND=1`: opt out of the host singleton. */
+  /** `OPENVERSE_DESKTOP_ISOLATED_BACKEND=1`: opt out of the host singleton. */
   isolatedBackend?: boolean
   requestMethod?: null | string
   requestPath?: null | string
@@ -813,7 +813,7 @@ function localPrimaryRequestScope(opts: ProfileRouteOptions): boolean | null {
   }
 
   // Action-status polls MUST land on the same backend as the endpoints that
-  // spawned them: `_spawn_hermes_action` registers the (often dynamic, e.g.
+  // spawned them: `_spawn_OPENVERSE_action` registers the (often dynamic, e.g.
   // `skills-install-<slug>-<hash>`) action name only in the spawning
   // process's memory. Every action-spawning route above scopes to the
   // primary, so the poll family follows — a pooled-backend poll 404s with
@@ -877,7 +877,7 @@ const SAFE_REQUEST_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
  * `?profile=`, no `body.profile`, no target named in the path).
  *
  * Such a route has exactly one scope left — the backend process's own
- * `HERMES_HOME` — so it keeps a pooled, profile-scoped backend even though every
+ * `OPENVERSE_HOME` — so it keeps a pooled, profile-scoped backend even though every
  * other local request now shares the host one. Mechanical on purpose: the day a
  * handler learns to read `profile` it joins `LOCAL_PRIMARY_SCOPED_ROUTES` (or a
  * family above), `localPrimaryRequestScope` stops returning null, and this
@@ -921,9 +921,9 @@ export function unscopableMutatingRequest(opts: ProfileRouteOptions = {}): boole
  *     `requestGatewayForAgent` family): the profile's calls ride the primary
  *     socket with a `profile` param, never a second socket to the same
  *     process (#120005). The two ways out are
- *     `HERMES_DESKTOP_ISOLATED_BACKEND=1`, which gives this app a private
+ *     `OPENVERSE_DESKTOP_ISOLATED_BACKEND=1`, which gives this app a private
  *     backend, and a MUTATING request the server cannot scope at all — that
- *     one keeps a pooled backend whose HERMES_HOME does the scoping, so a
+ *     one keeps a pooled backend whose OPENVERSE_HOME does the scoping, so a
  *     destructive call can never fall through to the primary's home.
  *
  * A launched primary (a plugin's sandbox) serves only its own home, so under
@@ -944,7 +944,7 @@ function resolveProfileBackendRoute(profile, opts: ProfileRouteOptions = {}): Pr
   if (scopedProfile === primaryProfile) {
     // A global remote is a multi-profile dashboard, not a backend process
     // launched for this Desktop label. Even its "primary" label must travel on
-    // the wire: the dashboard's process HERMES_HOME can belong to a different
+    // the wire: the dashboard's process OPENVERSE_HOME can belong to a different
     // launch profile, so a bare request silently reads that profile instead.
     if (opts.globalRemote) {
       return { backend: 'primary', descriptorProfile: scopedProfile, scopePath: true }
@@ -973,7 +973,7 @@ function resolveProfileBackendRoute(profile, opts: ProfileRouteOptions = {}): Pr
 
   // A launched primary serves only its own home, though it resolves remote:
   // every other local profile gets this host's own backend, the pooled route
-  // HERMES_DESKTOP_ISOLATED_BACKEND also takes.
+  // OPENVERSE_DESKTOP_ISOLATED_BACKEND also takes.
   if (opts.primaryLaunched) {
     return { backend: 'pool', descriptorProfile: null, scopePath: false }
   }
@@ -1006,7 +1006,7 @@ function resolveProfileBackendRoute(profile, opts: ProfileRouteOptions = {}): Pr
   //    too, carrying `?profile=` / the `profile` RPC param instead of getting
   //    a `hermes serve` child of its own — UNLESS this request mutates state
   //    the server cannot scope, in which case the pooled backend's own
-  //    HERMES_HOME is the only scope left and it keeps one.
+  //    OPENVERSE_HOME is the only scope left and it keeps one.
   if (sharesHostBackend({ isolated: opts.isolatedBackend, unscopableRequest: unscopableMutatingRequest(opts) })) {
     return { backend: 'primary', descriptorProfile: scopedProfile, scopePath: true }
   }
@@ -1323,3 +1323,4 @@ export {
   translateSelfProfileQuery,
   withTransientRetries
 }
+

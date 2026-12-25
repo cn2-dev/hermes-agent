@@ -37,7 +37,6 @@ export const deBoot = {
     googleSignInWaiting: 'Warten auf die Google-Anmeldung im Browser...',
     googleSignInReopen: 'Browser erneut öffnen',
     googleSignInCancel: 'Abbrechen',
-    googleSignInContinueLocally: 'Ohne Anmeldung fortfahren',
     googleSignInConfigTitle: 'Die Google-Anmeldung ist noch nicht konfiguriert',
     googleSignInConfigBody:
       'Eine Administratorin oder ein Administrator muss die OAuth-Desktop-Client-ID einmal für diese Installation setzen:',

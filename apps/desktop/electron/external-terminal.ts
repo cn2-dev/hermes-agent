@@ -6,7 +6,7 @@
 // to work anywhere:
 //
 //  1. WHAT to run. The desktop's OPEN-VERSE runtime is often a venv Python invoked
-//     as `python -m hermes_cli.main`, not a `hermes` on PATH — so the command
+//     as `python -m OPENVERSE_cli.main`, not a `hermes` on PATH — so the command
 //     and its PYTHONPATH have to be carried over verbatim. We write them into a
 //     small launcher script instead of trying to quote a nested command through
 //     a terminal emulator's `-e` argument, which every emulator parses
@@ -112,7 +112,7 @@ export function terminalScriptEnv(
   }
 
   if (hermesHome) {
-    out.HERMES_HOME = hermesHome
+    out.OPENVERSE_HOME = hermesHome
   }
 
   return out
@@ -228,3 +228,4 @@ export function resolveTerminalLaunch({
 
   return null
 }
+

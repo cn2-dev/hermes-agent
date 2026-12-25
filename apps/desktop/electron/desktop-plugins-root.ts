@@ -1,4 +1,4 @@
-// The standalone desktop-plugin root (`<HERMES_HOME>/desktop-plugins`) and the
+// The standalone desktop-plugin root (`<OPENVERSE_HOME>/desktop-plugins`) and the
 // one-time migrations that make it the ONLY place desktop code loads from.
 //
 // A desktop plugin extends THIS APP — panes, palette commands, themes — not an
@@ -661,3 +661,4 @@ async function reconcilePass(
   // A same-named package in a later home that did publish owns the root copy; its refused twin is moot.
   return { published: touched, refused: refused.filter(entry => !seen.has(entry.name)) }
 }
+

@@ -24,7 +24,7 @@ afterEach((): void => {
 
 describe('the auto-updater channel contract', () => {
   it('publishes every platform under the one channel the client asks for', () => {
-    vi.stubEnv('HERMES_DESKTOP_VARIANT', 'bundled')
+    vi.stubEnv('OPENVERSE_DESKTOP_VARIANT', 'bundled')
     const config = loadBuilderConfig()
     // Version-INDEPENDENT base: an installed build bakes this into
     // app-update.yml for life, so a versioned URL would freeze the check on
@@ -48,7 +48,7 @@ describe('the auto-updater channel contract', () => {
     // feed file, so the install is frozen on it forever — that is what left
     // v2.0.1 reporting "You're running the latest version" after v2.0.2
     // shipped. The packaging base is corrected whatever the build asked for.
-    vi.stubEnv('HERMES_DESKTOP_VARIANT', 'bundled')
+    vi.stubEnv('OPENVERSE_DESKTOP_VARIANT', 'bundled')
     vi.stubEnv('OPEN_VERSE_RELEASE_BASE_URL', 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.1')
 
     const config = loadBuilderConfig()
@@ -145,3 +145,4 @@ describe('the auto-updater channel contract', () => {
     )
   })
 })
+

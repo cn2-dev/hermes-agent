@@ -14,10 +14,10 @@ afterEach((): void => {
 })
 
 function sourceTree(root: string): void {
-  fs.mkdirSync(path.join(root, 'hermes_cli'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'OPENVERSE_cli'), { recursive: true })
   fs.mkdirSync(path.join(root, 'pm'))
-  fs.writeFileSync(path.join(root, 'hermes_cli', 'main.py'), '')
-  fs.writeFileSync(path.join(root, 'hermes_cli', '_launchers.py'), '')
+  fs.writeFileSync(path.join(root, 'OPENVERSE_cli', 'main.py'), '')
+  fs.writeFileSync(path.join(root, 'OPENVERSE_cli', '_launchers.py'), '')
 }
 
 function publishLauncher(dir: string, reported: string): string {
@@ -105,13 +105,13 @@ test.skipIf(process.platform === 'win32')(
       fs.mkdirSync(path.dirname(launcher), { recursive: true })
       fs.writeFileSync(launcher, '#!/bin/sh\nexec sleep 30\n', { mode: 0o755 })
       vi.stubEnv('HOME', home)
-      vi.stubEnv('HERMES_PROBE_TIMEOUT_MS', '200')
+      vi.stubEnv('OPENVERSE_PROBE_TIMEOUT_MS', '200')
 
       const discovery = discoverUserLauncherInstall(false, hermesHome)
       assert.deepEqual(discovery, { found: null, timedOut: launcher })
       // The boot rung refuses to read this as "not installed"; --ignore-existing still may.
       assert.throws(() => createInstalledRuntimeGate({}, () => {}).refuseUnconfirmed(discovery.timedOut), /Retry/)
-      createInstalledRuntimeGate({ HERMES_DESKTOP_IGNORE_EXISTING: '1' }, () => {}).refuseUnconfirmed(discovery.timedOut)
+      createInstalledRuntimeGate({ OPENVERSE_DESKTOP_IGNORE_EXISTING: '1' }, () => {}).refuseUnconfirmed(discovery.timedOut)
 
       publishLauncher(path.dirname(launcher), path.join(base, 'elsewhere'))
       assert.deepEqual(discoverUserLauncherInstall(false, hermesHome), { found: null, timedOut: null })
@@ -146,7 +146,7 @@ test.skipIf(process.platform === 'win32')(
         { mode: 0o755 }
       )
       vi.stubEnv('HOME', home)
-      vi.stubEnv('HERMES_PROBE_TIMEOUT_MS', '200')
+      vi.stubEnv('OPENVERSE_PROBE_TIMEOUT_MS', '200')
 
       await assert.rejects(
         resolvePublishedLauncherInstall(createInstalledRuntimeGate({}, () => {}), ['serve'], {
@@ -222,3 +222,4 @@ test('a slow published launcher does not freeze the boot', async (): Promise<voi
     fs.rmSync(base, { recursive: true, force: true })
   }
 }, 30_000)
+

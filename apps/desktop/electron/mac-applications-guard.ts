@@ -107,8 +107,8 @@ export function isAutomatedDesktopLaunch(env: NodeJS.ProcessEnv, argv: readonly 
   if (
     isTruthyEnv(env.CI) ||
     isTruthyEnv(env.GITHUB_ACTIONS) ||
-    isTruthyEnv(env.HERMES_DESKTOP_SKIP_QUIT_CONFIRM) ||
-    Boolean(env.HERMES_DESKTOP_USER_DATA_DIR?.trim())
+    isTruthyEnv(env.OPENVERSE_DESKTOP_SKIP_QUIT_CONFIRM) ||
+    Boolean(env.OPENVERSE_DESKTOP_USER_DATA_DIR?.trim())
   ) {
     return true
   }
@@ -713,3 +713,4 @@ export async function guardMacApplicationsLaunch(deps: MacApplicationsGuardDeps)
     }
   }
 }
+

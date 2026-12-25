@@ -3,19 +3,19 @@
 // home's (and every profile's) credential stores are refused before any IPC
 // read can be served.
 
-import { resolveDesktopHermesHome } from './data-paths'
+import { resolveDesktopOpenverseHome } from './data-paths'
 import { directoryExists } from './fs-probes'
-import { setSensitiveHermesHome } from './hardening'
+import { setSensitiveOpenverseHome } from './hardening'
 import { readWindowsUserEnvVar } from './windows-user-env'
 
-export function resolveMainHermesHome(home: string): string {
-  const hermesHome = resolveDesktopHermesHome({
+export function resolveMainOpenverseHome(home: string): string {
+  const openverseHome = resolveDesktopOpenverseHome({
     home,
     directoryExists,
-    readWindowsHome: (): string | null => readWindowsUserEnvVar('HERMES_HOME')
+    readWindowsHome: (): string | null => readWindowsUserEnvVar('OPENVERSE_HOME')
   })
 
-  setSensitiveHermesHome(hermesHome)
+  setSensitiveOpenverseHome(openverseHome)
 
-  return hermesHome
+  return openverseHome
 }

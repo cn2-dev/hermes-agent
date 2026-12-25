@@ -65,7 +65,7 @@ test('a stale-owner restart client that times out but obeys SIGTERM is logged an
 })
 
 // `hermes gateway ensure` owns a startup deadline the Desktop asks for explicitly
-// (hermes_cli/gateway_runtime.py DEFAULT_ENSURE_TIMEOUT) and always answers with a protocol
+// (OPENVERSE_cli/gateway_runtime.py DEFAULT_ENSURE_TIMEOUT) and always answers with a protocol
 // verdict by then. Killing the client earlier turned a slow-but-valid cold start into
 // "produced no result … Update OPEN-VERSE".
 test('the default ensure client outlives the protocol deadline and reads a late verdict', async () => {
@@ -157,3 +157,4 @@ test('an older CLI that does not know --timeout gets the call again without it',
     ['gateway', 'ensure', '--json']
   ])
 })
+

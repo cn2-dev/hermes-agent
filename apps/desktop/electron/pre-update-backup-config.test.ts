@@ -28,7 +28,7 @@ describe('readPreUpdateBackupEnabled', () => {
 
     const runtime = {
       command: '/runtime/python',
-      args: ['-m', 'hermes_cli.main', 'config', 'get', 'updates.pre_update_backup', '--json'],
+      args: ['-m', 'OPENVERSE_cli.main', 'config', 'get', 'updates.pre_update_backup', '--json'],
       env: { PYTHONPATH: '/runtime/hermes' }
     }
 
@@ -38,7 +38,7 @@ describe('readPreUpdateBackupEnabled', () => {
       runtime.args,
       expect.objectContaining({
         env: expect.objectContaining({
-          HERMES_HOME: '/profiles/active',
+          OPENVERSE_HOME: '/profiles/active',
           PYTHONPATH: '/runtime/hermes'
         })
       })
@@ -60,3 +60,4 @@ describe('readPreUpdateBackupEnabled', () => {
     ).resolves.toBe(true)
   })
 })
+

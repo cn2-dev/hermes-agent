@@ -113,7 +113,7 @@ export function requireBundledPayload(mechanism: string, resourcesPath = process
 //
 // The CLI owns the channel records; Electron only reads the install id for
 // `update.installs.<sha16>/` bookkeeping. Channel resolution itself lives in
-// hermes_cli/update_channel.py — main.ts keys canary/stable off the baked
+// OPENVERSE_cli/update_channel.py — main.ts keys canary/stable off the baked
 // install stamp tag directly.
 
 export type UpdateChannel = 'stable' | 'main' | 'canary'
@@ -129,3 +129,4 @@ export type UpdateChannel = 'stable' | 'main' | 'canary'
 export function installIdForRoot(root: string, canonicalize: (p: string) => string = p => p): string {
   return createHash('sha256').update(canonicalize(root), 'utf8').digest('hex').slice(0, 16)
 }
+

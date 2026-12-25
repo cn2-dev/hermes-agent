@@ -37,7 +37,7 @@ import { hiddenWindowsChildOptions } from './windows-child-options'
 export function resolveInstallationLauncher(
   updateRoot: string,
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  hermesHome: string = process.env.OPENVERSE_HOME ?? ''
 ): string | null {
   return resolveInstallationLauncherIdentity(updateRoot, isWindows, hermesHome).launcher
 }
@@ -52,7 +52,7 @@ export interface InstallationLauncherIdentity {
 export function resolveInstallationLauncherIdentity(
   updateRoot: string,
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  hermesHome: string = process.env.OPENVERSE_HOME ?? ''
 ): InstallationLauncherIdentity {
   const staged: string | null = stagedInstallationLauncher(updateRoot, isWindows)
 
@@ -87,7 +87,7 @@ export function resolveInstallationLauncherIdentity(
 export async function resolveInstallationLauncherIdentityAsync(
   updateRoot: string,
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  hermesHome: string = process.env.OPENVERSE_HOME ?? ''
 ): Promise<InstallationLauncherIdentity> {
   const staged: string | null = stagedInstallationLauncher(updateRoot, isWindows)
 
@@ -120,7 +120,7 @@ export async function resolveInstallationLauncherIdentityAsync(
 export async function resolveInstallationLauncherAsync(
   updateRoot: string,
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  hermesHome: string = process.env.OPENVERSE_HOME ?? ''
 ): Promise<string | null> {
   const staged: string | null = stagedInstallationLauncher(updateRoot, isWindows)
 
@@ -148,7 +148,7 @@ function stagedInstallationLauncher(updateRoot: string, isWindows: boolean): str
 // Earlier PM installers published only to user-bin. Trust that historical
 // launcher only after its existing version surface proves exact source identity.
 function historicalLauncherCandidates(updateRoot: string, isWindows: boolean, hermesHome: string): string[] {
-  if (!stagedFileExists(path.join(updateRoot, 'hermes_cli', '_launchers.py'))) {
+  if (!stagedFileExists(path.join(updateRoot, 'OPENVERSE_cli', '_launchers.py'))) {
     return []
   }
 
@@ -200,7 +200,7 @@ function userBinLaunchers(isWindows: boolean, hermesHome: string, extraDirs: str
  */
 export function userLauncherInstallRoot(
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  hermesHome: string = process.env.OPENVERSE_HOME ?? ''
 ): { launcher: string; root: string } | null {
   return discoverUserLauncherInstall(isWindows, hermesHome).found
 }
@@ -214,14 +214,14 @@ export interface UserLauncherDiscovery {
 /** userLauncherInstallRoot, keeping "a launcher exists but did not answer in time" visible. */
 export function discoverUserLauncherInstall(
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  hermesHome: string = process.env.OPENVERSE_HOME ?? ''
 ): UserLauncherDiscovery {
   let timedOut: string | null = null
 
   for (const launcher of userBinLaunchers(isWindows, hermesHome)) {
     const probe: LauncherDirectoryProbe = probeLauncherInstallDirectory(launcher)
 
-    if (probe.root && existsSync(path.join(probe.root, 'hermes_cli', 'main.py'))) {
+    if (probe.root && existsSync(path.join(probe.root, 'OPENVERSE_cli', 'main.py'))) {
       return { found: { launcher, root: probe.root }, timedOut: null }
     }
 
@@ -244,14 +244,14 @@ export function discoverUserLauncherInstall(
  */
 export async function discoverUserLauncherInstallAsync(
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  hermesHome: string = process.env.OPENVERSE_HOME ?? ''
 ): Promise<UserLauncherDiscovery> {
   let timedOut: string | null = null
 
   for (const launcher of userBinLaunchers(isWindows, hermesHome)) {
     const probe: LauncherDirectoryProbe = await launcherInstallDirectoryAsync(launcher)
 
-    if (probe.root && existsSync(path.join(probe.root, 'hermes_cli', 'main.py'))) {
+    if (probe.root && existsSync(path.join(probe.root, 'OPENVERSE_cli', 'main.py'))) {
       return { found: { launcher, root: probe.root }, timedOut: null }
     }
 
@@ -273,7 +273,7 @@ export function launcherTargetsInstallation(launcher: string, root: string): boo
 
 // A launcher's install directory cannot move while this process lives, and the
 // backend resolver runs once per surface (startup, TUI resume, pool backends, and
-// every tick of reensureDuringRestart), so the HERMES_DESKTOP_HERMES rung memoizes
+// every tick of reensureDuringRestart), so the OPENVERSE_DESKTOP_HERMES rung memoizes
 // each launcher's root. The probe is async: `--version` may take seconds (it also
 // runs the passive update check) and must never stall Electron's main thread.
 // Concurrent resolves share one in-flight probe. A miss (no `Install directory:`
@@ -337,7 +337,7 @@ function launcherVersionProbe(launcher: string, root?: string): LauncherVersionP
       timeout: resolveProbeTimeoutMs(),
       windowsHide: true,
       windowsVerbatimArguments: viaCmd,
-      env: root ? { ...process.env, HERMES_INSTALL_ROOT: root } : process.env
+      env: root ? { ...process.env, OPENVERSE_INSTALL_ROOT: root } : process.env
     }
   }
 }
@@ -487,7 +487,7 @@ export function resolveUpdateScriptHandoff(
  * Replaces the in-app posix updater: the Desktop spawns the script detached
  * and QUITS, the script waits it out, runs `hermes update`, swaps/relaunches
  * the app, and writes .hermes-update-result.json. With the app gone before
- * the update starts, the HERMES_DESKTOP_CHILD_PID reaper-exclusion dance is
+ * the update starts, the OPENVERSE_DESKTOP_CHILD_PID reaper-exclusion dance is
  * unnecessary — there are no live desktop backends to spare.
  *
  * Null when the checkout predates the script (caller surfaces the manual
@@ -662,10 +662,10 @@ function stagedFileMtimeMs(candidate: string): number | null {
 /**
  * Decide which staged installer binary — if any — may be handed an update.
  *
- * The Tauri installer self-copies into HERMES_HOME on *every* platform
+ * The Tauri installer self-copies into OPENVERSE_HOME on *every* platform
  * (`hermes-setup.exe` on Windows, `hermes-setup` elsewhere — see
  * apps/bootstrap-installer `paths::installer_dest` and
- * `bootstrap::copy_self_to_hermes_home`), so finding that binary on macOS or
+ * `bootstrap::copy_self_to_OPENVERSE_home`), so finding that binary on macOS or
  * Linux is expected, not leftover junk.
  *
  * Handing an update to it is nonetheless a Windows-only policy. Windows needs
@@ -701,7 +701,7 @@ export function resolveStagedUpdaterBinary(
 /**
  * True when the staged installer is new enough to survive a pre-written marker.
  *
- * `copy_self_to_hermes_home` deliberately no-ops during `--update`
+ * `copy_self_to_OPENVERSE_home` deliberately no-ops during `--update`
  * (apps/bootstrap-installer/src-tauri/src/paths.rs), so the binary staged by a
  * user's ORIGINAL install orchestrates every later update — forever. Installers
  * predating #74782 have no self-PID exclusion in `UpdateMarkerGuard::acquire`,
@@ -713,7 +713,7 @@ export function resolveStagedUpdaterBinary(
  * pulls the permanent fixes. See shouldPrewriteUpdateMarker.
  *
  * We cannot ask the binary its version without executing it, so use its mtime:
- * the installer is written to HERMES_HOME at install/repair time, making mtime
+ * the installer is written to OPENVERSE_HOME at install/repair time, making mtime
  * a faithful stamp of which installer generation produced it.
  *
  * Unreadable mtime counts as UNSUPPORTED — the pre-write is a best-effort
@@ -980,3 +980,4 @@ export function observeUpdaterHandoff(
     observable.once?.('exit', onExit)
   })
 }
+

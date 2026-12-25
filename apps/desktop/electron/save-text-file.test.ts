@@ -30,7 +30,7 @@ describe('saveTextFileAs (Electron-side /save write)', () => {
     const result = await saveTextFileAs(
       {
         content: '# hello',
-        defaultPath: '../../etc/hermes_session_x.md',
+        defaultPath: '../../etc/OPENVERSE_session_x.md',
         filters: [{ name: 'Markdown', extensions: ['md'] }]
       },
       {
@@ -46,7 +46,7 @@ describe('saveTextFileAs (Electron-side /save write)', () => {
     expect(result).toEqual({ saved: true, path: target })
     expect(fs.readFileSync(target, 'utf8')).toBe('# hello')
     // The renderer's suggestion never picks the directory.
-    expect(seen!.defaultPath).toBe(path.join(dir, 'hermes_session_x.md'))
+    expect(seen!.defaultPath).toBe(path.join(dir, 'OPENVERSE_session_x.md'))
     expect(seen!.filters).toEqual([{ name: 'Markdown', extensions: ['md'] }])
   })
 
@@ -120,3 +120,4 @@ describe('registerSaveDialogIpc', () => {
     expect(fs.readFileSync(target, 'utf8')).toBe('{}')
   })
 })
+

@@ -226,8 +226,8 @@ describe('guardMacApplicationsLaunch', () => {
   it.each([
     ['CI=true', { env: { CI: 'true' } }],
     ['GITHUB_ACTIONS=true', { env: { GITHUB_ACTIONS: 'true' } }],
-    ['HERMES_DESKTOP_SKIP_QUIT_CONFIRM=1', { env: { HERMES_DESKTOP_SKIP_QUIT_CONFIRM: '1' } }],
-    ['HERMES_DESKTOP_USER_DATA_DIR', { env: { HERMES_DESKTOP_USER_DATA_DIR: '/tmp/smoke-ud' } }],
+    ['OPENVERSE_DESKTOP_SKIP_QUIT_CONFIRM=1', { env: { OPENVERSE_DESKTOP_SKIP_QUIT_CONFIRM: '1' } }],
+    ['OPENVERSE_DESKTOP_USER_DATA_DIR', { env: { OPENVERSE_DESKTOP_USER_DATA_DIR: '/tmp/smoke-ud' } }],
     [
       'Playwright --remote-debugging-port',
       { argv: ['/Volumes/OPEN-VERSE/OPEN-VERSE.app/Contents/MacOS/OPEN-VERSE', '--remote-debugging-port=0'] }
@@ -840,3 +840,4 @@ describe('bundle version parsing and comparison', () => {
     }
   )
 })
+

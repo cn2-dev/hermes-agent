@@ -15,7 +15,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export interface AppEntry {
-  /** HERMES_DESKTOP_DEV_SERVER when set; its origin is the whole app in dev. */
+  /** OPENVERSE_DESKTOP_DEV_SERVER when set; its origin is the whole app in dev. */
   devServer?: string
   /** Every index.html a window may load in packaged mode. */
   rendererIndexes: readonly string[]
@@ -119,3 +119,4 @@ export function installAppEntryNavigationGuard(
     }
   })
 }
+

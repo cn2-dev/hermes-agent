@@ -53,8 +53,6 @@ export interface BootTranslations {
   googleSignInReopen: string
   /** The sign-in card's "give up on this attempt" control. */
   googleSignInCancel: string
-  /** The sign-in card's local-mode escape hatch (run without a Google account). */
-  googleSignInContinueLocally: string
   /** The sign-in card's heading when no OAuth client id is configured. */
   googleSignInConfigTitle: string
   /** The sign-in card's explanation of the missing configuration. */

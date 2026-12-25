@@ -59,7 +59,7 @@ test('environment URL without its token keeps the existing error', () => {
         env: { url: 'https://env.test' },
         registry: registry('local', [])
       }),
-    /HERMES_DESKTOP_REMOTE_TOKEN is not/
+    /OPENVERSE_DESKTOP_REMOTE_TOKEN is not/
   )
 })
 
@@ -461,3 +461,4 @@ test('launchMode=last-used does not force the registry primary before a local sp
 
   assert.equal(route, null)
 })
+

@@ -1,10 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-// Port of hermes_constants._PROFILE_IDENTITY_MARKERS: runtime side-effects
+// Port of OPENVERSE_constants._PROFILE_IDENTITY_MARKERS: runtime side-effects
 // (cron heartbeats, log rotation, caches) create profile dirs carrying none.
 const PROFILE_IDENTITY_MARKERS = ['config.yaml', '.env', 'SOUL.md', 'profile.yaml', 'auth.json', 'state.db']
-// hermes_constants._DELETED_PROFILES_DIR: `hermes profile delete` tombstones here.
+// OPENVERSE_constants._DELETED_PROFILES_DIR: `hermes profile delete` tombstones here.
 const DELETED_PROFILES_DIR = '.deleted'
 
 // Each check fails on its own, like the os.path predicates behind pathlib on the
@@ -20,7 +20,7 @@ const stat = (target: string, follow: boolean): fs.Stats | undefined => {
 
 /**
  * Whether `<hermesHome>/profiles/<profile>` is a profile the CLI would start.
- * Mirrors hermes_constants.named_profile_is_live exactly: an existing
+ * Mirrors OPENVERSE_constants.named_profile_is_live exactly: an existing
  * directory with an identity marker (a dangling symlinked marker counts) and
  * no tombstone under `profiles/.deleted/`. A directory-only check would keep a
  * deleted or marker-less profile remembered, and `--profile` would still
@@ -42,3 +42,4 @@ export function localProfileIsLive(hermesHome: string, profile: string): boolean
 
   return hasIdentity && !stat(path.join(profilesRoot, DELETED_PROFILES_DIR, profile), true)
 }
+

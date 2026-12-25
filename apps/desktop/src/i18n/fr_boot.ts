@@ -37,7 +37,6 @@ export const frBoot = {
     googleSignInWaiting: 'En attente de la connexion Google dans votre navigateur...',
     googleSignInReopen: 'Rouvrir le navigateur',
     googleSignInCancel: 'Annuler',
-    googleSignInContinueLocally: 'Continuer sans se connecter',
     googleSignInConfigTitle: 'La connexion Google n’est pas encore configurée',
     googleSignInConfigBody:
       'Un administrateur doit définir une fois l’identifiant client OAuth Desktop pour cette installation :',

@@ -12,8 +12,8 @@ import {
   resetLoginShellPathForTests
 } from './shell-path'
 
-const START = '__HERMES_LOGIN_PATH_START__'
-const END = '__HERMES_LOGIN_PATH_END__'
+const START = '__OPENVERSE_LOGIN_PATH_START__'
+const END = '__OPENVERSE_LOGIN_PATH_END__'
 
 function fakeExecFile(outputsByFlags, { error = null, calls = [] }: any = {}) {
   return (file, args, _options, callback) => {
@@ -186,3 +186,4 @@ test('ensureLoginShellPath never rejects', async () => {
   const result = await ensureLoginShellPath({ env: { SHELL: '/bin/zsh' }, platform: 'darwin', execFileFn })
   assert.equal(result.applied, false)
 })
+

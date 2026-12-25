@@ -359,9 +359,9 @@ test('renderer crash-loop relaunch requires the sandbox breakpoint signature', (
 })
 
 test('buildNoSandboxRelaunchArgs appends a single --no-sandbox flag', () => {
-  assert.deepEqual(buildNoSandboxRelaunchArgs(['--foo', '--no-sandbox', 'hermes://x']), [
+  assert.deepEqual(buildNoSandboxRelaunchArgs(['--foo', '--no-sandbox', 'openverse://x']), [
     '--foo',
-    'hermes://x',
+    'openverse://x',
     '--no-sandbox'
   ])
 })
@@ -474,3 +474,4 @@ test('linux GPU SIGTERM signature triggers the one-shot relaunch; other exits do
     false
   )
 })
+

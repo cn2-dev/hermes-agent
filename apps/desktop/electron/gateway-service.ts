@@ -48,7 +48,7 @@ const DISABLE_ARGS = [...PROFILE_ARGS, 'uninstall', '--decline', '--keep-running
 const STATUS_TIMEOUT_MS = 20_000
 const CHANGE_TIMEOUT_MS = 90_000
 
-const HERMES_NOT_INSTALLED = 'OPEN-VERSE is not installed on this computer'
+const OPENVERSE_NOT_INSTALLED = 'OPEN-VERSE is not installed on this computer'
 // The CLI's answer (exit 2) when it predates `gateway service-status`: OPEN-VERSE' parser prints
 // "hermes gateway: 'service-status' is not a `hermes gateway` command."; stock argparse wording is kept
 // for builds older than that parser.
@@ -117,7 +117,7 @@ export function gatewayServiceRunner(options: {
     const backend = await options.resolveBackend(args)
 
     if (!backend?.command) {
-      throw new Error(HERMES_NOT_INSTALLED)
+      throw new Error(OPENVERSE_NOT_INSTALLED)
     }
 
     return runGatewayEnsure(backend, options.cwd(), options.home, options.parentEnv(), { label, timeoutMs })
@@ -155,7 +155,7 @@ export function createGatewayService(options: Options) {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
 
-      if (message === HERMES_NOT_INSTALLED) {
+      if (message === OPENVERSE_NOT_INSTALLED) {
         options.log(`[gateway-service] status unavailable: ${message}`)
 
         return { ...UNSUPPORTED_GATEWAY_SERVICE_STATUS }
@@ -305,3 +305,4 @@ export function registerGatewayServiceIpc(service: GatewayService, isLocalSender
     return service.set(enabled === true)
   })
 }
+

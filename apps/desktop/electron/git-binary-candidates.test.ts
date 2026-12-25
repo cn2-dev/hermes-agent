@@ -145,7 +145,7 @@ describe('windowsGitCandidates (#61494)', () => {
       'C:',
       'Program Files',
       'WindowsApps',
-      'Hermes_1.2.3.0_x64__abc',
+      'OPENVERSE_1.2.3.0_x64__abc',
       'resources',
       'agent-payload',
       'tools'
@@ -199,3 +199,4 @@ describe('windowsGitEnv', () => {
     })
   })
 })
+

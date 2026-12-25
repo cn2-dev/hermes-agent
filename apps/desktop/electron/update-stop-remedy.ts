@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-/** The closed token set `hermes_cli.update_receipt.record_stop_reason` records. */
+/** The closed token set `OPENVERSE_cli.update_receipt.record_stop_reason` records. */
 const STOP_CLASS_TOKEN = /^[a-z][a-z0-9_]{0,39}$/
 
 const UPDATES_GUIDE = 'https://hermes-agent.nousresearch.com/docs/getting-started/updating'
@@ -48,7 +48,7 @@ export const UPDATE_RECEIPT_POINTERS = ['latest-update.json', 'latest.json'] as 
  * This run's own stop, read from the receipt the update wrote.
  *
  * `correlation_id` is the hand-off `run_id` (the launcher exports it as
- * `HERMES_UPDATE_CORRELATION_ID`), so a receipt left behind by an earlier run
+ * `OPENVERSE_UPDATE_CORRELATION_ID`), so a receipt left behind by an earlier run
  * cannot explain this one. A record still `running` keeps `finished_at` null and
  * never matches — the same rule the hand-off script applies before it trusts an
  * outcome. The first pointer holding this run closed decides. Anything missing
@@ -98,7 +98,7 @@ export function readStoppedRun(hermesHome: string, correlationId: string | null)
  * to say it. Kept to the stops whose remedy the CLI already owns: a token with
  * no entry keeps the generic failure dialog rather than a guessed explanation.
  *
- * `downgrade_refused` is the refusal `hermes_cli/update_downgrade_guard.py`
+ * `downgrade_refused` is the refusal `OPENVERSE_cli/update_downgrade_guard.py`
  * prints before anything moves (the receipt records the exit, not that text), so
  * the remedy here is the one the guide names: follow the checkout's channel.
  */
@@ -121,3 +121,4 @@ export function explainUpdateStop(stopClass: string | null): UpdateStopExplanati
       ? STOP_EXPLANATIONS[stopClass]
       : null
 }
+

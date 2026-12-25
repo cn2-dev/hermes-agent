@@ -1177,7 +1177,7 @@ test('resolveDirectoryForIpc accepts directory symlinks or junctions', async () 
 // homeRelativeAttachmentCandidates (#115609)
 // ---------------------------------------------------------------------------
 
-test('homeRelativeAttachmentCandidates tries the home dir and the HERMES_HOME attachments dir', () => {
+test('homeRelativeAttachmentCandidates tries the home dir and the OPENVERSE_HOME attachments dir', () => {
   const candidates = homeRelativeAttachmentCandidates(
     'AppData/Local/hermes/attachments/foo.xlsx',
     '/Users/alice',
@@ -1473,3 +1473,4 @@ test('readFileDataUrlForIpc decodes percent-encoded filenames on ENOENT without 
     fs.rmSync(tempDir, { recursive: true, force: true })
   }
 })
+

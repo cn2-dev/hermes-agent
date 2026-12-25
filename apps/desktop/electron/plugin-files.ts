@@ -106,7 +106,7 @@ export type PluginFilesRequest =
 export interface PluginFilesDeps {
   /** Electron's userData dir, read lazily (main sets it before `ready`). */
   userDataDir: () => string
-  /** OPEN-VERSE homes (the resolved HERMES_HOME and the platform defaults). */
+  /** OPEN-VERSE homes (the resolved OPENVERSE_HOME and the platform defaults). */
   protectedRoots: () => string[]
   trashItem: (target: string) => Promise<void>
   platform?: NodeJS.Platform
@@ -419,3 +419,4 @@ export function createPluginFiles(deps: PluginFilesDeps): PluginFiles {
       })
   }
 }
+

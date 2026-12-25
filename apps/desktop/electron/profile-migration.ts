@@ -227,7 +227,7 @@ export function listProfileDirs(deps: MigrationDeps): string[] {
     .map(e => e.name)
 }
 
-/** Default is always a candidate; it is `$HERMES_HOME`, not `$HERMES_HOME/profiles/default`. */
+/** Default is always a candidate; it is `$OPENVERSE_HOME`, not `$OPENVERSE_HOME/profiles/default`. */
 export function withDefaultCandidate(named: string[]): string[] {
   return ['default', ...named.filter(name => name !== 'default')]
 }
@@ -308,3 +308,4 @@ export function migrateActiveProfileIfMissing(desktopProfileConfigPath: string, 
 
   return true
 }
+

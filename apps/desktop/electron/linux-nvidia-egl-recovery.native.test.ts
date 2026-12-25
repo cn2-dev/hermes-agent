@@ -42,7 +42,7 @@ function buildArtifact(name: string, commit: string): string {
     platform: 'node',
     format: 'esm',
     external: ['electron'],
-    define: { __HERMES_INSTALL_STAMP__: JSON.stringify(stamp(commit)) }
+    define: { __OPENVERSE_INSTALL_STAMP__: JSON.stringify(stamp(commit)) }
   })
 
   return artifact
@@ -192,3 +192,4 @@ describe.skipIf(!nativeAvailable)('native Electron locking and persisted NVIDIA 
     await restarted.quit()
   })
 })
+

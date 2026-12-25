@@ -43,6 +43,22 @@ export const GOOGLE_CALLBACK_PATH = '/oauth/callback'
 export const GOOGLE_SCOPE = 'openid email profile'
 
 /**
+ * The environment key for the token exchange endpoint URL.
+ *
+ * When set, the OAuth authorization code is POSTED HERE instead of directly
+ * to Google's token endpoint. This endpoint (a lightweight serverless
+ * function, e.g. on Vercel) adds `client_secret` server-side before
+ * forwarding to Google — so the secret never ships inside the desktop binary.
+ *
+ *   OPENVERSE_GOOGLE_TOKEN_EXCHANGE_URL=https://openvers.vercel.app/api/auth/google/token
+ *
+ * When absent, the client exchanges directly with Google (public client,
+ * PKCE only). This is what Google expects from a desktop app — unless the
+ * Google Cloud Console client is configured to require a secret.
+ */
+export const GOOGLE_TOKEN_EXCHANGE_URL_ENV = 'OPENVERSE_GOOGLE_TOKEN_EXCHANGE_URL'
+
+/**
  * The environment key the OAuth Desktop Client ID is read from. This is the
  * ONE line an operator has to set:
  *

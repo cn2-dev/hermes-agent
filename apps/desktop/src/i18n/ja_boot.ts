@@ -37,7 +37,6 @@ export const jaBoot = {
     googleSignInWaiting: 'ブラウザーでの Google サインインを待っています...',
     googleSignInReopen: 'ブラウザーをもう一度開く',
     googleSignInCancel: 'キャンセル',
-    googleSignInContinueLocally: 'ログインせずに続行',
     googleSignInConfigTitle: 'Google サインインはまだ設定されていません',
     googleSignInConfigBody:
       'このインストール用に OAuth デスクトップクライアント ID を一度設定する必要があります:',

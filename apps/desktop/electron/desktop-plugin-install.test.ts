@@ -150,7 +150,7 @@ interface DetectionCase {
   expect: { agent: boolean; desktop: boolean; agent_name: null | string }
 }
 
-// Shared with the gateway's detector (tests/hermes_cli/test_plugins_cmd_inspect.py).
+// Shared with the gateway's detector (tests/OPENVERSE_cli/test_plugins_cmd_inspect.py).
 const DETECTION_CASES = (
   JSON.parse(
     fs.readFileSync(
@@ -643,3 +643,4 @@ describe('installDesktopPluginFromGit', () => {
     expect(installed).toMatchObject({ ok: false, error: 'git is not available' })
   })
 })
+

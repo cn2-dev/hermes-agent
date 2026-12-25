@@ -13,7 +13,7 @@ import { readUiPreferences, uiPreferencesPath, uiPreferencesRoot, writeUiPrefere
 // Native Desktop (this module) and the Webapp's Python server must land on ONE
 // file and merge into it without losing each other's keys (#145213).
 const repo = path.resolve(import.meta.dirname, '../../..')
-const python = process.env.HERMES_PYTHON || 'python3'
+const python = process.env.OPENVERSE_PYTHON || 'python3'
 const homes: string[] = []
 
 afterEach(() => {
@@ -30,14 +30,14 @@ function scratchHome(): string {
 }
 
 function pythonEnv(home: string, hermesHome: string): NodeJS.ProcessEnv {
-  return { HERMES_HOME: hermesHome, HOME: home, PATH: process.env.PATH, PYTHONPATH: repo }
+  return { OPENVERSE_HOME: hermesHome, HOME: home, PATH: process.env.PATH, PYTHONPATH: repo }
 }
 
-const PY_PATH = 'from hermes_cli.ui_preferences import store_path; print(store_path())'
+const PY_PATH = 'from OPENVERSE_cli.ui_preferences import store_path; print(store_path())'
 
-/** The file main's IPC registers for this HERMES_HOME (registerUiPreferencesIpc). */
+/** The file main's IPC registers for this OPENVERSE_HOME (registerUiPreferencesIpc). */
 const electronStorePath = (home: string, hermesHome: string) =>
-  uiPreferencesPath(uiPreferencesRoot(resolveDesktopHermesHome({ env: { HERMES_HOME: hermesHome }, home })))
+  uiPreferencesPath(uiPreferencesRoot(resolveDesktopHermesHome({ env: { OPENVERSE_HOME: hermesHome }, home })))
 
 test('native Desktop and the Webapp server resolve the same store from a profile home', () => {
   const home = scratchHome()
@@ -103,7 +103,7 @@ test('concurrent native and Webapp writers keep every key the other wrote', asyn
   const file = uiPreferencesPath(root)
 
   const pyWrites = `
-from hermes_cli.ui_preferences import write_preferences
+from OPENVERSE_cli.ui_preferences import write_preferences
 for n in range(25):
     write_preferences({f"hermes.desktop.py{n}": "web"})
 `
@@ -160,7 +160,7 @@ test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
 
       const pythonWrite = promisify(execFile)(
         python,
-        ['-c', 'from hermes_cli.ui_preferences import write_preferences as w; w({"hermes-desktop-mode-v1": "dark"})'],
+        ['-c', 'from OPENVERSE_cli.ui_preferences import write_preferences as w; w({"hermes-desktop-mode-v1": "dark"})'],
         { cwd: repo, env: pythonEnv(home, home) }
       )
 
@@ -210,7 +210,7 @@ test('lock-atomic bases rebase concurrent JSON record and list writes across nat
   // Stale Webapp client (Python writer) independently marks checkIn and stars D from the same stale base.
   const pyRebase = `
 import json
-from hermes_cli.ui_preferences import write_preferences
+from OPENVERSE_cli.ui_preferences import write_preferences
 res = write_preferences(
     {
         "${GUIDANCE}": json.dumps({"firstTimeSplash": "not_applicable", "checkIn": "seen"}),
@@ -285,3 +285,4 @@ test('list rebase handles large catalog lists in linear time while preserving or
   assert.equal(result.length, n + 1)
   assert.ok(elapsedMs < 3000, `expected linear list rebase (<3000ms for n=${n}), took ${elapsedMs.toFixed(1)}ms`)
 })
+

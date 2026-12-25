@@ -131,7 +131,7 @@ describe('relaunchUpdatedAppImage', () => {
     const spawn = vi.fn() as unknown as RelaunchHost['spawn']
 
     relaunchUpdatedAppImage(target, env, {
-      argv: [`${mount}/hermes`, '--no-sandbox', '--remote-debugging-port=9222', 'hermes://open'],
+      argv: [`${mount}/hermes`, '--no-sandbox', '--remote-debugging-port=9222', 'openverse://open'],
       execPath: `${mount}/hermes`,
       spawn
     })
@@ -145,18 +145,18 @@ describe('relaunchUpdatedAppImage', () => {
       APPDIR: mount,
       PATH: `${mount}/usr/bin:/usr/bin`,
       LD_LIBRARY_PATH: `${mount}/usr/lib`,
-      HERMES_DESKTOP_READY_FD: '5',
+      OPENVERSE_DESKTOP_READY_FD: '5',
       APPIMAGE_SILENT_INSTALL: 'true'
     })
 
     expect(spawn).toHaveBeenCalledTimes(1)
     const [file, args, env] = spawn.mock.calls[0]
     expect(file).toBe(target)
-    expect(args).toEqual(['--no-sandbox', 'hermes://open'])
+    expect(args).toEqual(['--no-sandbox', 'openverse://open'])
     expect(env).toMatchObject({ PATH: '/usr/bin', APPIMAGE_SILENT_INSTALL: 'true' })
     expect(env).not.toHaveProperty('APPDIR')
     expect(env).not.toHaveProperty('LD_LIBRARY_PATH')
-    expect(env).not.toHaveProperty('HERMES_DESKTOP_READY_FD')
+    expect(env).not.toHaveProperty('OPENVERSE_DESKTOP_READY_FD')
     expect(env).not.toHaveProperty('APPIMAGE_EXTRACT_AND_RUN')
   })
 
@@ -182,3 +182,5 @@ describe('relaunchUpdatedAppImage', () => {
     expect(spawn).not.toHaveBeenCalled()
   })
 })
+
+

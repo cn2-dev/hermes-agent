@@ -38,7 +38,7 @@ describe('build stamp → update ownership', () => {
   ] as const)('%s %s dispatches its declared owner without a Store flag', (platform, variant, declared, strategy) => {
     const stamp: ReturnType<typeof buildStampPayload> = buildStampPayload(
       provenance,
-      { HERMES_DESKTOP_VARIANT: variant, HERMES_PAYLOAD_TAG: 'v1.2.3' },
+      { OPENVERSE_DESKTOP_VARIANT: variant, OPENVERSE_PAYLOAD_TAG: 'v1.2.3' },
       platform,
       { runtime }
     )
@@ -69,3 +69,4 @@ describe('buildManualUpdateCommand', () => {
     expect(buildManualUpdateCommand('ethie/pm')).toBe('hermes update --branch ethie/pm')
   })
 })
+

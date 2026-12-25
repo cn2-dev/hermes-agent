@@ -157,13 +157,13 @@ async function windowsHandoffEnvironment(
 ): Promise<NodeJS.ProcessEnv> {
   const env: NodeJS.ProcessEnv = {
     ...(await sourceUpdateEnvironment(updateRoot, hermesHome)),
-    HERMES_UPDATE_STARTED_AT: String(updateStartedAt)
+    OPENVERSE_UPDATE_STARTED_AT: String(updateStartedAt)
   }
 
-  delete env.HERMES_UPDATE_CORRELATION_ID
+  delete env.OPENVERSE_UPDATE_CORRELATION_ID
 
   if (runId) {
-    env.HERMES_UPDATE_CORRELATION_ID = runId
+    env.OPENVERSE_UPDATE_CORRELATION_ID = runId
   }
 
   return env
@@ -480,7 +480,7 @@ export function createCheckoutStrategy(deps: CheckoutStrategyDeps): CheckoutStra
       // Windows (quit → detached orchestrator → `hermes update` → relaunch),
       // minus the venv-lock gauntlet POSIX doesn't need. The old in-app
       // updater (applyUpdatesPosixInApp) is gone with everything it dragged
-      // in: the HERMES_DESKTOP_CHILD_PID reaper-exclusion dance (#37532),
+      // in: the OPENVERSE_DESKTOP_CHILD_PID reaper-exclusion dance (#37532),
       // the in-window rebuild retry, and the relaunch-outcome matrix — the
       // script owns swap/relaunch, and the app is DEAD during the update so
       // there is nothing to reap around. Checkouts that predate the script
@@ -491,7 +491,7 @@ export function createCheckoutStrategy(deps: CheckoutStrategyDeps): CheckoutStra
     if (!updater || status.channel) {
       // No staged updater binary — this is a CLI-installed user (they ran
       // `hermes desktop`, never the Tauri installer that self-copies
-      // hermes-setup.exe into HERMES_HOME). On Windows the repo hand-off
+      // hermes-setup.exe into OPENVERSE_HOME). On Windows the repo hand-off
       // script serves them just as well as installer users — it only needs
       // PowerShell and the checkout — so fall through to the normal hand-off
       // when the script exists. Only when the checkout predates the script do
@@ -758,7 +758,7 @@ export function createCheckoutStrategy(deps: CheckoutStrategyDeps): CheckoutStra
       cwd: deps.hermesHome,
       env: {
         ...(await sourceUpdateEnvironment(updateRoot, deps.hermesHome, deps.rememberLog)),
-        HERMES_UPDATE_STARTED_AT: String(updateStartedAt)
+        OPENVERSE_UPDATE_STARTED_AT: String(updateStartedAt)
       },
       detached: true,
       stdio: 'ignore'
@@ -799,3 +799,4 @@ export function createCheckoutStrategy(deps: CheckoutStrategyDeps): CheckoutStra
     return { ok: true, handedOff: true, updater: handoff.scriptPath }
   }
 }
+

@@ -11,7 +11,7 @@ import {
 // #92183 — two basic-auth (cookie-flow) gateways registered in the v2
 // connections registry must not share one cookie jar. Chromium cookie jars
 // ignore the port, so two gateways on the same VPN host (different ports)
-// evict each other's `hermes_session*` cookies when they ride the single
+// evict each other's `OPENVERSE_session*` cookies when they ride the single
 // shared `persist:hermes-remote-oauth` partition — and, worse, gateway A's
 // cookie is silently PRESENTED to gateway B on every request. The resolver
 // under test keys the jar on the registry connection's identity instead.
@@ -455,3 +455,4 @@ it('legacyJarHostShared: a request under two different saved addresses is on a s
   // The same gateway saved twice (the list's primary and the v1 remote) is still one owner.
   expect(legacyJarHostShared(ticket, primary, { sharedUrls: ['http://10.0.0.7:9119/'] })).toBe(false)
 })
+
